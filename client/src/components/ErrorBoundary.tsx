@@ -32,7 +32,7 @@ class ErrorBoundary extends Component<Props, State> {
         <div className="flex items-center justify-center min-h-screen p-8 bg-arena noise-overlay">
           <div className="flex flex-col items-center w-full max-w-2xl p-8 text-center">
             <img
-              src="https://cdn.jsdelivr.net/gh/game-icons/icons@latest/ffffff/transparent/1x1/lorc/burning-skull.svg"
+              src="/icons/burning-skull.svg"
               alt="error"
               className="w-12 h-12 mb-6 flex-shrink-0 drop-shadow-[0_0_12px_oklch(0.6_0.28_25/0.4)] opacity-80"
               style={{ filter: 'invert(30%) sepia(100%) saturate(500%) hue-rotate(340deg)' }}

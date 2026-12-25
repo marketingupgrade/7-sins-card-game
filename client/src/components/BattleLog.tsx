@@ -178,7 +178,7 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
               {roundGroups.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
                   <img
-                    src="https://game-icons.net/icons/ffffff/000000/1x1/delapouite/empty-hourglass.svg"
+                    src="/icons/empty-hourglass.svg"
                     alt="Card illustration"
                     className="w-10 h-10 opacity-30 mb-3"
                   />

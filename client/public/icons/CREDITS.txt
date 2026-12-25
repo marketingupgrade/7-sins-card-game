@@ -1,0 +1,8 @@
+Painterly Spell Icons, parts 1-3, by J. W. Bjerk (eleazzaar)
+https://opengameart.org/content/painterly-spell-icons-part-1
+Licensed under CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
+Changes: resized to 160x160, converted to WebP and renamed.
+
+burning-skull.svg by Skoll and empty-hourglass.svg by Lorc
+https://game-icons.net
+Licensed under CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/
