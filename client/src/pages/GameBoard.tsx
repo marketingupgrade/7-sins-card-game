@@ -91,6 +91,8 @@ const GodRays = lazy(() => import("@/components/GodRays"));
 
 /** How long the tally stays up before the next rite starts by itself. */
 const TALLY_MS = 7000;
+/** The longest the tally waits for the engine to finish a rite. */
+const SETTLE_WAIT_MS = 15000;
 
 export default function GameBoard() {
   usePageMeta({
@@ -184,6 +186,8 @@ export default function GameBoard() {
 
   // The tally (the "Compound" beat) is on screen
   const [isTallying, setIsTallying] = useState(false);
+  /** The reveal has ended and the tally is waiting for the rite to settle. */
+  const [tallyWanted, setTallyWanted] = useState(false);
   const tallyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [showIntro, setShowIntro] = useState(false);
@@ -196,6 +200,7 @@ export default function GameBoard() {
     if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
     if (tallyTimerRef.current) clearTimeout(tallyTimerRef.current);
     setIsTallying(false);
+    setTallyWanted(false);
     setIsShowingResolution(false);
     setCachedLockedPlays([]);
     setPreResolutionPlayers([]);
@@ -228,13 +233,20 @@ export default function GameBoard() {
   // The reveal has shown every card (or was skipped): on to the tally.
   // RiteStage moves on by itself after TALLY_MS; the timer here is only a
   // backstop in case it is unmounted first.
-  const showTally = useCallback(() => {
-    if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
-    setSpotlight(null);
+  const openTally = useCallback(() => {
+    setTallyWanted(false);
     setIsTallying(true);
     if (tallyTimerRef.current) clearTimeout(tallyTimerRef.current);
     tallyTimerRef.current = setTimeout(endRite, TALLY_MS + 2000);
   }, [endRite]);
+
+  // The reveal is over. The tally says what the rite cost, so it opens only
+  // once the engine has finished the rite (see the effect below).
+  const showTally = useCallback(() => {
+    if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
+    setSpotlight(null);
+    setTallyWanted(true);
+  }, []);
 
   // Resolution Reveal: Cache lockedPlays when they appear, show animation even after server clears them
   // Track which boss-twist plays we've already announced this game so the
@@ -284,6 +296,7 @@ export default function GameBoard() {
     setCachedLockedPlays([...plays]);
     setPreResolutionPlayers([...players]);
     setIsTallying(false);
+    setTallyWanted(false);
     setIsShowingResolution(true);
     // Backstop: if the reveal never reports back, move on anyway.
     if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
@@ -608,15 +621,30 @@ export default function GameBoard() {
     };
     fetchLog();
     // While the tally is up, the rite's last lines (debt bleeding) are still being written.
-    if (showLog || isTallying) {
-      const interval = setInterval(fetchLog, isTallying ? 1200 : 3000);
+    // (starting while the tally waits, so its notes are there when it opens)
+    const closing = isTallying || tallyWanted;
+    if (showLog || closing) {
+      const interval = setInterval(fetchLog, closing ? 1200 : 3000);
       return () => clearInterval(interval);
     }
-  }, [showLog, isTallying, gameId, gameState?.currentRound]);
+  }, [showLog, isTallying, tallyWanted, gameId, gameState?.currentRound]);
 
   // Offerings, debt, vows and pacts, in words.
   const allRiteNotes = useMemo(() => riteNotes(logEntries, gameState?.players ?? [], playerId), [logEntries, gameState?.players, playerId]);
   const tallyNotes = useMemo(() => notesForRite(allRiteNotes, revealRound), [allRiteNotes, revealRound]);
+
+  // Curses tick and debts bleed after the last card lands, and the game only
+  // moves to the next rite when all of that is written. Until then the tally
+  // would show half the bill, so it waits (not forever: a lost update must
+  // not strand the player on the reveal).
+  const riteSettled = !gameState || gameState.status !== "active" || gameState.currentRound > revealRound;
+  useEffect(() => {
+    if (!tallyWanted) return;
+    if (riteSettled) { openTally(); return; }
+    const poll = setInterval(() => { refetch(); }, 500);
+    const giveUp = setTimeout(openTally, SETTLE_WAIT_MS);
+    return () => { clearInterval(poll); clearTimeout(giveUp); };
+  }, [tallyWanted, riteSettled, openTally, refetch]);
 
   // Death detection
   useEffect(() => {
@@ -934,7 +962,10 @@ export default function GameBoard() {
 
       const round = roundRef.current;
       const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith });
-      setHasLockedIn(true);
+      // The last seal resolves the whole rite before it returns. If the board
+      // has already moved to the next rite by then, this seal is history:
+      // marking it now would leave the new rite stuck on "Sealed".
+      if (roundRef.current === round) setHasLockedIn(true);
       addMessage(result.narratorQuip, "action");
       addToActionFeed(`${myPlayer?.username} sealed ${selectedCards.length} sin${selectedCards.length !== 1 ? "s" : ""}`);
       setSelectedTarget(null);
@@ -964,10 +995,10 @@ export default function GameBoard() {
     setIsLockingIn(true);
     try {
       soundEngine.play("turn_pass");
-      const round = roundRef.current;
       // Abstaining plays no cards; an offering or a pact asked for is still sealed.
+      const round = roundRef.current;
       const result = await lockInCards(gameId, playerId, [], { offering, pactWith });
-      setHasLockedIn(true);
+      if (roundRef.current === round) setHasLockedIn(true);
       setTraySheet(null);
       addMessage("Choosing to do nothing? Bold strategy.", "action");
       addToActionFeed(`${myPlayer?.username} abstains this rite.`);
@@ -1501,6 +1532,7 @@ export default function GameBoard() {
         {isShowingResolution && (
           <RiteStage
             beat={isTallying ? "tally" : "reveal"}
+            settling={tallyWanted && !isTallying}
             plays={cachedLockedPlays}
             before={preResolutionPlayers}
             after={gameState.players}

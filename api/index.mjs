@@ -7316,6 +7316,408 @@ var MAX_HAND_SIZE = 10;
 var ROUND_16_DOUBLING = 16;
 var FINAL_RECKONING_ROUND = 20;
 
+// shared/riteRules.ts
+var MARKER_PREFIX = "~";
+var DEBT_MARK = "~debt";
+var VOW_MARK = "~vow:";
+var PACT_MARK = "~pact";
+var PACT_OFFER_MARK = "~pactoffer";
+var OATHBREAKER_MARK = "~oathbreaker";
+function isMarkerId(cardId) {
+  return typeof cardId === "string" && cardId.startsWith(MARKER_PREFIX);
+}
+function isMarkerRow(row) {
+  return !!row && isMarkerId(row.card_id ?? row.cardId);
+}
+var DEBT_LIMIT = 2;
+var DEBT_BLEED = 8;
+function debtBleed(points, ritesInDebt, halved = false) {
+  if (points <= 0) return 0;
+  const raw = points * DEBT_BLEED * getCompoundTick("standard", Math.max(0, ritesInDebt));
+  return Math.max(1, Math.round(halved ? raw / 2 : raw));
+}
+function spendLimit(energy, fuel, debtPoints) {
+  const own = Math.min(energy + fuel, MAX_ENERGY);
+  const credit = Math.max(0, DEBT_LIMIT - Math.max(0, debtPoints));
+  return { own, credit, total: own + credit };
+}
+var VOW_IDS = ["kindling", "clean_cut", "long_burn", "forgiven", "hoard", "iron", "malice"];
+var VOW_IRON_HP = 40;
+var VOW_MALICE_MULT = 1.25;
+var VOW_KINDLING_FUEL = 2;
+var VOW_LONG_BURN_RITES = 2;
+var VOWS = {
+  kindling: { name: "Vow of Kindling", text: `A card offered as fuel gives ${VOW_KINDLING_FUEL} corruption.` },
+  clean_cut: { name: "Vow of the Clean Cut", text: "When you sever a curse, it ends." },
+  long_burn: { name: "Vow of the Long Burn", text: `When you stoke a curse, it runs ${VOW_LONG_BURN_RITES} rites longer.` },
+  forgiven: { name: "Vow of Absolution", text: "Your debt bleeds half as much." },
+  hoard: { name: "Vow of the Hoard", text: "Draw 2 cards each rite." },
+  iron: { name: "Vow of Iron", text: `Gain ${VOW_IRON_HP} HP, now and to your limit.` },
+  malice: { name: "Vow of Malice", text: `Your damage is ${Math.round((VOW_MALICE_MULT - 1) * 100)}% higher.` }
+};
+function vowIdOfMarker(cardId) {
+  if (typeof cardId !== "string" || !cardId.startsWith(VOW_MARK)) return null;
+  const id = cardId.slice(VOW_MARK.length);
+  return VOW_IDS.includes(id) ? id : null;
+}
+var PACT_RITES = 3;
+var PACT_INCOME = 1;
+var BETRAYAL_MULT = 1.5;
+function isSealedPact(entry) {
+  const e = entry;
+  return !!e && typeof e === "object" && typeof e.pact === "string" && typeof e.playerId === "string";
+}
+function sealedPactOf(lockedCards) {
+  if (!Array.isArray(lockedCards)) return null;
+  return lockedCards.find(isSealedPact) ?? null;
+}
+function emptySeatExtras() {
+  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false };
+}
+function seatExtrasFromRows(rows, seatRowIds) {
+  const out = {};
+  for (const id of seatRowIds) out[id] = emptySeatExtras();
+  for (const row of rows) {
+    if (!isMarkerRow(row)) continue;
+    const seat = out[row.target_player_id];
+    if (!seat) continue;
+    const cardId = row.card_id;
+    if (cardId === DEBT_MARK) {
+      if ((row.base_value ?? 0) > 0) seat.debt = { points: row.base_value, rites: row.current_tick ?? 0 };
+    } else if (cardId === PACT_MARK) {
+      seat.pact = { partnerId: row.source_player_id, untilRound: (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0) };
+    } else if (cardId === PACT_OFFER_MARK) {
+      seat.pactOffersFrom.push(row.source_player_id);
+      const from = out[row.source_player_id];
+      if (from) from.pactOfferTo = row.target_player_id;
+    } else if (cardId === OATHBREAKER_MARK) {
+      seat.oathbreaker = true;
+    } else {
+      const vow = vowIdOfMarker(cardId);
+      if (vow && !seat.vows.includes(vow)) seat.vows.push(vow);
+    }
+  }
+  return out;
+}
+function canPact(self, other, aliveCount) {
+  if (!self || !other) return false;
+  if (aliveCount <= 2) return false;
+  return !self.oathbreaker && !other.oathbreaker && !self.pact && !other.pact;
+}
+
+// shared/offering.ts
+var OFFERING_MODES = ["fuel", "sever", "stoke"];
+var OFFERING_FUEL = 1;
+function isSealedOffering(entry) {
+  const e = entry;
+  return !!e && typeof e === "object" && typeof e.offerCardId === "string" && OFFERING_MODES.includes(e.offer);
+}
+function sealedOfferingOf(lockedCards) {
+  if (!Array.isArray(lockedCards)) return null;
+  return lockedCards.find(isSealedOffering) ?? null;
+}
+function curseFromRow(row) {
+  return {
+    id: row.id,
+    targetId: row.target_player_id,
+    sourceId: row.source_player_id ?? null,
+    effectType: row.effect_type,
+    baseValue: row.base_value ?? 0,
+    tick: row.current_tick ?? 0,
+    duration: row.duration_rounds ?? 0,
+    pattern: row.compound_pattern || "standard"
+  };
+}
+function curseRemaining(c) {
+  let total = 0;
+  for (let t2 = Math.max(0, c.tick); t2 < c.duration; t2++) total += getCompoundTickValue(c.baseValue, c.pattern, t2);
+  return total;
+}
+function severedBase(baseValue) {
+  return Math.floor(baseValue / 2);
+}
+function severSaves(c) {
+  return curseRemaining(c) - curseRemaining({ ...c, baseValue: severedBase(c.baseValue) });
+}
+function stokeAdds(c) {
+  return getCompoundTickValue(c.baseValue, c.pattern, c.duration);
+}
+var byIdThen = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+function severTarget(curses2, selfId) {
+  const mine = curses2.filter(
+    (c) => c.targetId === selfId && (c.effectType === "damage" || c.effectType === "self_damage") && c.tick < c.duration
+  );
+  if (mine.length === 0) return null;
+  return [...mine].sort((a, b) => curseRemaining(b) - curseRemaining(a) || b.baseValue - a.baseValue || byIdThen(a, b))[0];
+}
+function stokeTarget(curses2, selfId, aliveIds) {
+  const mine = curses2.filter(
+    (c) => c.sourceId === selfId && c.targetId !== selfId && c.effectType === "damage" && c.tick < c.duration && (!aliveIds || aliveIds.has(c.targetId))
+  );
+  if (mine.length === 0) return null;
+  return [...mine].sort((a, b) => stokeAdds(b) - stokeAdds(a) || curseRemaining(b) - curseRemaining(a) || byIdThen(a, b))[0];
+}
+function offeringOrder(mode) {
+  return mode === "sever" ? 0 : mode === "stoke" ? 1 : 2;
+}
+
+// shared/riteEngine.ts
+init_cardData();
+var MARKER_RITES = 99;
+function markerRow(gameId, cardId, targetId, sourceId, round, more = {}) {
+  return {
+    game_id: gameId,
+    target_player_id: targetId,
+    source_player_id: sourceId,
+    effect_type: "damage",
+    base_value: 0,
+    applied_at_round: round,
+    duration_rounds: MARKER_RITES,
+    card_id: cardId,
+    current_tick: 0,
+    compound_pattern: "standard",
+    ...more
+  };
+}
+async function insertMarker(sb, row) {
+  const { error } = await sb.from("active_effects").insert(row);
+  if (error) console.error(`[rite] marker not stored (${String(row.card_id)}): ${error.message}`);
+}
+async function log(sb, gameId, rowId, round, type, data) {
+  await sb.from("game_log").insert({ game_id: gameId, player_id: rowId, action_type: type, action_data: data, round_number: round });
+}
+function fuelFor(extras) {
+  return extras?.vows.includes("kindling") ? VOW_KINDLING_FUEL : OFFERING_FUEL;
+}
+function curses(rows) {
+  return rows.filter((r) => !isMarkerRow(r)).map(curseFromRow);
+}
+function betrays(play, partnerPlayerId) {
+  if (play.targetPlayerId !== partnerPlayerId) return false;
+  const card = getCardById(play.cardId);
+  return !!card && card.effects.some((e) => e.targetMode === "single" && e.type === "damage");
+}
+async function openReveal(sb, gameId, round, players, lockedPlays) {
+  const { data } = await sb.from("active_effects").select("*").eq("game_id", gameId);
+  let rows = data || [];
+  const ids = players.map((p) => p.id);
+  const alive = players.filter((p) => p.is_alive);
+  let seats = seatExtrasFromRows(rows, ids);
+  const offerings = alive.map((p) => ({ p, o: sealedOfferingOf(p.locked_cards) })).filter((x) => !!x.o && (x.p.hand || []).includes(x.o.offerCardId)).sort((a, b) => offeringOrder(a.o.offer) - offeringOrder(b.o.offer) || a.p.seat_index - b.p.seat_index);
+  for (const { p, o } of offerings) {
+    const mine = seats[p.id];
+    const all = curses(rows);
+    const aliveIds = new Set(alive.map((x) => x.id));
+    let mode = o.offer;
+    let curse = null;
+    if (mode === "sever") curse = severTarget(all, p.id);
+    if (mode === "stoke") curse = stokeTarget(all, p.id, aliveIds);
+    if (!curse) mode = "fuel";
+    const gone = p.hand.indexOf(o.offerCardId);
+    p.hand = p.hand.filter((_, i) => i !== gone);
+    const update = { hand: p.hand, consumed_this_round: true };
+    let value = 0;
+    if (mode === "sever" && curse) {
+      const newBase = mine.vows.includes("clean_cut") ? 0 : severedBase(curse.baseValue);
+      value = newBase === 0 ? curseRemaining(curse) : severSaves(curse);
+      if (newBase <= 0) {
+        await sb.from("active_effects").delete().eq("id", curse.id);
+        rows = rows.filter((r) => r.id !== curse.id);
+      } else {
+        await sb.from("active_effects").update({ base_value: newBase }).eq("id", curse.id);
+        rows = rows.map((r) => r.id === curse.id ? { ...r, base_value: newBase } : r);
+      }
+    } else if (mode === "stoke" && curse) {
+      const extra = mine.vows.includes("long_burn") ? VOW_LONG_BURN_RITES : 1;
+      for (let i = 0; i < extra; i++) value += stokeAdds({ ...curse, duration: curse.duration + i });
+      await sb.from("active_effects").update({ duration_rounds: curse.duration + extra }).eq("id", curse.id);
+      rows = rows.map((r) => r.id === curse.id ? { ...r, duration_rounds: curse.duration + extra } : r);
+    } else {
+      value = fuelFor(mine);
+      p.current_energy = Math.min((p.current_energy ?? 0) + value, MAX_ENERGY);
+      update.current_energy = p.current_energy;
+    }
+    await sb.from("game_players").update(update).eq("id", p.id);
+    const curseRow = curse ? rows.find((r) => r.id === curse.id) ?? null : null;
+    await log(sb, gameId, p.id, round, "offering", {
+      mode,
+      asked: o.offer,
+      cardId: o.offerCardId,
+      cardName: getCardById(o.offerCardId)?.name ?? o.offerCardId,
+      value,
+      curseCardId: curse ? (data || []).find((r) => r.id === curse.id)?.card_id ?? null : null,
+      curseOn: curse?.targetId ?? null,
+      ended: mode === "sever" && !curseRow
+    });
+  }
+  const betrayals = /* @__PURE__ */ new Map();
+  for (const p of alive) {
+    const pact = seats[p.id]?.pact;
+    if (!pact) continue;
+    const partner = players.find((x) => x.id === pact.partnerId);
+    if (!partner) continue;
+    if (!lockedPlays.some((play) => play.playerId === p.player_id && betrays(play, partner.player_id))) continue;
+    betrayals.set(p.player_id, partner.player_id);
+    await insertMarker(sb, markerRow(gameId, OATHBREAKER_MARK, p.id, p.id, round));
+    rows.push({ card_id: OATHBREAKER_MARK, target_player_id: p.id, source_player_id: p.id });
+    await log(sb, gameId, p.id, round, "betrayal", { partner: partner.id });
+  }
+  if (betrayals.size > 0) {
+    const broken = /* @__PURE__ */ new Set();
+    betrayals.forEach((b, a) => {
+      broken.add(players.find((x) => x.player_id === a).id);
+      broken.add(players.find((x) => x.player_id === b).id);
+    });
+    const dead = rows.filter((r) => r.card_id === PACT_MARK && broken.has(r.target_player_id));
+    for (const r of dead) if (r.id) await sb.from("active_effects").delete().eq("id", r.id);
+    rows = rows.filter((r) => !dead.includes(r));
+  }
+  seats = seatExtrasFromRows(rows, ids);
+  const asks = alive.map((p) => ({ p, ask: sealedPactOf(p.locked_cards) })).filter((x) => !!x.ask);
+  const struck = /* @__PURE__ */ new Set();
+  for (const { p, ask } of asks) {
+    if (struck.has(p.id)) continue;
+    const other = alive.find((x) => x.player_id === ask.pact);
+    if (!other || other.id === p.id) continue;
+    if (!canPact(seats[p.id], seats[other.id], alive.length)) continue;
+    const mutual = asks.some((x) => x.p.id === other.id && x.ask.pact === p.player_id) || seats[p.id].pactOffersFrom.includes(other.id);
+    const stale = rows.filter(
+      (r) => r.card_id === PACT_OFFER_MARK && (r.source_player_id === p.id || mutual && r.source_player_id === other.id)
+    );
+    for (const r of stale) if (r.id) await sb.from("active_effects").delete().eq("id", r.id);
+    rows = rows.filter((r) => !stale.includes(r));
+    if (mutual) {
+      for (const [a, b] of [[p, other], [other, p]]) {
+        const row = markerRow(gameId, PACT_MARK, a.id, b.id, round, { duration_rounds: PACT_RITES });
+        await insertMarker(sb, row);
+        rows.push(row);
+      }
+      struck.add(p.id);
+      struck.add(other.id);
+      await log(sb, gameId, p.id, round, "pact", { kind: "struck", partner: other.id, rites: PACT_RITES });
+    } else {
+      const row = markerRow(gameId, PACT_OFFER_MARK, other.id, p.id, round, { duration_rounds: 1 });
+      await insertMarker(sb, row);
+      rows.push(row);
+      await log(sb, gameId, p.id, round, "pact", { kind: "offered", partner: other.id });
+    }
+    seats = seatExtrasFromRows(rows, ids);
+  }
+  for (const p of alive) {
+    const hand = p.hand || [];
+    const cost = lockedPlays.filter((play) => play.playerId === p.player_id && hand.includes(play.cardId)).reduce((sum, play) => sum + (getCardById(play.cardId)?.cost ?? 0), 0);
+    const energy = p.current_energy ?? 0;
+    if (cost <= energy) continue;
+    const owed = seats[p.id]?.debt?.points ?? 0;
+    const borrowed = Math.min(cost - energy, spendLimit(energy, 0, owed).credit);
+    if (borrowed <= 0) continue;
+    const existing = rows.find((r) => r.card_id === DEBT_MARK && r.target_player_id === p.id);
+    if (existing?.id) {
+      await sb.from("active_effects").update({ base_value: owed + borrowed }).eq("id", existing.id);
+    } else {
+      await insertMarker(sb, markerRow(gameId, DEBT_MARK, p.id, p.id, round, { base_value: borrowed }));
+    }
+    p.current_energy = energy + borrowed;
+    await sb.from("game_players").update({ current_energy: p.current_energy }).eq("id", p.id);
+    await log(sb, gameId, p.id, round, "debt", { kind: "borrowed", borrowed, owed: owed + borrowed });
+  }
+  const partnerOf = /* @__PURE__ */ new Map();
+  const malice = /* @__PURE__ */ new Set();
+  for (const p of players) {
+    const seat = seats[p.id];
+    if (seat?.vows.includes("malice")) malice.add(p.player_id);
+    if (seat?.pact && !struck.has(p.id)) {
+      const partner = players.find((x) => x.id === seat.pact.partnerId);
+      if (partner) partnerOf.set(p.player_id, partner.player_id);
+    }
+  }
+  return { malice, partnerOf, betrayals };
+}
+function revealBase(ctx, base, effectType, casterPlayerId, targetPlayerId) {
+  if (effectType !== "damage" || casterPlayerId === targetPlayerId) return base;
+  let out = base;
+  if (ctx.malice.has(casterPlayerId)) out *= VOW_MALICE_MULT;
+  if (ctx.betrayals.get(casterPlayerId) === targetPlayerId) out *= BETRAYAL_MULT;
+  return Math.round(out);
+}
+function sparedBy(ctx, casterPlayerId) {
+  return ctx.partnerOf.get(casterPlayerId);
+}
+async function closeRite(sb, gameId, newRound) {
+  const [{ data: playerData }, { data: rowData }] = await Promise.all([
+    sb.from("game_players").select("*").eq("game_id", gameId),
+    sb.from("active_effects").select("*").eq("game_id", gameId)
+  ]);
+  const players = playerData || [];
+  const rows = (rowData || []).filter(isMarkerRow);
+  if (rows.length === 0) return;
+  const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const aliveCount = players.filter((p) => p.is_alive).length;
+  const standing = () => players.filter((p) => p.is_alive).length;
+  for (const row of rows) {
+    const cardId = row.card_id;
+    const seat = byId.get(row.target_player_id);
+    if (cardId === DEBT_MARK) {
+      if (!seat || !seat.is_alive) {
+        await sb.from("active_effects").delete().eq("id", row.id);
+        continue;
+      }
+      const owed = row.base_value ?? 0;
+      const energy = seat.current_energy ?? 0;
+      const paid = Math.min(energy, owed);
+      const left = owed - paid;
+      if (left <= 0) {
+        await sb.from("active_effects").delete().eq("id", row.id);
+        await sb.from("game_players").update({ current_energy: energy - paid }).eq("id", seat.id);
+        seat.current_energy = energy - paid;
+        await log(sb, gameId, seat.id, newRound - 1, "debt", { kind: "cleared", paid });
+        continue;
+      }
+      if (standing() <= 1) {
+        await sb.from("game_players").update({ current_energy: energy - paid }).eq("id", seat.id);
+        await sb.from("active_effects").update({ base_value: left }).eq("id", row.id);
+        continue;
+      }
+      const rites = row.current_tick ?? 0;
+      const bleed = debtBleed(left, rites, seats[seat.id]?.vows.includes("forgiven"));
+      const hp = Math.max(0, (seat.current_hp ?? 0) - bleed);
+      seat.current_hp = hp;
+      seat.current_energy = energy - paid;
+      seat.is_alive = hp > 0;
+      await sb.from("game_players").update({ current_energy: seat.current_energy, current_hp: hp, is_alive: seat.is_alive }).eq("id", seat.id);
+      await sb.from("active_effects").update({ base_value: left, current_tick: rites + 1 }).eq("id", row.id);
+      await log(sb, gameId, seat.id, newRound - 1, "debt", { kind: "bled", paid, bleed, owed: left, rites: rites + 1 });
+    } else if (cardId === PACT_MARK) {
+      const partner = byId.get(row.source_player_id);
+      const over = newRound > (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0);
+      if (over || !seat?.is_alive || !partner?.is_alive || aliveCount <= 2) {
+        await sb.from("active_effects").delete().eq("id", row.id);
+      }
+    } else if (cardId === PACT_OFFER_MARK) {
+      if (newRound > (row.applied_at_round ?? 0) + 1 || !seat?.is_alive) {
+        await sb.from("active_effects").delete().eq("id", row.id);
+      }
+    }
+  }
+}
+async function beginRite(sb, gameId, draw) {
+  const { data: rowData } = await sb.from("active_effects").select("*").eq("game_id", gameId);
+  const rows = (rowData || []).filter(isMarkerRow);
+  if (rows.length === 0) return;
+  const { data: playerData } = await sb.from("game_players").select("*").eq("game_id", gameId);
+  const players = (playerData || []).filter((p) => p.is_alive);
+  const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
+  for (const p of players) {
+    const seat = seats[p.id];
+    if (seat.pact) {
+      const energy = Math.min((p.current_energy ?? 0) + PACT_INCOME, MAX_ENERGY);
+      if (energy !== p.current_energy) await sb.from("game_players").update({ current_energy: energy }).eq("id", p.id);
+    }
+    if (seat.vows.includes("hoard")) await draw(p.id);
+  }
+}
+
 // server/supabaseServer.ts
 import { createClient as createClient2 } from "@supabase/supabase-js";
 var _serverSupabase = null;
@@ -7384,6 +7786,7 @@ async function resolveLockedPlays(gameId) {
     (cardId) => getCardById(cardId)?.cost,
     (playerId) => allPlayers.find((p) => p.player_id === playerId)?.chosen_sin
   );
+  const reveal = await openReveal(sb, gameId, game.current_round, allPlayers, lockedPlays);
   for (const play of sortedPlays) {
     const { data: freshPlayer } = await sb.from("game_players").select("*").eq("player_id", play.playerId).eq("game_id", gameId).single();
     if (!freshPlayer || !freshPlayer.is_alive) continue;
@@ -7391,6 +7794,7 @@ async function resolveLockedPlays(gameId) {
     if (!card) continue;
     const { data: currentPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
     if (!currentPlayers) continue;
+    if (currentPlayers.filter((p) => p.is_alive).length <= 1) break;
     const currentEnergy = freshPlayer.current_energy ?? 0;
     let newEnergy = Math.max(0, currentEnergy - card.cost);
     const sin = freshPlayer.chosen_sin;
@@ -7401,10 +7805,11 @@ async function resolveLockedPlays(gameId) {
     await sb.from("game_players").update({ hand: newHand, discard_pile: discard, current_energy: newEnergy }).eq("id", freshPlayer.id);
     const effectDescriptions = [];
     for (const effect of card.effects) {
-      const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId);
-      const baseValue = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
-      const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
+      const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId, sparedBy(reveal, play.playerId));
+      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
       for (const target of targets) {
+        const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);
+        const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
         await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id);
         if (sin === "envy" && effect.type === "damage" && target.player_id !== play.playerId) {
           await amplifyWorstAfflictionPct(gameId, target.id, ENVY_JEALOUSY_PCT);
@@ -7466,6 +7871,7 @@ async function getGameState(gameId) {
   const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId);
   const rawLocked = game.locked_plays;
   const allLockedPlays = Array.isArray(rawLocked) ? rawLocked : [];
+  const seatExtras = seatExtrasFromRows(effects || [], (gamePlayers || []).map((gp) => gp.id));
   const players = (gamePlayers || []).map((gp) => {
     const playerLocked = allLockedPlays.filter((lp) => lp.playerId === gp.player_id);
     const gpLockedCards = Array.isArray(gp.locked_cards) ? gp.locked_cards : [];
@@ -7486,10 +7892,12 @@ async function getGameState(gameId) {
       bonusEnergy: gp.bonus_energy ?? 0,
       lockedCards: playerLocked.length > 0 ? playerLocked : gpLockedCards,
       hasLockedIn: gpLockedCards.length > 0 || playerLocked.length > 0,
-      consumedThisRound: gp.consumed_this_round ?? false
+      consumedThisRound: gp.consumed_this_round ?? false,
+      extras: seatExtras[gp.id],
+      sealedOffering: sealedOfferingOf(gp.locked_cards)
     };
   });
-  const activeEffects = (effects || []).map((e) => ({
+  const activeEffects = (effects || []).filter((e) => !isMarkerRow(e)).map((e) => ({
     id: e.id,
     targetPlayerId: e.target_player_id,
     sourcePlayerId: e.source_player_id,
@@ -7524,7 +7932,7 @@ async function getGameLog(gameId) {
   const { data } = await sb.from("game_log").select("*").eq("game_id", gameId).order("timestamp", { ascending: true });
   return data || [];
 }
-function resolveTargets(effect, source, allPlayers, targetPlayerId) {
+function resolveTargets(effect, source, allPlayers, targetPlayerId, sparedPlayerId) {
   const alive = allPlayers.filter((p) => p.is_alive);
   switch (effect.targetMode) {
     case "self":
@@ -7534,15 +7942,15 @@ function resolveTargets(effect, source, allPlayers, targetPlayerId) {
         const target = alive.find((p) => p.player_id === targetPlayerId);
         return target ? [target] : [];
       }
-      const enemies = alive.filter((p) => p.player_id !== source.player_id);
+      const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
       return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 1);
     }
     case "duo": {
-      const enemies = alive.filter((p) => p.player_id !== source.player_id);
+      const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
       return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 2);
     }
     case "aoe":
-      return alive.filter((p) => p.player_id !== source.player_id);
+      return alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
     default:
       return [];
   }
@@ -7716,8 +8124,9 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
       const afflicted = await casterRow(gameId, sourcePlayerId);
       if (gameId && afflicted) {
         const { data: sourceEffects } = await sb.from("active_effects").select("*").eq("game_id", gameId).eq("target_player_id", afflicted.id).in("effect_type", ["damage", "self_damage"]);
-        if (sourceEffects && sourceEffects.length > 0) {
-          const worst = sourceEffects.sort((a, b) => b.base_value - a.base_value)[0];
+        const sourceEffectsCurses = (sourceEffects || []).filter((e) => !isMarkerRow(e));
+        if (sourceEffectsCurses.length > 0) {
+          const worst = sourceEffectsCurses.sort((a, b) => b.base_value - a.base_value)[0];
           await sb.from("active_effects").update({ target_player_id: target.id }).eq("id", worst.id);
         }
       }
@@ -7772,16 +8181,18 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
 async function amplifyWorstAffliction(gameId, targetId, amount) {
   const sb = getServerSupabase();
   const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId).eq("target_player_id", targetId).in("effect_type", ["damage", "self_damage"]);
-  if (effects && effects.length > 0) {
-    const worst = effects.sort((a, b) => b.base_value - a.base_value)[0];
+  const effectsCurses = (effects || []).filter((e) => !isMarkerRow(e));
+  if (effectsCurses.length > 0) {
+    const worst = effectsCurses.sort((a, b) => b.base_value - a.base_value)[0];
     await sb.from("active_effects").update({ base_value: worst.base_value + amount }).eq("id", worst.id);
   }
 }
 async function amplifyWorstAfflictionPct(gameId, targetId, pct) {
   const sb = getServerSupabase();
   const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId).eq("target_player_id", targetId).in("effect_type", ["damage", "self_damage"]);
-  if (effects && effects.length > 0) {
-    const worst = effects.sort((a, b) => b.base_value - a.base_value)[0];
+  const effectsCurses = (effects || []).filter((e) => !isMarkerRow(e));
+  if (effectsCurses.length > 0) {
+    const worst = effectsCurses.sort((a, b) => b.base_value - a.base_value)[0];
     const newValue = Math.round(worst.base_value * (1 + pct));
     await sb.from("active_effects").update({ base_value: newValue }).eq("id", worst.id);
   }
@@ -7888,6 +8299,7 @@ async function advanceRound(gameId) {
     await doubleAllAfflictions(gameId);
   }
   await resolveActiveEffects(gameId, newRound);
+  await closeRite(sb, gameId, newRound);
   const { data: postEffectPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
   const stillAlive = (postEffectPlayers || []).filter((p) => p.is_alive);
   if (stillAlive.length <= 1) {
@@ -7943,6 +8355,10 @@ async function advanceRound(gameId) {
       await drawCard(freshPlayer);
     }
   }
+  await beginRite(sb, gameId, async (rowId) => {
+    const { data: seat } = await sb.from("game_players").select("*").eq("id", rowId).single();
+    if (seat && seat.is_alive) await drawCard(seat);
+  });
   for (const p of allPlayers) {
     await sb.from("game_players").update({ consumed_this_round: false }).eq("id", p.id);
   }
@@ -7972,16 +8388,23 @@ async function doubleAllAfflictions(gameId) {
   const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId);
   if (!effects) return;
   for (const effect of effects) {
-    if (["damage", "self_damage"].includes(effect.effect_type) && !effect.doubled) {
+    if (["damage", "self_damage"].includes(effect.effect_type) && !isMarkerRow(effect) && !effect.doubled) {
       await sb.from("active_effects").update({ base_value: effect.base_value * 2, doubled: true }).eq("id", effect.id);
     }
   }
 }
+async function countStanding(gameId) {
+  const { data } = await getServerSupabase().from("game_players").select("id, is_alive").eq("game_id", gameId);
+  return (data || []).filter((p) => p.is_alive).length;
+}
 async function resolveActiveEffects(gameId, currentRound) {
   const sb = getServerSupabase();
+  let standing = await countStanding(gameId);
   const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId);
   if (!effects) return;
   for (const effect of effects) {
+    if (isMarkerRow(effect)) continue;
+    if (standing <= 1) break;
     if (["shield_gain", "heal_block", "shield_block", "energy_block"].includes(effect.effect_type)) {
       if (effect.effect_type.endsWith("_block")) {
         const roundsActive = currentRound - effect.applied_at_round;
@@ -8005,6 +8428,7 @@ async function resolveActiveEffects(gameId, currentRound) {
     const tickValue = getCompoundTickValue(effect.base_value, pattern, tick);
     const { data: caster } = effect.source_player_id ? await sb.from("game_players").select("player_id").eq("id", effect.source_player_id).single() : { data: null };
     await applyInstantEffect(effect.effect_type, tickValue, target, gameId, caster?.player_id);
+    if (!target.is_alive || target.current_hp <= 0 || target.chosen_sin === "wrath") standing = await countStanding(gameId);
     if (["damage"].includes(effect.effect_type) && effect.source_player_id) {
       const { data: sourcePlayer } = await sb.from("game_players").select("*").eq("id", effect.source_player_id).single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "lust" && sourcePlayer.is_alive) {
@@ -8673,13 +9097,13 @@ async function generateAndSaveRoundNarrative(gameId, roundNumber) {
     const supabase = getSupabase2();
     const gameState = await getGameState(gameId);
     const { data: gameLog } = await supabase.from("game_log").select("*").eq("game_id", gameId).order("created_at", { ascending: true });
-    const log = gameLog || [];
-    const roundEvents = extractRoundEvents(gameState, log, roundNumber);
+    const log2 = gameLog || [];
+    const roundEvents = extractRoundEvents(gameState, log2, roundNumber);
     const previousSegments = await loadChronicleSegments(gameId);
     const lastMetrics = previousSegments.length > 0 ? previousSegments[previousSegments.length - 1].civilizationMetrics : { militarism: 0, culture: 0, commerce: 0 };
     const segment = await generateRoundNarrative(
       gameState,
-      log,
+      log2,
       roundEvents,
       previousSegments,
       lastMetrics
@@ -8695,14 +9119,14 @@ async function assembleAndSaveChronicle(gameId) {
     const supabase = getSupabase2();
     const gameState = await getGameState(gameId);
     const { data: gameLog } = await supabase.from("game_log").select("*").eq("game_id", gameId).order("created_at", { ascending: true });
-    const log = gameLog || [];
+    const log2 = gameLog || [];
     const segments = await loadChronicleSegments(gameId);
     if (segments.length === 0) {
       console.warn("[Chronicle] No segments found, skipping assembly for game", gameId);
       return null;
     }
     const finalMetrics = segments.length > 0 ? segments[segments.length - 1].civilizationMetrics : { militarism: 0, culture: 0, commerce: 0 };
-    const result = await assembleChronicle(gameState, segments, log, finalMetrics);
+    const result = await assembleChronicle(gameState, segments, log2, finalMetrics);
     const playerFactions = gameState.players.filter((p) => p.chosenSin).map((p) => ({ name: p.username, faction: p.chosenSin }));
     const chronicleId = await saveChronicle(gameId, {
       title: result.title,

@@ -165,15 +165,41 @@ describe("guideTip", () => {
     expect(guideTip(guide({ round: 2, selectedCount: 1 }))).toBeNull();
   });
 
-  it("goes quiet in the middle of the game", () => {
+  it("words the prompt for a loan and for a seal without cards", () => {
+    const base = guide({ round: 5 });
+    expect(promptFor({ ...base, selectedCount: 2, energyLeft: 0, borrowing: 2 }).hint).toBe("Borrowing 2 corruption. Seal, or take a card back.");
+    expect(promptFor({ ...base, selectedCount: 0, energyLeft: 3, extrasReady: true })).toMatchObject({ headline: "Ready to seal", hint: "3 corruption left. Seal, or add cards." });
+    // Something to aim still comes first.
+    expect(promptFor({ ...base, selectedCount: 1, needsTarget: true, extrasReady: true }).headline).toBe("Choose who suffers");
+  });
+
+  it("goes quiet in the middle of the game once its one-time lessons are given", () => {
     for (let round = 4; round <= 15; round++) {
-      expect(guideTip(guide({ round }))).toBeNull();
+      expect(guideTip(guide({ round, pactsPossible: true }), ONE_TIME_TIPS)).toBeNull();
       expect(guideTip(guide({ round, phase: "reveal" }))).toBeNull();
     }
   });
 
+  it("teaches the void and pacts once each, mid-game, and never over a warning", () => {
+    expect(guideTip(guide({ round: 3 }))?.id).toBe("r3-energy");
+    expect(guideTip(guide({ round: 4 }))?.id).toBe("offer");
+    expect(guideTip(guide({ round: 5, pactsPossible: true }), new Set(["offer"]))?.id).toBe("pact");
+    // No pacts in a duel, so no lesson on them.
+    expect(guideTip(guide({ round: 5 }), new Set(["offer"]))).toBeNull();
+    expect(guideTip(guide({ round: 5, hpPercent: 20 }))?.id).toBe("low-hp");
+    for (const id of ["offer", "pact", "vow-open", "pact-offered", "borrowing"]) expect(ONE_TIME_TIPS.has(id)).toBe(true);
+  });
+
+  it("speaks up when a vow, a pact offer or a loan needs the player", () => {
+    expect(guideTip(guide({ round: 2, vowOpen: true }))?.id).toBe("vow-open");
+    // Rite 1 teaches the basics first; the vow chip glows by itself.
+    expect(guideTip(guide({ round: 1, vowOpen: true }))?.id).toBe("r1-pick");
+    expect(guideTip(guide({ round: 6, pactOffered: true }))?.id).toBe("pact-offered");
+    expect(guideTip(guide({ round: 6, selectedCount: 2, borrowing: 1 }))?.id).toBe("borrowing");
+  });
+
   it("says a one-time tip once", () => {
-    const broke = guide({ round: 6, canAffordAny: false });
+    const broke = guide({ round: 12, canAffordAny: false });
     expect(guideTip(broke)?.id).toBe("cant-afford");
     expect(guideTip(broke, new Set(["cant-afford"]))).toBeNull();
     expect(ONE_TIME_TIPS.has("cant-afford")).toBe(true);

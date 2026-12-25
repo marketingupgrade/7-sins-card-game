@@ -21,6 +21,11 @@ export type BotTemper = "aggressive" | "defensive" | "opportunistic" | "balanced
 export const BOT_KEENNESS = 0.25;
 /** How often a bot takes a loan it judges worth taking. */
 export const BOT_BORROWING = 0.3;
+/**
+ * In a duel everything a phantom does lands on the one player facing it, so
+ * it reaches for the void and for credit this much less often.
+ */
+export const BOT_DUEL_RESTRAINT = 0.5;
 /** What one point of corruption is worth to a bot, in damage. */
 const FUEL_WORTH = 16;
 /** A bot borrows only for a card worth at least this much per point borrowed. */
@@ -89,6 +94,8 @@ export function planBotRite(args: {
   const mine: SeatExtras = seats[bot.id];
   const plan: BotRitePlan = { vow: null, offering: null, fuel: 0, pactWith: null, spare: null, betray: null, borrowFor: null };
   if (rivals.length === 0) return plan;
+  // A game that began as a duel, not the last two of a larger table.
+  const restraint = players.length === 2 ? BOT_DUEL_RESTRAINT : 1;
 
   // VOW — the first on offer that suits the bot's temper.
   const choices = openVowChoices(args.gameId, bot.id, round, mine.vows);
@@ -114,7 +121,7 @@ export function planBotRite(args: {
     };
     const mode = (Object.keys(value) as OfferingMode[]).sort((a, b) => value[b] - value[a])[0];
     // Not worth a card unless it buys something real.
-    if (value[mode] >= Math.max(8, worth(weakest) * 0.5) && random() < BOT_KEENNESS) {
+    if (value[mode] >= Math.max(8, worth(weakest) * 0.5) && random() < BOT_KEENNESS * restraint) {
       plan.offering = { cardId: weakest.id, mode };
       if (mode === "fuel") {
         plan.fuel = Math.min(fuelGain, MAX_ENERGY - energy);
@@ -132,7 +139,7 @@ export function planBotRite(args: {
       .filter((c) => c.cost > energy && c.cost <= energy + DEBT_LIMIT)
       .filter((c) => worth(c) >= BORROW_WORTH * (c.cost - energy) && worth(c) >= bestNow * 1.5)
       .sort((a, b) => worth(b) - worth(a))[0];
-    if (onCredit && random() < BOT_BORROWING) plan.borrowFor = onCredit.id;
+    if (onCredit && random() < BOT_BORROWING * restraint) plan.borrowFor = onCredit.id;
   }
 
   // PACTS

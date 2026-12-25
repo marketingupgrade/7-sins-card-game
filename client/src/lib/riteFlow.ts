@@ -220,18 +220,6 @@ const TIPS: TipRule[] = [
     when: (c) => c.round === 3 && c.phase === "pick" && c.selectedCount === 0,
   },
   {
-    id: "offer",
-    once: true,
-    text: "Once a rite you can give a card to the void: for corruption now, to halve the worst curse on you, or to make one of your curses burn longer.",
-    when: (c) => c.round >= 4 && c.round <= 9 && c.phase === "pick" && c.selectedCount === 0,
-  },
-  {
-    id: "pact",
-    once: true,
-    text: "Pacts: ask a rival. If they ask back, you are bound for three rites, each gaining 1 corruption a rite. Aim a card at your partner and you betray them.",
-    when: (c) => c.round >= 5 && c.round <= 12 && c.phase === "pick" && !!c.pactsPossible && c.selectedCount === 0,
-  },
-  {
     id: "low-hp",
     once: true,
     text: "You are close to death. Mend and Ward cards compound too.",
@@ -248,6 +236,18 @@ const TIPS: TipRule[] = [
     once: true,
     text: "Rite 20 is the Final Reckoning: every card still in hand is played at once.",
     when: (c) => c.round >= 19 && c.phase === "pick",
+  },
+  {
+    id: "offer",
+    once: true,
+    text: "Once a rite you can give a card to the void: for corruption now, to halve the worst curse on you, or to make one of your curses burn longer.",
+    when: (c) => c.round >= 4 && c.round <= 9 && c.phase === "pick" && c.selectedCount === 0,
+  },
+  {
+    id: "pact",
+    once: true,
+    text: "Pacts: ask a rival. If they ask back, you are bound for three rites, each gaining 1 corruption a rite. Aim a card at your partner and you betray them.",
+    when: (c) => c.round >= 5 && c.round <= 12 && c.phase === "pick" && !!c.pactsPossible && c.selectedCount === 0,
   },
 ];
 

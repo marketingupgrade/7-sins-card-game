@@ -30,6 +30,8 @@ import { NOTE_COLOR, type RiteNote } from "@/lib/riteView";
 interface RiteStageProps {
   /** reveal = cards are landing; tally = the rite's cost. */
   beat: "reveal" | "tally";
+  /** The cards have landed; curses and debts are still being counted. */
+  settling?: boolean;
   plays: readonly LockedPlay[];
   /** Fighters as they stood when the rite's picks were sealed. */
   before: readonly PlayerState[];
@@ -93,6 +95,7 @@ function CardArt({ story, size }: { story: PlayStory; size: "sm" | "lg" }) {
 
 const RiteStage = memo(function RiteStage({
   beat,
+  settling,
   plays,
   before,
   after,
@@ -205,10 +208,17 @@ const RiteStage = memo(function RiteStage({
         <>
           <div className="flex items-center justify-between gap-3 shrink-0">
             <span className={HEADING} style={{ fontFamily: "var(--font-heading)", color: "oklch(0.82 0.12 85)" }}>
-              Reveal{stories.length > 0 && <span className="text-foreground/45"> · {Math.min(index + 1, stories.length)} of {stories.length}</span>}
+              {settling ? (
+                <motion.span animate={{ opacity: [0.55, 1, 0.55] }} transition={{ duration: 1.2, repeat: Infinity }} data-rite-settling>
+                  Compounding<span className="text-foreground/45"> · curses and debts land</span>
+                </motion.span>
+              ) : (
+                <>Reveal{stories.length > 0 && <span className="text-foreground/45"> · {Math.min(index + 1, stories.length)} of {stories.length}</span>}</>
+              )}
             </span>
             <button
               onClick={finish}
+              hidden={settling}
               className="px-3 py-1.5 -my-1 rounded-md text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/60 hover:text-foreground border border-white/10"
               style={{ fontFamily: "var(--font-heading)" }}
             >

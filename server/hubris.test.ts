@@ -116,7 +116,9 @@ describe("HUBRIS — both engines apply it", () => {
     });
 
     it(`${rel} amplifies the first tick and the stored effect alike`, () => {
-      expect(src).toContain("const baseValue = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;");
+      expect(src).toContain("const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;");
+      // Vows and betrayal scale the amplified value per target; they never replace it.
+      expect(src).toContain("const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);");
       expect(src).toContain("getCompoundTickValue(baseValue, card.compoundPattern, 0)");
       expect(src).toContain("base_value: baseValue,");
     });
