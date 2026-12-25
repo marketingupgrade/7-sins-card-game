@@ -1084,3 +1084,26 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Inside the iOS and Android apps ────────────────────────────────
+   Pages draw under the status bar and the home indicator. The root keeps
+   content clear of both; full-height pages give that space back. */
+html.app {
+  --app-top: env(safe-area-inset-top, 0px);
+  --app-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+html.app body { -webkit-touch-callout: none; overscroll-behavior: none; }
+html.app :not(input, textarea) { -webkit-user-select: none; user-select: none; }
+html.app #root { padding: var(--app-top) env(safe-area-inset-right, 0px) var(--app-bottom) env(safe-area-inset-left, 0px); }
+html.app .h-dvh { height: calc(100dvh - var(--app-top) - var(--app-bottom)); }
+html.app .min-h-screen { min-height: calc(100dvh - var(--app-top) - var(--app-bottom)); }
+/* Bars and buttons pinned to the top start below the status bar... */
+html.app .fixed.top-4 { margin-top: var(--app-top); }
+html.app .sticky.top-0 { top: var(--app-top); }
+html.app .fixed.top-0.bottom-0 { padding-top: var(--app-top); padding-bottom: var(--app-bottom); }
+/* ...and pages scroll behind a plain strip there, not behind the clock. */
+html.app body:not(:has([data-app-home]))::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: var(--app-top); z-index: 45; background: var(--background);
+}

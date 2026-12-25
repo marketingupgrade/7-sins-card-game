@@ -19,6 +19,7 @@
  * UX: Follows Saffer's microinteraction model (Trigger → Rules → Feedback → Loops)
  * Behavioral: Octalysis CD5 (Social Influence) + CD2 (Accomplishment via likes/win rates)
  */
+import { API_BASE } from "@/lib/platform";
 import { useState, useCallback, useEffect, useRef, memo } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "wouter";
@@ -46,14 +47,14 @@ async function trpcQuery(path: string, input?: unknown) {
   const params = input !== undefined
     ? `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`
     : "";
-  const res = await fetch(`/api/trpc/${path}${params}`);
+  const res = await fetch(`${API_BASE}/api/trpc/${path}${params}`);
   const data = await res.json();
   if (data?.result?.data?.json) return data.result.data.json;
   throw new Error(data?.error?.message || "Query failed");
 }
 
 async function trpcMutate(path: string, input: unknown) {
-  const res = await fetch(`/api/trpc/${path}`, {
+  const res = await fetch(`${API_BASE}/api/trpc/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ json: input }),

@@ -16,6 +16,7 @@
  * UX: Microinteractions on tab switches, staggered card animations,
  * empty-state illustrations, and responsive mobile-first layout.
  */
+import { API_BASE } from "@/lib/platform";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -53,7 +54,7 @@ async function trpcQuery(path: string, input?: unknown) {
   const params = input !== undefined
     ? `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`
     : "";
-  const res = await fetch(`/api/trpc/${path}${params}`);
+  const res = await fetch(`${API_BASE}/api/trpc/${path}${params}`);
   const data = await res.json();
   if (data?.result?.data?.json !== undefined) return data.result.data.json;
   if (data?.result?.data !== undefined) return data.result.data;

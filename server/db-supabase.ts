@@ -487,6 +487,25 @@ export async function deleteAllUserData(supabaseUserId: string): Promise<{
   // Delete all comments by this user
   await sb.from("discussion_comments").delete().eq("guest_id", supabaseUserId);
 
+  // Everything they shared, with what others attached to it.
+  const { data: shared } = await sb.from("community_decks").select("id").eq("player_id", supabaseUserId);
+  const sharedIds = (shared ?? []).map((d: { id: number }) => d.id);
+  for (const table of ["community_comments", "community_likes", "deck_match_results"]) {
+    if (sharedIds.length) await sb.from(table).delete().in("deck_id", sharedIds);
+    await sb.from(table).delete().eq("player_id", supabaseUserId);
+  }
+  await sb.from("community_decks").delete().eq("player_id", supabaseUserId);
+
+  // Their seats in past games. Where other players' records still point at a
+  // row it cannot go, so take the name off it instead.
+  const seats = await sb.from("game_players").delete().eq("player_id", supabaseUserId);
+  if (seats.error) await sb.from("game_players").update({ username: "Departed" }).eq("player_id", supabaseUserId);
+  const player = await sb.from("players").delete().eq("id", supabaseUserId);
+  if (player.error) {
+    const { error } = await sb.from("players").update({ username: "Departed", gamertag: null }).eq("id", supabaseUserId);
+    if (error) throw new Error(`Could not remove the player record: ${error.message}`);
+  }
+
   return {
     decksDeleted: deckCount ?? 0,
     commentsDeleted: commentCount ?? 0,

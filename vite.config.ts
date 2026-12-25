@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
-import { defineConfig, type Plugin, type ViteDevServer } from "vite";
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 
 // =============================================================================
@@ -150,10 +150,39 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+/** The page the apps ship: draws to the screen's edges, and leaves out what only a website needs. */
+const appPage = (): Plugin => ({
+  name: "app-page",
+  // Vercel supplies these for the website; without them the app installs but cannot open a game.
+  configResolved({ mode, envDir }) {
+    const env = loadEnv(mode, envDir || process.cwd());
+    const missing = ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"].filter((k) => !env[k]);
+    if (missing.length) throw new Error(`Set ${missing.join(" and ")} in .env before building the app.`);
+  },
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) =>
+      html
+        .replace('<html lang="en">', '<html lang="en" class="app">')
+        .replace("width=device-width, initial-scale=1.0", "width=device-width, initial-scale=1, viewport-fit=cover")
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+        .replace(/<script\s+defer\s+src="%VITE_ANALYTICS_ENDPOINT%[\s\S]*?<\/script>/, "")
+        .replace(/<link rel="(?:manifest|canonical|alternate)"[^>]*>/g, ""),
+  },
+  // Files for search engines have no reader inside an app.
+  closeBundle() {
+    const out = path.resolve(import.meta.dirname, "dist/app");
+    for (const name of fs.readdirSync(out)) {
+      if (/\.(txt|xml|webmanifest)$/.test(name) || name === "__manus__") fs.rmSync(path.join(out, name), { recursive: true });
+    }
+  },
+});
 
-export default defineConfig({
-  plugins,
+const web = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+
+// `vite build --mode app` makes the bundle for the iOS and Android apps.
+export default defineConfig(({ mode }) => ({
+  plugins: mode === "app" ? [react(), tailwindcss(), appPage()] : web,
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
@@ -165,7 +194,7 @@ export default defineConfig({
   root: path.resolve(import.meta.dirname, "client"),
   publicDir: path.resolve(import.meta.dirname, "client", "public"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: path.resolve(import.meta.dirname, mode === "app" ? "dist/app" : "dist/public"),
     emptyOutDir: true,
     rollupOptions: {
       output: {
@@ -204,4 +233,4 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
-});
+}));

@@ -17,6 +17,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { IS_APP } from "@/lib/platform";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
 
 interface MenuLink {
@@ -179,6 +180,13 @@ const MENU_LINKS: MenuLink[] = [
     description: "Version history & balance changes",
   },
 ];
+
+/**
+ * Pages the apps leave out: other players' decks and comments, which the
+ * stores only allow with reporting and blocking, and pages about the website.
+ */
+const WEB_ONLY = ["/balance", "/brandbook", "/community", "/matchups"];
+const LINKS = IS_APP ? MENU_LINKS.filter((l) => !WEB_ONLY.includes(l.href)) : MENU_LINKS;
 
 /** Animated sigil hamburger button */
 function SigilButton({ isOpen, onClick }: { isOpen: boolean; onClick: () => void }) {
@@ -438,7 +446,7 @@ export default function SigilMenu() {
 
                 {/* Links */}
                 <nav className="px-3 pb-3 max-h-[50vh] overflow-y-auto">
-                  {MENU_LINKS.map((link, i) => {
+                  {LINKS.map((link, i) => {
                     const isActive = location === link.href;
                     return (
                       <motion.div
@@ -485,7 +493,7 @@ export default function SigilMenu() {
                         </Link>
 
                         {/* Divider between items */}
-                        {i < MENU_LINKS.length - 1 && (
+                        {i < LINKS.length - 1 && (
                           <div className="mx-3 my-1 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
                         )}
                       </motion.div>
@@ -501,7 +509,7 @@ export default function SigilMenu() {
                     <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
                   </div>
                   <p className="text-[8px] tracking-[0.3em] text-white/15 text-center mt-2 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
-                    v5.12 — 424 Cards
+                    424 Cards
                   </p>
                 </div>
               </div>

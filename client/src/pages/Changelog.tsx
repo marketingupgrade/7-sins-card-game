@@ -85,6 +85,19 @@ const FACTION_COLORS: Record<string, string> = {
 
 const CHANGELOG: PatchNote[] = [
   {
+    version: "7.2.0",
+    date: "December 2026",
+    title: "Out of the Browser",
+    summary: "The groundwork for the iPhone and Android apps, and an account deletion that deletes the whole account.",
+    changes: [
+      { category: "feature", text: "iPhone and Android apps are being prepared. Same game, same account, same rooms: app and browser players share a table." },
+      { category: "fix", text: "Deleting your account now removes the login itself, your shared decks, likes and comments. Before, the login stayed behind." },
+      { category: "fix", text: "On phones, what each player lost in a rite was squashed into an unreadable pile when there were notes to show. The losses now always get their full height." },
+      { category: "feature", text: "A page that explains how to delete your account, also when you can't sign in." },
+      { category: "fix", text: "The privacy policy said a guest's name never leaves the device. It is stored with the games you play, and the policy now says so." },
+    ],
+  },
+  {
     version: "7.1.0",
     date: "December 2026",
     title: "Know Thy Deck",

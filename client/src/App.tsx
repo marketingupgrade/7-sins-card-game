@@ -17,6 +17,7 @@ import { lazy, Suspense } from "react";
 import { Route, Switch, useRoute } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { IS_APP } from "./lib/platform";
 import { AuthProvider } from "./contexts/AuthContext";
 // Lazy-load global controls to defer framer-motion from critical path
 const SigilMenu = lazy(() => import("./components/SigilMenu"));
@@ -24,7 +25,8 @@ const MusicToggle = lazy(() => import("./components/MusicToggle").then(m => ({ d
 
 
 // Lazy-load all page routes for code splitting
-const Home = lazy(() => import("./pages/Home"));
+// The website sells the game; the installed app opens on its title screen.
+const Home = IS_APP ? lazy(() => import("./pages/AppHome")) : lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Lobby = lazy(() => import("./pages/Lobby"));
@@ -39,6 +41,7 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Cookies = lazy(() => import("./pages/Cookies"));
 const Changelog = lazy(() => import("./pages/Changelog"));
+const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 const Account = lazy(() => import("./pages/Account"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Blog = lazy(() => import("./pages/Blog"));
@@ -84,7 +87,7 @@ function GlobalControls() {
 
   return (
     <Suspense fallback={null}>
-      <div className="fixed top-4 right-4 z-40 flex items-center gap-1">
+      <div data-global-controls className="fixed top-4 right-4 z-40 flex items-center gap-1">
         <MusicToggle />
         <SigilMenu />
       </div>
@@ -112,6 +115,7 @@ function Router() {
         <Route path="/deck-builder" component={DeckBuilder} />
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
+        <Route path="/delete-account" component={DeleteAccount} />
         <Route path="/cookies" component={Cookies} />
         <Route path="/changelog" component={Changelog} />
         <Route path="/blog" component={Blog} />

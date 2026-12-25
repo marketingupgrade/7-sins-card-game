@@ -11,7 +11,7 @@
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation, Link } from "wouter";
+import { Link } from "wouter";
 import {
   Users,
   Bot,
@@ -39,9 +39,8 @@ import CampaignContinueTile from "@/components/CampaignContinueTile";
 // the hero as the LCP element: it cut the Home chunk from 72.0 to 9.7KB
 // gzipped. Do not "tidy" this into a static import.
 const HomeScrollChapters = lazy(() => import("@/components/HomeScrollChapters"));
-import { usePlayerId } from "@/hooks/usePlayerId";
+import { useRoomEntry } from "@/hooks/useRoomEntry";
 // Dynamic import for code splitting - defers cardData (90KB) + supabase from initial load
-const lazyGameEngine = () => import("@/lib/gameEngine");
 // Dynamic imports for audio engines - only needed after user interaction
 let _soundEngine: any = null;
 let _musicEngine: any = null;
@@ -124,7 +123,6 @@ const SIN_HEROES: SinHeroData[] = [
 /* ─── Component ──────────────────────────────────────────────── */
 
 export default function Home() {
-  const playerId = usePlayerId();
   const { user: authUser, isLoading: authLoading } = useSupabaseAuth();
 
 
@@ -207,12 +205,10 @@ export default function Home() {
   // Onboarding lives where it is needed: the intro before a first game
   // (lobby, practice) and the How to Play page.
 
-  const [, setLocation] = useLocation();
-  const [username, setUsername] = useState(() => localStorage.getItem("7sins_username") || "");
-  const [roomCode, setRoomCode] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    username, setUsername, roomCode, setRoomCode,
+    isCreating, isJoining, error, handleCreate, handleJoin,
+  } = useRoomEntry();
   const [showJoinPanel, setShowJoinPanel] = useState(false);
 
   // ─── Hero rotation state ───
@@ -248,44 +244,6 @@ export default function Home() {
     const timer = setTimeout(() => setAutoRotate(true), 12000);
     return () => clearTimeout(timer);
   }, [autoRotate, heroIndex]);
-
-  const handleCreate = async () => {
-    if (!username.trim()) { setError("A name, sinner. Even the damned have names."); return; }
-    setError(null); setIsCreating(true);
-    playSound("card_shuffle");
-    localStorage.setItem("7sins_username", username.trim());
-    try {
-      const { createGame } = await lazyGameEngine();
-      const result = await createGame(playerId, username.trim());
-      setLocation(`/lobby/${result.gameId}`);
-    } catch (err: any) {
-      console.error("[CreateGame]", err);
-      setError("The cathedral rejects your offering. Please try again.");
-    } finally { setIsCreating(false); }
-  };
-
-  const handleJoin = async () => {
-    if (!username.trim()) { setError("A name. The confessional requires a name."); return; }
-    if (!roomCode.trim()) { setError("The sacred code. Your fellow sinner should have given you one."); return; }
-    setError(null); setIsJoining(true);
-    playSound("teleport");
-    localStorage.setItem("7sins_username", username.trim());
-    try {
-      const { joinGame } = await lazyGameEngine();
-      const result = await joinGame(roomCode.trim().toUpperCase(), playerId, username.trim());
-      setLocation(`/lobby/${result.gameId}`);
-    } catch (err: any) {
-      console.error("[JoinGame]", err);
-      const msg = err?.message?.toLowerCase?.() || "";
-      if (msg.includes("not found") || msg.includes("invalid")) {
-        setError("Invalid code. The cathedral doors remain sealed.");
-      } else if (msg.includes("full")) {
-        setError("This penance is full. Seek another congregation.");
-      } else {
-        setError("The cathedral doors remain sealed. Please try again.");
-      }
-    } finally { setIsJoining(false); }
-  };
 
   // Memoize sin indicator dots to avoid re-render
   const sinDots = useMemo(() => SIN_HEROES.map((s, i) => (

@@ -12,11 +12,11 @@
  * Route: /account
  */
 
+import { API_BASE } from "@/lib/platform";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
-import { getClientSupabase } from "../../../shared/supabaseClient";
 import { ALL_CARDS } from "@shared/cardData";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { trpc } from "@/lib/trpc";
@@ -59,7 +59,7 @@ function saveLocalDecks(decks: SavedDeck[]) {
 
 // ─── tRPC Fetch Helpers ─────────────────────────────────────
 async function trpcMutate(path: string, input: unknown) {
-  const res = await fetch(`/api/trpc/${path}`, {
+  const res = await fetch(`${API_BASE}/api/trpc/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ json: input }),
@@ -409,7 +409,7 @@ export default function Account() {
     setPurgeResult(null);
 
     try {
-      // 1. Delete server-side data (decks, comments) via tRPC.
+      // 1. The server deletes everything it holds, then the login itself.
       // The access token proves to the server that we're actually this user — without it
       // anyone who knows a Supabase user UUID could wipe another player's data.
       const result = await trpcMutate("user.purge", {
@@ -417,29 +417,25 @@ export default function Account() {
         accessToken: session.access_token,
       });
 
-      // 2. Delete Supabase player record and game history
-      const sb = getClientSupabase();
-      await sb.from("game_players").delete().eq("player_id", user.id);
-      await sb.from("players").delete().eq("id", user.id);
-
-      // 3. Clear all localStorage data
+      // 2. Clear all localStorage data
       localStorage.removeItem("7sins_decks");
       localStorage.removeItem("7sins_profile_stats");
       localStorage.removeItem("7sins_player_id");
+      localStorage.removeItem("7sins_username");
       localStorage.removeItem("7sins_tutorial_completed");
       localStorage.removeItem("7sins_tutorial_dismissed");
       localStorage.removeItem("7sins_games_played");
       localStorage.removeItem("7sins_faction_unlocked");
       localStorage.removeItem("7sins_guest_id");
 
-      // 4. Sign out (this clears the Supabase session)
+      // 3. Sign out (this clears the Supabase session)
       await signOut();
 
       setPurgeResult(
         `Data purged successfully. ${(result as any).decksDeleted || 0} decks and ${(result as any).commentsDeleted || 0} comments deleted.`
       );
 
-      // 5. Redirect to home after a brief delay
+      // 4. Redirect to home after a brief delay
       setTimeout(() => navigate("/"), 3000);
     } catch (err: any) {
       console.error("[Purge]", err);

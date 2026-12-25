@@ -9,6 +9,7 @@
  * - Responsive for desktop & mobile
  */
 
+import { siteOrigin } from "@/lib/platform";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
@@ -251,7 +252,7 @@ function buildShareText(
     ``,
     isWinner ? `\u{1F525} Another soul claimed.` : `\u{1F480} The arena takes another.`,
     ``,
-    `Play now \u2192 ${window.location.origin}`,
+    `Play now \u2192 ${siteOrigin()}`,
   ].join("\n");
 }
 

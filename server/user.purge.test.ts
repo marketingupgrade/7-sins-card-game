@@ -24,9 +24,13 @@ vi.mock("./db-supabase", async () => {
 
 // Mock the server Supabase client so we control auth.getUser responses
 const getUserMock = vi.fn();
+const deleteUserMock = vi.fn();
 vi.mock("./supabaseServer", () => ({
   getServerSupabase: () => ({
-    auth: { getUser: (token: string) => getUserMock(token) },
+    auth: {
+      getUser: (token: string) => getUserMock(token),
+      admin: { deleteUser: (id: string) => deleteUserMock(id) },
+    },
   }),
 }));
 
@@ -46,6 +50,7 @@ function createPublicContext(): TrpcContext {
 describe("user.purge", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    deleteUserMock.mockResolvedValue({ error: null });
   });
 
   it("purges user data when access token matches the target user", async () => {
@@ -65,6 +70,17 @@ describe("user.purge", () => {
     expect(result.commentsDeleted).toBe(5);
     expect(result.message).toContain("3 decks");
     expect(result.message).toContain("5 comments");
+    expect(deleteUserMock).toHaveBeenCalledWith("test-user-uuid-123");
+  });
+
+  it("does not report success when the login could not be deleted", async () => {
+    getUserMock.mockResolvedValue({ data: { user: { id: "test-user-uuid-123" } }, error: null });
+    deleteUserMock.mockResolvedValue({ error: { message: "nope" } });
+    const caller = appRouter.createCaller(createPublicContext());
+
+    await expect(
+      caller.user.purge({ supabaseUserId: "test-user-uuid-123", accessToken: "valid-token" })
+    ).rejects.toThrow(/login could not be deleted/i);
   });
 
   it("rejects when the access token belongs to a different user", async () => {
@@ -80,6 +96,7 @@ describe("user.purge", () => {
         accessToken: "attacker-token",
       })
     ).rejects.toThrow(/another user/i);
+    expect(deleteUserMock).not.toHaveBeenCalled();
   });
 
   it("rejects when the access token is invalid", async () => {

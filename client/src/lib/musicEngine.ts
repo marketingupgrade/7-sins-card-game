@@ -238,6 +238,19 @@ class MusicEngine {
     }
   }
 
+  private pausedForBackground: HTMLAudioElement[] = [];
+
+  /** The app left the screen: hold the music, and pick it up where it was on return. */
+  setBackground(away: boolean) {
+    if (away) {
+      this.pausedForBackground = Array.from(this.tracks.values()).filter((a) => !a.paused);
+      this.pausedForBackground.forEach((a) => a.pause());
+    } else {
+      if (!this.muted) this.pausedForBackground.forEach((a) => void a.play().catch(() => {}));
+      this.pausedForBackground = [];
+    }
+  }
+
   /** Stop all music immediately */
   stopAll() {
     Array.from(this.tracks.keys()).forEach((key) => {

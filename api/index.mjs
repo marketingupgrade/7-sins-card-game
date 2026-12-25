@@ -5030,6 +5030,20 @@ async function deleteAllUserData(supabaseUserId) {
   await sb.from("player_decks").delete().eq("supabase_user_id", supabaseUserId);
   const { count: commentCount } = await sb.from("discussion_comments").select("*", { count: "exact", head: true }).eq("guest_id", supabaseUserId);
   await sb.from("discussion_comments").delete().eq("guest_id", supabaseUserId);
+  const { data: shared } = await sb.from("community_decks").select("id").eq("player_id", supabaseUserId);
+  const sharedIds = (shared ?? []).map((d) => d.id);
+  for (const table of ["community_comments", "community_likes", "deck_match_results"]) {
+    if (sharedIds.length) await sb.from(table).delete().in("deck_id", sharedIds);
+    await sb.from(table).delete().eq("player_id", supabaseUserId);
+  }
+  await sb.from("community_decks").delete().eq("player_id", supabaseUserId);
+  const seats = await sb.from("game_players").delete().eq("player_id", supabaseUserId);
+  if (seats.error) await sb.from("game_players").update({ username: "Departed" }).eq("player_id", supabaseUserId);
+  const player = await sb.from("players").delete().eq("id", supabaseUserId);
+  if (player.error) {
+    const { error } = await sb.from("players").update({ username: "Departed", gamertag: null }).eq("id", supabaseUserId);
+    if (error) throw new Error(`Could not remove the player record: ${error.message}`);
+  }
   return {
     decksDeleted: deckCount ?? 0,
     commentsDeleted: commentCount ?? 0
@@ -5768,6 +5782,20 @@ function registerChatRoutes(app2) {
       }
     }
   });
+}
+
+// server/appCors.ts
+var APP_ORIGINS = ["capacitor://localhost", "https://localhost"];
+function appCors(req, res, next) {
+  res.vary("Origin");
+  const origin = req.headers.origin;
+  if (!origin || !APP_ORIGINS.includes(origin)) return next();
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  if (req.method !== "OPTIONS") return next();
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, trpc-accept, trpc-batch-mode");
+  res.setHeader("Access-Control-Max-Age", "86400");
+  res.status(204).end();
 }
 
 // server/_core/systemRouter.ts
@@ -9522,6 +9550,11 @@ var userRouter = router({
       throw new TRPCError4({ code: "FORBIDDEN", message: "Cannot purge another user's data." });
     }
     const result = await deleteAllUserData(input.supabaseUserId);
+    const { error: loginError } = await sb.auth.admin.deleteUser(input.supabaseUserId);
+    if (loginError) {
+      console.error("[Purge] Could not delete the login:", loginError.message);
+      throw new TRPCError4({ code: "INTERNAL_SERVER_ERROR", message: "Your data is gone, but the login could not be deleted." });
+    }
     return {
       success: true,
       ...result,
@@ -9561,6 +9594,7 @@ async function createContext(opts) {
 
 // api/_source.ts
 var app = express();
+app.use("/api", appCors);
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use((_req, res, next) => {

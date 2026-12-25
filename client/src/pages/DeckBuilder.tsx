@@ -11,6 +11,7 @@
  * Decks are saved per account (tRPC) or, for guests, in localStorage.
  */
 
+import { API_BASE, siteOrigin } from "@/lib/platform";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Link, useSearch } from "wouter";
 import { motion } from "framer-motion";
@@ -85,14 +86,14 @@ async function trpcQuery(path: string, input?: unknown) {
   const params = input !== undefined
     ? `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`
     : "";
-  const res = await fetch(`/api/trpc/${path}${params}`);
+  const res = await fetch(`${API_BASE}/api/trpc/${path}${params}`);
   const data = await res.json();
   if (data?.result?.data?.json) return data.result.data.json;
   throw new Error(data?.error?.message || "Query failed");
 }
 
 async function trpcMutate(path: string, input: unknown) {
-  const res = await fetch(`/api/trpc/${path}`, {
+  const res = await fetch(`${API_BASE}/api/trpc/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ json: input }),
@@ -626,7 +627,7 @@ export default function DeckBuilder() {
     // hides the foot of the page.
     <div className="h-dvh flex flex-col bg-background overflow-hidden" data-deck-builder={selectedFaction}>
       {/* Header. The site's music and menu buttons float top right: keep clear of them. */}
-      <header className="shrink-0 border-b border-white/10" style={{ background: "oklch(0.09 0.012 40)", paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="shrink-0 border-b border-white/10" style={{ background: "oklch(0.09 0.012 40)" }}>
         <div className="h-16 pl-1.5 pr-[104px] flex items-center gap-1.5 sm:gap-3">
           <button onClick={leaveBuilder} aria-label="Back to all sins" className="shrink-0 w-10 h-11 flex items-center justify-center rounded-lg text-foreground/70 hover:bg-white/5">
             <ChevronLeft className="w-6 h-6" />
@@ -743,7 +744,7 @@ export default function DeckBuilder() {
       </div>
 
       {/* Phone: the two halves of the page, and Save, always in reach */}
-      <nav className="lg:hidden shrink-0 px-3 pt-2 flex items-center gap-2 border-t border-white/10" style={{ background: "oklch(0.09 0.012 40)", paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
+      <nav className="lg:hidden shrink-0 px-3 pt-2 flex items-center gap-2 border-t border-white/10" style={{ background: "oklch(0.09 0.012 40)", paddingBottom: 8 }}>
         <div className="flex-1 grid grid-cols-2 rounded-lg p-0.5" style={{ background: "oklch(1 0 0 / 0.06)" }}>
           {[
             { on: !showDeckPanel, label: "Cards", go: false },
@@ -803,7 +804,7 @@ export default function DeckBuilder() {
           <p className="max-h-32 overflow-y-auto rounded-lg p-3 text-sm font-mono break-all text-foreground/80" style={{ background: "oklch(1 0 0 / 0.05)" }}>{exportCode}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button onClick={() => copyText(exportCode, "code")} className="h-12 rounded-lg text-sm font-bold text-foreground/85 border border-white/15">{copied === "code" ? "Copied" : "Copy code"}</button>
-            <button onClick={() => copyText(`${window.location.origin}/deck-builder?import=${encodeURIComponent(exportCode)}`, "link")} className="h-12 rounded-lg text-sm font-black" style={{ background: sinColor, color: "oklch(0.12 0.02 40)" }}>{copied === "link" ? "Copied" : "Copy link"}</button>
+            <button onClick={() => copyText(`${siteOrigin()}/deck-builder?import=${encodeURIComponent(exportCode)}`, "link")} className="h-12 rounded-lg text-sm font-black" style={{ background: sinColor, color: "oklch(0.12 0.02 40)" }}>{copied === "link" ? "Copied" : "Copy link"}</button>
           </div>
         </Dialog>
       )}

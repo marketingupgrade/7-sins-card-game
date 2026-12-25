@@ -196,6 +196,11 @@ const RiteStage = memo(function RiteStage({
   }, [beat, autoContinueMs]);
 
   const rows = useMemo(() => (beat === "tally" ? tallyRows(before, after, viewerId) : []), [beat, before, after, viewerId]);
+  // Yours first. While a tip is teaching, only yours.
+  const lines = useMemo(() => {
+    const all = notes ?? [];
+    return [...all.filter((n) => n.mine), ...(tip ? [] : all.filter((n) => !n.mine))].slice(0, MAX_NOTES);
+  }, [notes, tip]);
   const current = stories[Math.min(index, stories.length - 1)];
 
   return (
@@ -290,14 +295,15 @@ const RiteStage = memo(function RiteStage({
           <span className={`${HEADING} shrink-0`} style={{ fontFamily: "var(--font-heading)", color: "oklch(0.82 0.12 85)" }}>
             Compound<span className="text-foreground/45"> · what rite {round} cost</span>
           </span>
-          <div className="flex-1 min-h-0 flex flex-col justify-center gap-1 w-full max-w-[520px] mx-auto py-1.5">
+          {/* What it cost never gives way: notes and tip take the room that is left. */}
+          <div className={`shrink-0 flex flex-col gap-0.5 w-full max-w-[520px] mx-auto py-1.5 ${lines.length || tip ? "" : "my-auto"}`}>
             {rows.map((row, i) => (
               <motion.div
                 key={row.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.07, duration: 0.2 }}
-                className="flex items-baseline gap-3 px-3 py-1 rounded-md"
+                className="flex items-baseline gap-3 px-3 py-0.5 rounded-md"
                 style={{ background: row.id === viewerId ? "oklch(0.75 0.12 70 / 0.1)" : "transparent" }}
                 data-tally-row={row.id}
               >
@@ -319,17 +325,17 @@ const RiteStage = memo(function RiteStage({
               </motion.div>
             ))}
           </div>
-          {notes && notes.length > 0 && (
-            <ul className="shrink-0 w-full max-w-[520px] mx-auto px-3 pb-2 space-y-0.5" data-rite-notes>
-              {notes.slice(0, MAX_NOTES).map((note) => (
-                <li key={note.id} className="text-[12px] board:text-[13px] leading-snug" style={{ color: NOTE_COLOR[note.tone], opacity: note.mine ? 1 : 0.8 }}>
+          {(lines.length > 0 || tip) && (
+            // Wrapping into a hidden second column drops whole lines, never half of one.
+            <ul className="flex-1 min-h-0 flex flex-col flex-wrap content-start gap-y-0.5 overflow-hidden w-[calc(100%-24px)] max-w-[496px] mx-auto mb-2" data-rite-notes>
+              {tip && <li className="w-full text-[13px] leading-snug text-amber-100/75 pb-1">{tip}</li>}
+              {lines.map((note) => (
+                <li key={note.id} className="w-full text-[13px] leading-snug" style={{ color: NOTE_COLOR[note.tone], opacity: note.mine ? 1 : 0.8 }}>
                   {note.text}
                 </li>
               ))}
-              {notes.length > MAX_NOTES && <li className="text-[11px] text-foreground/45">+{notes.length - MAX_NOTES} more in the battle log</li>}
             </ul>
           )}
-          {tip && <p className="shrink-0 text-[13px] leading-snug text-center text-amber-100/75 px-2 pb-2">{tip}</p>}
           <div className="shrink-0 flex items-center justify-center gap-2">
             <button
               onClick={onViewLog}

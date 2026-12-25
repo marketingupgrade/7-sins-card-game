@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
+import { IS_APP } from "@/lib/platform";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -247,8 +248,8 @@ export default function Login() {
               </div>
             </form>
 
-            {/* Social providers — coming soon */}
-            <div className="mt-6">
+            {/* Social providers — coming soon. Apple rejects apps with buttons that do nothing. */}
+            {!IS_APP && <div className="mt-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-px flex-1 bg-white/5" />
                 <span className="text-[9px] text-white/15 tracking-widest uppercase" style={{ fontFamily: "var(--font-heading)" }}>
@@ -288,7 +289,7 @@ export default function Login() {
                   <span className="text-[11px] font-medium tracking-wide">Twitch</span>
                 </button>
               </div>
-            </div>
+            </div>}
 
             {/* Value prop */}
             <p className="text-center text-white/25 text-[11px] leading-relaxed mt-5" style={{ fontFamily: "var(--font-body)" }}>

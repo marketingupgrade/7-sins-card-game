@@ -13,6 +13,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import { API_BASE } from "@/lib/platform";
 import { motion, AnimatePresence } from "framer-motion";
 
 /* ─── Types ────────────────────────────────────────────────── */
@@ -31,7 +32,7 @@ interface CommentData {
 }
 
 /* ─── tRPC fetch helpers ───────────────────────────────────── */
-const TRPC_BASE = "/api/trpc";
+const TRPC_BASE = `${API_BASE}/api/trpc`;
 
 async function trpcQuery<T>(
   path: string,

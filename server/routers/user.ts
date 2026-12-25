@@ -31,6 +31,12 @@ export const userRouter = router({
       }
 
       const result = await deleteAllUserData(input.supabaseUserId);
+      // The login goes last: if anything above failed they can still sign in and try again.
+      const { error: loginError } = await sb.auth.admin.deleteUser(input.supabaseUserId);
+      if (loginError) {
+        console.error("[Purge] Could not delete the login:", loginError.message);
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Your data is gone, but the login could not be deleted." });
+      }
       return {
         success: true,
         ...result,

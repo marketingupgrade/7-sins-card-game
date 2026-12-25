@@ -12,6 +12,9 @@ import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
 import "./index.css";
+import { API_BASE, IS_APP } from "./lib/platform";
+
+if (IS_APP) void import("./lib/appShell").then((m) => m.startAppShell());
 
 // A deploy replaces every hashed chunk. Anyone with a tab open from before
 // it then gets "Failed to fetch dynamically imported module" the moment they
@@ -60,12 +63,13 @@ queryClient.getMutationCache().subscribe((event) => {
 const trpcClient = trpc.createClient({
   links: [
     httpBatchLink({
-      url: "/api/trpc",
+      url: `${API_BASE}/api/trpc`,
       transformer: superjson,
       fetch(input, init) {
         return globalThis.fetch(input, {
           ...(init ?? {}),
-          credentials: "include",
+          // The app calls the site from another origin and signs in with a token, not a cookie.
+          credentials: IS_APP ? "omit" : "include",
         });
       },
     }),

@@ -12,6 +12,7 @@
  * to the existing `players` table for game identity continuity.
  */
 
+import { siteOrigin } from "@/lib/platform";
 import {
   createContext,
   useContext,
@@ -142,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signInWithOAuth({
       provider: "discord",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${siteOrigin()}/auth/callback`,
       },
     });
   }, []);
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${siteOrigin()}/auth/callback`,
       },
     });
   }, []);
@@ -173,7 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${siteOrigin()}/auth/callback`,
         },
       });
       return { error: error?.message ?? null };
@@ -203,7 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPasswordForEmail = useCallback(async (email: string) => {
     const supabase = getClientSupabase();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${siteOrigin()}/reset-password`,
     });
     return { error: error?.message ?? null };
   }, []);

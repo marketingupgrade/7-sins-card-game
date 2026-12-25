@@ -75,9 +75,9 @@ export default function Privacy() {
             </h2>
             <div className="text-sm text-white/40 leading-relaxed space-y-3" style={{ fontFamily: "var(--font-body)" }}>
               <p>
-                <strong className="text-white/60">Guest players (no account):</strong> We do not collect personal data from
-                guest players. Your browser stores a temporary player ID and preferences (username, sound settings) in
-                localStorage. This data never leaves your device.
+                <strong className="text-white/60">Guest players (no account):</strong> We do not ask who you are.
+                Your device stores a random player ID, the name you type and your settings. When you play, that ID and
+                name are stored with the game so the other players at the table can see who is who.
               </p>
               <p>
                 <strong className="text-white/60">Signed-in users:</strong> When you create an account or sign in, we receive and
@@ -261,10 +261,6 @@ export default function Privacy() {
                     </a>.
                   </span>
                 </li>
-                <li className="flex gap-2">
-                  <span className="text-white/20 shrink-0">&mdash;</span>
-                  <span><strong className="text-white/60">Google Fonts:</strong> For typography (Cinzel, EB Garamond). Google may log font requests per their privacy policy.</span>
-                </li>
               </ul>
               <p>
                 We do not share your data with advertising networks, data brokers, or any other third parties
@@ -320,7 +316,9 @@ export default function Privacy() {
                 </li>
               </ul>
               <p>
-                To exercise these rights, contact us at{" "}
+                You can delete your account yourself, at once:{" "}
+                <Link href="/delete-account" className="text-amber-400/60 hover:text-amber-400 underline">how to delete your account</Link>.
+                For anything else, contact us at{" "}
                 <a href="mailto:sinners@7sinscardgame.com" className="text-amber-400/60 hover:text-amber-400 underline">sinners@7sinscardgame.com</a>.
                 We will respond within 30 days.
               </p>
