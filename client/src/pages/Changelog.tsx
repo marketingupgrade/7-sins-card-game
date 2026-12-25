@@ -85,6 +85,22 @@ const FACTION_COLORS: Record<string, string> = {
 
 const CHANGELOG: PatchNote[] = [
   {
+    version: "7.1.0",
+    date: "December 2026",
+    title: "Know Thy Deck",
+    summary:
+      "The deck builder starts with a question: how do you want to win? It then shows what your deck still needs, what it stacks up to, and what every card does in plain words. Rebuilt for phones.",
+    changes: [
+      { category: "feature", text: "Plans: pick from up to four ways to win per sin (Let it rot, Strike first, Feed on them, Outlast, Starve them). The builder tracks what the plan needs, suggests the next cards, and can fill the rest of the deck." },
+      { category: "feature", text: "What you're stacking: every effect in your deck, how many cards carry it and what they add up to, plus the hardest stack you can play on one rival for a full purse of corruption." },
+      { category: "feature", text: "Every card in the builder says what it does in a plain sentence, with its painted bars. Tap a card for the full reading." },
+      { category: "fix", text: "On phones, filters, save, import and share no longer run off the screen, and the music and menu buttons no longer cover the Deck button." },
+      { category: "fix", text: "Ward was drawn as if it grew every rite. It does not: cards now show the ward you really get." },
+      { category: "fix", text: "Devour and Fog were explained wrongly. Devour burns the discard pile. Fog forces a discard from hand." },
+      { category: "feature", text: "The old win-chance percentages per rival sin are gone from the builder. They were a guess, not a measurement." },
+    ],
+  },
+  {
     version: "7.0.0",
     date: "December 2026",
     title: "Oaths, Debts and the Void",

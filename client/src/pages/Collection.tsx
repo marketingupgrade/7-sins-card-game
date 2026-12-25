@@ -5,6 +5,7 @@
  * Filter by faction, tier, effect type, compound pattern, and search by name.
  * Click a card to see its full details in a modal.
  */
+import { EFFECT_META } from "@/lib/effectMeta";
 import { useState, useMemo, useCallback, memo } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -52,25 +53,9 @@ const TIER_COLORS: Record<CardTier, string> = {
   epic: "#c084fc",
 };
 
-const EFFECT_LABELS: Record<EffectType, string> = {
-  damage: "Damage",
-  self_damage: "Self Damage",
-  heal_gain: "Heal",
-  heal_steal: "Heal Steal",
-  heal_block: "Heal Block",
-  shield_gain: "Shield",
-  shield_steal: "Shield Steal",
-  shield_block: "Shield Block",
-  energy_gain: "Energy Gain",
-  energy_steal: "Energy Steal",
-  energy_block: "Energy Block",
-  affliction_amplify: "Affliction Amp",
-  affliction_transfer: "Affliction Transfer",
-  discard_burn: "Discard Burn",
-  energy_regen: "Energy Regen",
-  draw_boost: "Draw Boost",
-  draw_reduction: "Draw Reduction",
-};
+const EFFECT_LABELS = Object.fromEntries(
+  Object.entries(EFFECT_META).map(([type, meta]) => [type, meta.name])
+) as Record<EffectType, string>;
 
 const PATTERN_LABELS: Record<CompoundPattern, string> = {
   standard: "Standard",
@@ -606,8 +591,8 @@ export default function Collection() {
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-black/80 backdrop-blur-md border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 md:pr-28 2xl:pr-4">
           <div className="flex items-center gap-4">
             <Link href="/">
               <span className="text-white/50 hover:text-white/80 transition-colors text-sm cursor-pointer">
@@ -627,7 +612,8 @@ export default function Collection() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          {/* On a phone this is a second row: the site's own buttons float top right. */}
+          <div className="flex items-center gap-2 w-full md:w-auto">
             {/* Compare toggle */}
             <button
               onClick={() => compareMode ? exitCompareMode() : setCompareMode(true)}
@@ -642,13 +628,13 @@ export default function Collection() {
               {compareMode ? `Compare (${compareIds.length}/${MAX_COMPARE})` : 'Compare'}
             </button>
             {/* Search */}
-            <div className="relative">
+            <div className="relative flex-1 md:flex-none">
               <input
                 type="text"
                 placeholder="Search cards..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-48 md:w-64 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10
+                className="w-full md:w-64 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10
                            text-sm text-white placeholder-white/30 outline-none
                            focus:border-white/30 focus:bg-white/10 transition-all"
               />

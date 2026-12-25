@@ -14,9 +14,7 @@ import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
-import { effectTicks, leadEffect } from "@/lib/compound";
-import { EFFECT_META, TARGET_NOTE } from "@/lib/effectMeta";
-import CompoundBars, { toneColor } from "./CompoundBars";
+import CardEffects from "./CardEffects";
 
 interface MobileCardZoomProps {
   card: CardDefinition | null;
@@ -35,12 +33,6 @@ interface MobileCardZoomProps {
   isOffered?: boolean;
   onOffer?: () => void;
 }
-
-const PATTERN_NOTE: Record<string, string> = {
-  standard: "Steady: grows 1, 1, 2, 3, 5.",
-  aggressive: "Volatile: doubles every tick.",
-  slowburn: "Patient: flat at first, then grows.",
-};
 
 export const MobileCardZoom = memo(function MobileCardZoom({
   card,
@@ -140,39 +132,9 @@ export const MobileCardZoom = memo(function MobileCardZoom({
           </div>
 
           {/* What it does, tick by tick */}
-          <div className="mt-3 space-y-2.5">
-            {card.effects.map((effect, i) => {
-              const meta = EFFECT_META[effect.type];
-              const note = TARGET_NOTE[effect.targetMode];
-              return (
-                <div key={i} className="rounded-lg px-3 py-2" style={{ background: "oklch(1 0 0 / 0.04)" }}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-black uppercase tracking-[0.08em]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
-                      {meta.name}
-                    </span>
-                    <span className="text-[11px] text-foreground/50">on {note ?? "one foe"}</span>
-                  </div>
-                  <p className="text-xs leading-snug text-foreground/55">{meta.hint}</p>
-                  <CompoundBars
-                    values={effectTicks(effect, card.compoundPattern)}
-                    tone={meta.tone}
-                    sin={card.sin}
-                    size="md"
-                    live={effect === leadEffect(card)}
-                    height={effect === leadEffect(card) ? 60 : 30}
-                    colWidth={effect === leadEffect(card) ? 44 : 34}
-                    barWidth={effect === leadEffect(card) ? 34 : 24}
-                    className="mt-1.5"
-                  />
-                </div>
-              );
-            })}
+          <div className="mt-3">
+            <CardEffects card={card} />
           </div>
-
-          <p className="mt-2.5 text-xs leading-snug text-foreground/55">
-            One bar per tick. The first two land the rite you play it, then one at the end of each rite after.{" "}
-            {PATTERN_NOTE[card.compoundPattern] ?? ""}
-          </p>
           {card.description && <p className="mt-2 text-xs italic leading-snug text-foreground/35">{card.description}</p>}
         </div>
 

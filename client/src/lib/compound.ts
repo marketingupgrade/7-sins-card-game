@@ -62,6 +62,12 @@ function add(step: ForecastStep, type: EffectType, value: number, asSource = fal
 
 /** Every tick value of one card effect, in order. */
 export function effectTicks(effect: CardEffect, pattern: CompoundPattern): number[] {
+  // Ward does not tick: the engine puts it up once when the card lands, and
+  // once more if the effect lasts. Both are there from the first rite.
+  if (effect.type === "shield_gain") {
+    const ward = getCompoundTickValue(effect.baseValue, pattern, 0);
+    return effect.duration > 1 ? [ward, Math.round(effect.baseValue)] : [ward];
+  }
   return Array.from({ length: Math.max(1, effect.duration) }, (_, t) =>
     getCompoundTickValue(effect.baseValue, pattern, t)
   );
