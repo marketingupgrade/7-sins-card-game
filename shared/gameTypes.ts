@@ -185,7 +185,7 @@ export interface CardDefinition {
  * - Sloth:    ENDURANCE — Start of turn: gain shield = energy × handSize × 0.45 (cap 44) + deal energy × 2 AOE damage to all enemies
  * - Greed:    TAX — On tick-2 of compound damage dealt, gain shield = 6.3% of damage
  * - Envy:     JEALOUSY — When dealing damage, amplify target's worst affliction by 10.6%
- * - Pride:    HUBRIS — If you played the highest-cost card this round (ties count), all your effects get ×1.324
+ * - Pride:    HUBRIS — If you played the highest-cost card this round (ties count), all your effects get ×PRIDE_HUBRIS_MULT
  * - Lust:     TEMPTATION — On compound tick damage dealt, heal 25% of damage as HP
  * - Gluttony: DEVOURER — Each card burned via discard_burn grants 1.585 energy
  *
@@ -211,13 +211,41 @@ export const PRIDE_HUBRIS_MULT = 1.59;
 export const LUST_TEMPTATION_PCT = 0.01;
 export const GLUTTONY_DEVOURER_ENERGY = 1.698;
 
+/**
+ * PRIDE — HUBRIS. Whose effects are amplified this rite: every Pride player
+ * who sealed a card at the highest cost any card was sealed at (ties count).
+ * Decided from the sealed cards alone, before any of them lands.
+ */
+export function hubrisPlayerIds(
+  plays: readonly { playerId: string; cardId: string }[],
+  costOf: (cardId: string) => number | undefined,
+  sinOf: (playerId: string) => SinType | null | undefined
+): Set<string> {
+  let top = -1;
+  for (const play of plays) {
+    const cost = costOf(play.cardId);
+    if (cost !== undefined && cost > top) top = cost;
+  }
+  const out = new Set<string>();
+  if (top < 0) return out;
+  for (const play of plays) {
+    if (costOf(play.cardId) === top && sinOf(play.playerId) === "pride") out.add(play.playerId);
+  }
+  return out;
+}
+
+/** A base value under HUBRIS. Every later tick compounds from the amplified value. */
+export function withHubris(baseValue: number): number {
+  return Math.round(baseValue * PRIDE_HUBRIS_MULT);
+}
+
 // Passive info for UI tooltips
 export const PASSIVE_INFO: Record<SinType, { name: string; description: string; icon: string }> = {
   wrath: { name: "VENGEANCE", description: "Strike me and feel the wound twice. Reflects damage back to the attacker.", icon: "⚔" },
   sloth: { name: "ENDURANCE", description: "Patience is armor. Generates shield and deals AOE damage each turn based on stored energy.", icon: "🛡" },
   greed: { name: "TAX", description: "Every wound you deal fills my coffers. Damage ticks generate protective shields.", icon: "💰" },
   envy: { name: "JEALOUSY", description: "Your suffering looks good on you. Dealing damage deepens the target's worst affliction.", icon: "👁" },
-  pride: { name: "HUBRIS", description: "Assert dominance. Playing the most expensive card amplifies all your effects.", icon: "👑" },
+  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and all your effects hit ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% harder.`, icon: "👑" },
   lust: { name: "TEMPTATION", description: "Your pain is my pleasure. Damage over time heals you as it hurts them.", icon: "❤" },
   gluttony: { name: "DEVOURER", description: "Consume their arsenal. Destroying enemy cards feeds your energy.", icon: "🔥" },
 };

@@ -7282,8 +7282,34 @@ var SLOTH_ENDURANCE_AOE_MULT = 1.029;
 var GREED_TAX_PCT = 0.056;
 var GREED_TAX_TICK = 2;
 var ENVY_JEALOUSY_PCT = 0.476;
+var PRIDE_HUBRIS_MULT = 1.59;
 var LUST_TEMPTATION_PCT = 0.01;
 var GLUTTONY_DEVOURER_ENERGY = 1.698;
+function hubrisPlayerIds(plays, costOf, sinOf) {
+  let top = -1;
+  for (const play of plays) {
+    const cost = costOf(play.cardId);
+    if (cost !== void 0 && cost > top) top = cost;
+  }
+  const out = /* @__PURE__ */ new Set();
+  if (top < 0) return out;
+  for (const play of plays) {
+    if (costOf(play.cardId) === top && sinOf(play.playerId) === "pride") out.add(play.playerId);
+  }
+  return out;
+}
+function withHubris(baseValue) {
+  return Math.round(baseValue * PRIDE_HUBRIS_MULT);
+}
+var PASSIVE_INFO = {
+  wrath: { name: "VENGEANCE", description: "Strike me and feel the wound twice. Reflects damage back to the attacker.", icon: "\u2694" },
+  sloth: { name: "ENDURANCE", description: "Patience is armor. Generates shield and deals AOE damage each turn based on stored energy.", icon: "\u{1F6E1}" },
+  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Damage ticks generate protective shields.", icon: "\u{1F4B0}" },
+  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. Dealing damage deepens the target's worst affliction.", icon: "\u{1F441}" },
+  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and all your effects hit ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% harder.`, icon: "\u{1F451}" },
+  lust: { name: "TEMPTATION", description: "Your pain is my pleasure. Damage over time heals you as it hurts them.", icon: "\u2764" },
+  gluttony: { name: "DEVOURER", description: "Consume their arsenal. Destroying enemy cards feeds your energy.", icon: "\u{1F525}" }
+};
 var MAX_ROUNDS = 20;
 var STARTING_HP = 333;
 var MAX_HAND_SIZE = 10;
@@ -7318,13 +7344,26 @@ function shuffleDeck(cardIds) {
   }
   return deck;
 }
+function sealedPlays(players, merged) {
+  const out = [];
+  for (const p of players) {
+    const own = Array.isArray(p.locked_cards) ? p.locked_cards : [];
+    if (own.length > 0) out.push(...own.filter((c) => c && !c.pass && c.cardId));
+    else out.push(...merged.filter((c) => c.playerId === p.player_id));
+  }
+  return out;
+}
 async function resolveLockedPlays(gameId) {
   const sb = getServerSupabase();
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
-  if (!game) return;
+  if (!game) return [];
   const { data: allPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
-  if (!allPlayers) return;
-  const lockedPlays = Array.isArray(game.locked_plays) ? game.locked_plays : [];
+  if (!allPlayers) return [];
+  const merged = Array.isArray(game.locked_plays) ? game.locked_plays : [];
+  const lockedPlays = sealedPlays(allPlayers, merged);
+  if (lockedPlays.length !== merged.length) {
+    await sb.from("games").update({ locked_plays: lockedPlays }).eq("id", gameId);
+  }
   const sortedPlays = [...lockedPlays].sort((a, b) => {
     if (a.skipQueue && !b.skipQueue) return -1;
     if (!a.skipQueue && b.skipQueue) return 1;
@@ -7340,6 +7379,11 @@ async function resolveLockedPlays(gameId) {
     const cardB = getCardById(b.cardId);
     return (cardA?.cost ?? 0) - (cardB?.cost ?? 0);
   });
+  const hubris = hubrisPlayerIds(
+    lockedPlays,
+    (cardId) => getCardById(cardId)?.cost,
+    (playerId) => allPlayers.find((p) => p.player_id === playerId)?.chosen_sin
+  );
   for (const play of sortedPlays) {
     const { data: freshPlayer } = await sb.from("game_players").select("*").eq("player_id", play.playerId).eq("game_id", gameId).single();
     if (!freshPlayer || !freshPlayer.is_alive) continue;
@@ -7358,19 +7402,20 @@ async function resolveLockedPlays(gameId) {
     const effectDescriptions = [];
     for (const effect of card.effects) {
       const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId);
-      const firstTickValue = getCompoundTickValue(effect.baseValue, card.compoundPattern, 0);
+      const baseValue = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
+      const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
       for (const target of targets) {
         await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id);
         if (sin === "envy" && effect.type === "damage" && target.player_id !== play.playerId) {
           await amplifyWorstAfflictionPct(gameId, target.id, ENVY_JEALOUSY_PCT);
         }
         if (effect.duration > 1) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: target.id,
             source_player_id: freshPlayer.id,
             effect_type: effect.type,
-            base_value: effect.baseValue,
+            base_value: baseValue,
             applied_at_round: game.current_round,
             duration_rounds: effect.duration,
             card_id: play.cardId,
@@ -7392,6 +7437,7 @@ async function resolveLockedPlays(gameId) {
         targetPlayerId: play.targetPlayerId,
         effects: effectDescriptions,
         compoundPattern: card.compoundPattern,
+        hubris: hubris.has(play.playerId) || void 0,
         energySpent: card.cost,
         energyRemaining: newEnergy,
         resolvedInPhase: "resolution"
@@ -7410,6 +7456,7 @@ async function resolveLockedPlays(gameId) {
     console.error("[Chronicle] Failed to check AI narrator setting:", e);
   }
   await advanceRound(gameId);
+  return lockedPlays;
 }
 async function getGameState(gameId) {
   const sb = getServerSupabase();
@@ -7500,6 +7547,15 @@ function resolveTargets(effect, source, allPlayers, targetPlayerId) {
       return [];
   }
 }
+async function casterRow(gameId, playerId) {
+  if (!gameId || !playerId) return null;
+  const { data } = await getServerSupabase().from("game_players").select("*").eq("player_id", playerId).eq("game_id", gameId).single();
+  return data ?? null;
+}
+async function storeEffect(row) {
+  const { error } = await getServerSupabase().from("active_effects").insert(row);
+  if (error) console.error(`[engine] effect not stored (${String(row.effect_type)}): ${error.message}`);
+}
 async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
   const sb = getServerSupabase();
   const roundedValue = Math.round(value);
@@ -7567,10 +7623,10 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
     }
     case "shield_gain": {
       if (gameId) {
-        await sb.from("active_effects").insert({
+        await storeEffect({
           game_id: gameId,
           target_player_id: target.id,
-          source_player_id: sourcePlayerId || target.id,
+          source_player_id: (await casterRow(gameId, sourcePlayerId))?.id ?? target.id,
           effect_type: "shield_gain",
           base_value: roundedValue,
           applied_at_round: 0,
@@ -7596,11 +7652,12 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
             }
           }
         }
-        if (stolen > 0 && sourcePlayerId) {
-          await sb.from("active_effects").insert({
+        const thief = stolen > 0 ? await casterRow(gameId, sourcePlayerId) : null;
+        if (thief) {
+          await storeEffect({
             game_id: gameId,
-            target_player_id: sourcePlayerId,
-            source_player_id: sourcePlayerId,
+            target_player_id: thief.id,
+            source_player_id: thief.id,
             effect_type: "shield_gain",
             base_value: stolen,
             applied_at_round: 0,
@@ -7636,10 +7693,10 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
     case "heal_block":
     case "shield_block": {
       if (gameId) {
-        await sb.from("active_effects").insert({
+        await storeEffect({
           game_id: gameId,
           target_player_id: target.id,
-          source_player_id: sourcePlayerId || target.id,
+          source_player_id: (await casterRow(gameId, sourcePlayerId))?.id ?? target.id,
           effect_type: type,
           base_value: roundedValue,
           applied_at_round: 0,
@@ -7656,8 +7713,9 @@ async function applyInstantEffect(type, value, target, gameId, sourcePlayerId) {
       break;
     }
     case "affliction_transfer": {
-      if (gameId && sourcePlayerId) {
-        const { data: sourceEffects } = await sb.from("active_effects").select("*").eq("game_id", gameId).eq("target_player_id", sourcePlayerId).in("effect_type", ["damage", "self_damage"]);
+      const afflicted = await casterRow(gameId, sourcePlayerId);
+      if (gameId && afflicted) {
+        const { data: sourceEffects } = await sb.from("active_effects").select("*").eq("game_id", gameId).eq("target_player_id", afflicted.id).in("effect_type", ["damage", "self_damage"]);
         if (sourceEffects && sourceEffects.length > 0) {
           const worst = sourceEffects.sort((a, b) => b.base_value - a.base_value)[0];
           await sb.from("active_effects").update({ target_player_id: target.id }).eq("id", worst.id);
@@ -7787,7 +7845,7 @@ async function advanceRound(gameId) {
           if (!target) continue;
           for (const effect of card.effects) {
             const targetId = effect.targetMode === "self" ? p.id : target.id;
-            await sb.from("active_effects").insert({
+            await storeEffect({
               game_id: gameId,
               target_player_id: targetId,
               source_player_id: p.id,
@@ -7859,7 +7917,7 @@ async function advanceRound(gameId) {
         const handSize = (freshPlayer.hand || []).length;
         const shieldVal = Math.min(Math.round(energy * handSize * SLOTH_ENDURANCE_MULT), SLOTH_ENDURANCE_CAP);
         if (shieldVal > 0) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: freshPlayer.id,
             source_player_id: freshPlayer.id,
@@ -7945,22 +8003,23 @@ async function resolveActiveEffects(gameId, currentRound) {
       continue;
     }
     const tickValue = getCompoundTickValue(effect.base_value, pattern, tick);
-    await applyInstantEffect(effect.effect_type, tickValue, target, gameId, effect.source_player_id);
+    const { data: caster } = effect.source_player_id ? await sb.from("game_players").select("player_id").eq("id", effect.source_player_id).single() : { data: null };
+    await applyInstantEffect(effect.effect_type, tickValue, target, gameId, caster?.player_id);
     if (["damage"].includes(effect.effect_type) && effect.source_player_id) {
-      const { data: sourcePlayer } = await sb.from("game_players").select("*").eq("player_id", effect.source_player_id).eq("game_id", gameId).single();
+      const { data: sourcePlayer } = await sb.from("game_players").select("*").eq("id", effect.source_player_id).single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "lust" && sourcePlayer.is_alive) {
         const healAmt = Math.round(tickValue * LUST_TEMPTATION_PCT);
         if (healAmt > 0) {
-          await applyInstantEffect("heal_gain", healAmt, sourcePlayer, gameId, effect.source_player_id);
+          await applyInstantEffect("heal_gain", healAmt, sourcePlayer, gameId, sourcePlayer.player_id);
         }
       }
     }
     if (["damage"].includes(effect.effect_type) && tick === GREED_TAX_TICK && effect.source_player_id) {
-      const { data: sourcePlayer } = await sb.from("game_players").select("*").eq("player_id", effect.source_player_id).eq("game_id", gameId).single();
+      const { data: sourcePlayer } = await sb.from("game_players").select("*").eq("id", effect.source_player_id).single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "greed" && sourcePlayer.is_alive) {
         const shieldAmt = Math.round(tickValue * GREED_TAX_PCT);
         if (shieldAmt > 0) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: sourcePlayer.id,
             source_player_id: sourcePlayer.id,
@@ -8048,10 +8107,10 @@ async function enforceSelectionDeadline(gameId) {
     console.log("[enforceSelectionDeadline] Resolution already in progress, skipping");
     return { enforced: false };
   }
-  await resolveLockedPlays(gameId);
+  const landed = await resolveLockedPlays(gameId);
   return {
     enforced: true,
-    resolvedPlays: existingLocked,
+    resolvedPlays: landed,
     resolutionPlayers,
     autoPassedPlayerNames
   };

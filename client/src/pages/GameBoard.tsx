@@ -773,7 +773,7 @@ export default function GameBoard() {
     if (tipsHidden || !(firstGame || isPracticeGame) || !myPlayer || gameState?.status !== "active") return null;
     const seen = new Set(seenAtStart);
     onceShownRef.current.forEach((round, id) => { if (round !== currentRound) seen.add(id); });
-    const passive = myPlayer.chosenSin && myPlayer.chosenSin !== "pride" ? PASSIVE_INFO[myPlayer.chosenSin].description : undefined;
+    const passive = myPlayer.chosenSin ? PASSIVE_INFO[myPlayer.chosenSin].description : undefined;
     return guideTip(
       {
         ...promptContext,
@@ -1069,7 +1069,7 @@ export default function GameBoard() {
             </span>
             {displayRound >= 16 && (
               <span
-                title="From rite 16 every affliction hits for double"
+                title="Rite 16 doubled every affliction already in play"
                 className="px-1.5 py-px rounded text-[10px] md:text-xs font-black"
                 style={{ fontFamily: "var(--font-heading)", background: "oklch(0.55 0.22 25 / 0.25)", color: "oklch(0.78 0.18 30)" }}
               >

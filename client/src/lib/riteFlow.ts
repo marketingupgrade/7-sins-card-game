@@ -12,6 +12,7 @@
  */
 
 import { CARD_MAP } from "@shared/cardData";
+import { hubrisPlayerIds } from "@shared/gameTypes";
 import type { CardDefinition, LockedPlay, PlayerState } from "@shared/gameTypes";
 import { leadEffect, resolveEffectTargets } from "./compound";
 
@@ -196,7 +197,7 @@ const TIPS: TipRule[] = [
   {
     id: "doubled",
     once: true,
-    text: "From rite 16 every affliction hits for double.",
+    text: "Rite 16 doubled every affliction already in play. New ones are not doubled.",
     when: (c) => c.round >= 16 && c.round < 19 && c.phase === "pick",
   },
   {
@@ -249,6 +250,15 @@ export interface PlayStory {
   targetLabel: string;
   /** Does the lead effect land on the viewer? */
   hitsViewer: boolean;
+}
+
+/** The casters whose cards land amplified by Pride's HUBRIS this rite. */
+export function hubrisCasters(plays: readonly LockedPlay[], players: readonly PlayerState[]): Set<string> {
+  return hubrisPlayerIds(
+    plays.filter((p) => !("pass" in p) && !!p.cardId),
+    (cardId) => CARD_MAP[cardId]?.cost,
+    (playerId) => players.find((p) => p.id === playerId)?.chosenSin
+  );
 }
 
 /** One sealed card as a sentence: caster, card, and who it lands on. */

@@ -39,6 +39,8 @@ import {
   GREED_TAX_TICK,
   ENVY_JEALOUSY_PCT,
   LUST_TEMPTATION_PCT,
+  hubrisPlayerIds,
+  withHubris,
   GLUTTONY_DEVOURER_ENERGY,
   CONSUME_ENERGY_REFUND,
   SERVER_TURN_TIMER_SECONDS,
@@ -439,7 +441,9 @@ export async function lockInCards(
       // watchdog's timeout on a slow connection.
       resolvingGames.add(gameId);
       try {
-        await resolveLockedPlays(gameId);
+        // The cards that actually landed, which can be more than this
+        // client's own merge saw.
+        resolvedPlays = await resolveLockedPlays(gameId);
       } finally {
         resolvingGames.delete(gameId);
       }
@@ -458,26 +462,49 @@ export async function lockInCards(
   return { success: true, narratorQuip: quip, resolvedPlays, resolutionPlayers };
 }
 
+// ─── Helper: the sealed cards, from the players' own rows ────
+/**
+ * games.locked_plays is merged read-modify-write by every sealer, so two
+ * seals landing in the same instant can drop one player's cards. A player's
+ * own locked_cards row is written only by that player's seal and cannot be
+ * lost that way, so the list is rebuilt from those rows. The merged list is
+ * kept only for a player whose row holds nothing usable.
+ */
+function sealedPlays(players: any[], merged: LockedPlay[]): LockedPlay[] {
+  const out: LockedPlay[] = [];
+  for (const p of players) {
+    const own = Array.isArray(p.locked_cards) ? p.locked_cards : [];
+    if (own.length > 0) out.push(...own.filter((c: any) => c && !c.pass && c.cardId));
+    else out.push(...merged.filter((c) => c.playerId === p.player_id));
+  }
+  return out;
+}
+
 /**
  * Resolve all locked-in plays in priority order:
  * 1. Skip-queue cards first, then normal cards
  * 2. Within each group: lowest HP plays first (tiebreak: lowest seat index)
  * 3. Within each player: lowest cost card first
  */
-async function resolveLockedPlays(gameId: string): Promise<void> {
+async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
   const sb = getClientSupabase();
 
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
-  if (!game) return;
+  if (!game) return [];
 
   const { data: allPlayers } = await sb
     .from("game_players")
     .select("*")
     .eq("game_id", gameId)
     .order("seat_index");
-  if (!allPlayers) return;
+  if (!allPlayers) return [];
 
-  const lockedPlays: LockedPlay[] = game.locked_plays || [];
+  const merged: LockedPlay[] = Array.isArray(game.locked_plays) ? game.locked_plays : [];
+  const lockedPlays = sealedPlays(allPlayers, merged);
+  // The reveal reads games.locked_plays: make it show the cards that land.
+  if (lockedPlays.length !== merged.length) {
+    await sb.from("games").update({ locked_plays: lockedPlays }).eq("id", gameId);
+  }
 
   // Sort plays: skip-queue first, then by player HP (lowest first), then by card cost (lowest first)
   const sortedPlays = [...lockedPlays].sort((a, b) => {
@@ -502,6 +529,13 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
     const cardB = getCardById(b.cardId);
     return (cardA?.cost ?? 0) - (cardB?.cost ?? 0);
   });
+
+  // PRIDE HUBRIS: decided once, from the sealed cards, before any of them lands.
+  const hubris = hubrisPlayerIds(
+    lockedPlays,
+    (cardId) => getCardById(cardId)?.cost,
+    (playerId) => allPlayers.find((p) => p.player_id === playerId)?.chosen_sin
+  );
 
   // Resolve each play in order
   for (const play of sortedPlays) {
@@ -539,7 +573,7 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
     //   - ENVY JEALOUSY: in applyInstantEffect damage handler (% amplify)
     //   - LUST TEMPTATION: in resolveActiveEffects tick handler (lifesteal on ticks)
     //   - GLUTTONY DEVOURER: in applyInstantEffect discard_burn handler (energy per burn)
-    //   - PRIDE HUBRIS: resolved after all cards locked (highest cost multiplier)
+    //   - PRIDE HUBRIS: decided above from the sealed cards, applied to base values below
 
     // Remove card from hand, add to discard
     const hand: string[] = freshPlayer.hand || [];
@@ -556,7 +590,8 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
 
     for (const effect of card.effects) {
       const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId);
-      const firstTickValue = getCompoundTickValue(effect.baseValue, card.compoundPattern, 0);
+      const baseValue = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
+      const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
 
       for (const target of targets) {
         await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id);
@@ -568,12 +603,12 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
 
         // Store compound effect for future ticks
         if (effect.duration > 1) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: target.id,
             source_player_id: freshPlayer.id,
             effect_type: effect.type,
-            base_value: effect.baseValue,
+            base_value: baseValue,
             applied_at_round: game.current_round,
             duration_rounds: effect.duration,
             card_id: play.cardId,
@@ -598,6 +633,7 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
         targetPlayerId: play.targetPlayerId,
         effects: effectDescriptions,
         compoundPattern: card.compoundPattern,
+        hubris: hubris.has(play.playerId) || undefined,
         energySpent: card.cost,
         energyRemaining: newEnergy,
         resolvedInPhase: "resolution",
@@ -608,6 +644,8 @@ async function resolveLockedPlays(gameId: string): Promise<void> {
 
   // After all plays resolved, advance to round_end
   await advanceRound(gameId);
+
+  return lockedPlays;
 }
 
 /**
@@ -825,6 +863,33 @@ function resolveTargets(
   }
 }
 
+// ─── Helper: the caster's row ────────────────────────────────
+/**
+ * The caster's game_players row, from the player_id applyInstantEffect is given.
+ * active_effects names players by row id, so anything written there needs this.
+ */
+async function casterRow(gameId?: string, playerId?: string): Promise<any | null> {
+  if (!gameId || !playerId) return null;
+  const { data } = await getClientSupabase()
+    .from("game_players")
+    .select("*")
+    .eq("player_id", playerId)
+    .eq("game_id", gameId)
+    .single();
+  return data ?? null;
+}
+
+// ─── Helper: store an effect ─────────────────────────────────
+/**
+ * Every write to active_effects goes through here so a refused one is seen.
+ * The writes used to be fire-and-forget, which hid a database constraint that
+ * rejected every effect type except "damage" (see docs/effect-types-migration.sql).
+ */
+async function storeEffect(row: Record<string, unknown>): Promise<void> {
+  const { error } = await getClientSupabase().from("active_effects").insert(row);
+  if (error) console.error(`[engine] effect not stored (${String(row.effect_type)}): ${error.message}`);
+}
+
 // ─── Helper: Apply Instant Effect (v4) ──────────────────────
 async function applyInstantEffect(
   type: string,
@@ -931,10 +996,10 @@ async function applyInstantEffect(
     case "shield_gain": {
       // Shields are stored as active_effects
       if (gameId) {
-        await sb.from("active_effects").insert({
+        await storeEffect({
           game_id: gameId,
           target_player_id: target.id,
-          source_player_id: sourcePlayerId || target.id,
+          source_player_id: (await casterRow(gameId, sourcePlayerId))?.id ?? target.id,
           effect_type: "shield_gain",
           base_value: roundedValue,
           applied_at_round: 0,
@@ -967,11 +1032,12 @@ async function applyInstantEffect(
             }
           }
         }
-        if (stolen > 0 && sourcePlayerId) {
-          await sb.from("active_effects").insert({
+        const thief = stolen > 0 ? await casterRow(gameId, sourcePlayerId) : null;
+        if (thief) {
+          await storeEffect({
             game_id: gameId,
-            target_player_id: sourcePlayerId,
-            source_player_id: sourcePlayerId,
+            target_player_id: thief.id,
+            source_player_id: thief.id,
             effect_type: "shield_gain",
             base_value: stolen,
             applied_at_round: 0,
@@ -1014,10 +1080,10 @@ async function applyInstantEffect(
     case "shield_block": {
       // Blocks are stored as active effects (debuffs)
       if (gameId) {
-        await sb.from("active_effects").insert({
+        await storeEffect({
           game_id: gameId,
           target_player_id: target.id,
-          source_player_id: sourcePlayerId || target.id,
+          source_player_id: (await casterRow(gameId, sourcePlayerId))?.id ?? target.id,
           effect_type: type,
           base_value: roundedValue,
           applied_at_round: 0,
@@ -1036,12 +1102,13 @@ async function applyInstantEffect(
     }
     case "affliction_transfer": {
       // Move source's worst affliction to target
-      if (gameId && sourcePlayerId) {
+      const afflicted = await casterRow(gameId, sourcePlayerId);
+      if (gameId && afflicted) {
         const { data: sourceEffects } = await sb
           .from("active_effects")
           .select("*")
           .eq("game_id", gameId)
-          .eq("target_player_id", sourcePlayerId)
+          .eq("target_player_id", afflicted.id)
           .in("effect_type", ["damage", "self_damage"]);
 
         if (sourceEffects && sourceEffects.length > 0) {
@@ -1232,7 +1299,7 @@ async function advanceRound(gameId: string): Promise<void> {
           // Apply each card effect directly
           for (const effect of card.effects) {
             const targetId = effect.targetMode === "self" ? p.id : target.id;
-            await sb.from("active_effects").insert({
+            await storeEffect({
               game_id: gameId,
               target_player_id: targetId,
               source_player_id: p.id,
@@ -1315,7 +1382,7 @@ async function advanceRound(gameId: string): Promise<void> {
         // Shield component: energy × handSize × 0.45 (cap 44)
         const shieldVal = Math.min(Math.round(energy * handSize * SLOTH_ENDURANCE_MULT), SLOTH_ENDURANCE_CAP);
         if (shieldVal > 0) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: freshPlayer.id,
             source_player_id: freshPlayer.id,
@@ -1453,21 +1520,28 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
     // Calculate tick value
     const tickValue = getCompoundTickValue(effect.base_value, pattern, tick);
 
+    // A stored effect names its caster by game_players row id. applyInstantEffect
+    // identifies players by player_id, so resolve the caster first: passing the
+    // row id through made every caster lookup on a compound tick come back empty
+    // (no reflection, no lifesteal, no steal credited after a card's first tick).
+    const { data: caster } = effect.source_player_id
+      ? await sb.from("game_players").select("player_id").eq("id", effect.source_player_id).single()
+      : { data: null };
+
     // Apply the effect
-    await applyInstantEffect(effect.effect_type, tickValue, target, gameId, effect.source_player_id);
+    await applyInstantEffect(effect.effect_type, tickValue, target, gameId, caster?.player_id);
 
     // LUST TEMPTATION (v5): On compound tick damage dealt, heal source 25% of damage
     if (["damage"].includes(effect.effect_type) && effect.source_player_id) {
       const { data: sourcePlayer } = await sb
         .from("game_players")
         .select("*")
-        .eq("player_id", effect.source_player_id)
-        .eq("game_id", gameId)
+        .eq("id", effect.source_player_id)
         .single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "lust" && sourcePlayer.is_alive) {
         const healAmt = Math.round(tickValue * LUST_TEMPTATION_PCT);
         if (healAmt > 0) {
-          await applyInstantEffect("heal_gain", healAmt, sourcePlayer, gameId, effect.source_player_id);
+          await applyInstantEffect("heal_gain", healAmt, sourcePlayer, gameId, sourcePlayer.player_id);
         }
       }
     }
@@ -1477,13 +1551,12 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
       const { data: sourcePlayer } = await sb
         .from("game_players")
         .select("*")
-        .eq("player_id", effect.source_player_id)
-        .eq("game_id", gameId)
+        .eq("id", effect.source_player_id)
         .single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "greed" && sourcePlayer.is_alive) {
         const shieldAmt = Math.round(tickValue * GREED_TAX_PCT);
         if (shieldAmt > 0) {
-          await sb.from("active_effects").insert({
+          await storeEffect({
             game_id: gameId,
             target_player_id: sourcePlayer.id,
             source_player_id: sourcePlayer.id,

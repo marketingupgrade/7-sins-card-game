@@ -646,7 +646,7 @@ function ProTips() {
     { icon: <Shield className="w-4 h-4" />, color: "oklch(0.65 0.15 195)", title: "Shields persist", body: "A shield stays until damage eats it. Building early creates a fortress that absorbs multiple assaults. Even the damned need walls." },
     { icon: <Target className="w-4 h-4" />, color: "oklch(0.65 0.25 25)", title: "Focus your malice", body: "Eliminating one sinner early is almost always superior to spreading damage. Every rival who falls is one deck fewer compounding on you." },
     { icon: <Clock className="w-4 h-4" />, color: "oklch(0.65 0.15 280)", title: "Invest in early sin", body: "A four-tick card played in rite 2 is still landing in rite 4, and hits hardest last. The earlier you plant your sins, the greater the harvest." },
-    { icon: <Flame className="w-4 h-4" />, color: "oklch(0.65 0.2 55)", title: "Fear the Reckoning", body: "From rite 16 damage still in play is doubled. At rite 20 every card left in hand is played at once, free. Save powerful cards for the apocalypse — or use them to prevent one." },
+    { icon: <Flame className="w-4 h-4" />, color: "oklch(0.65 0.2 55)", title: "Fear the Reckoning", body: "When rite 16 begins, damage already in play is doubled. At rite 20 every card left in hand is played at once, free. Save powerful cards for the apocalypse — or use them to prevent one." },
     { icon: <Heart className="w-4 h-4" />, color: "oklch(0.65 0.25 350)", title: "Abstaining is a strategy", body: "If you can't afford worthy cards, abstain. Your compound effects still tick, and you'll have more corruption next rite. Sometimes doing nothing is doing everything." },
   ];
 
@@ -741,7 +741,7 @@ export default function HowToPlay() {
         { "@type": "HowToStep", position: 2, name: "Pick Your Cards", text: "Each rite (round), everyone chooses cards in secret and pays for them with corruption. You start with 2 corruption, gain 1 each rite, and hold up to 7; what you do not spend carries over. Cards cost 0 to 6." },
         { "@type": "HowToStep", position: 3, name: "Seal or Abstain", text: "Seal your cards when you are done, or abstain to play nothing. A card aimed at one foe needs a target. The first sinner to seal starts a short clock for everyone else." },
         { "@type": "HowToStep", position: 4, name: "Watch the Reveal", text: "When all are sealed the cards are revealed and land one by one: cards marked FIRST, then the sinner with the least HP, cheapest card first." },
-        { "@type": "HowToStep", position: 5, name: "Let Your Sins Compound", text: "A card keeps hitting after you play it. Its first two ticks land in the rite it is played, then one more at the end of every rite, growing by its pattern (Standard: 1, 1, 2, 3, 5). From rite 16, damage still in play is doubled." },
+        { "@type": "HowToStep", position: 5, name: "Let Your Sins Compound", text: "A card keeps hitting after you play it. Its first two ticks land in the rite it is played, then one more at the end of every rite, growing by its pattern (Standard: 1, 1, 2, 3, 5). When rite 16 begins, damage already in play is doubled." },
         { "@type": "HowToStep", position: 6, name: "Outlast Everyone", text: "Reduce your rivals to 0 HP to eliminate them. If the game reaches rite 20, the Final Reckoning plays every card left in every hand at once, and the sinner with the most HP wins." },
       ],
     });
@@ -930,7 +930,7 @@ export default function HowToPlay() {
               <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                 <strong className="text-white/70">The mathematics of evil:</strong> A card keeps working after you play it. Its first two ticks land in the rite you play it,
                 then one more at the end of every rite after. The Standard card above, base 5 with five ticks, deals 5 and 5 at once, then 10, 15 and 25: 60 from one act of sin, over four rites.
-                The earlier you invest, the greater the returns. And from <strong className="text-white/70">rite 16</strong>, damage still in play is doubled.
+                The earlier you invest, the greater the returns. When <strong className="text-white/70">rite 16</strong> begins, damage already in play is doubled.
               </p>
             </div>
           </Section>

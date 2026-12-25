@@ -15,6 +15,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { PRIDE_HUBRIS_MULT, withHubris } from "@shared/gameTypes";
 import type { LockedPlay, PlayerState, SinType } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
@@ -22,7 +23,7 @@ import { soundEngine } from "@/lib/soundEngine";
 import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
-import { describePlay, orderPlays, tallyRows, type PlayStory } from "@/lib/riteFlow";
+import { describePlay, hubrisCasters, orderPlays, tallyRows, type PlayStory } from "@/lib/riteFlow";
 import CompoundBars from "./CompoundBars";
 
 interface RiteStageProps {
@@ -103,7 +104,7 @@ const RiteStage = memo(function RiteStage({
   // The order and the stories are fixed when the reveal starts: `before`
   // and `plays` get new identities on every poll, and re-sorting mid-reveal
   // would shuffle the cards under the player.
-  const frozen = useRef<{ key: string; stories: { play: LockedPlay; story: PlayStory }[] } | null>(null);
+  const frozen = useRef<{ key: string; stories: { play: LockedPlay; story: PlayStory }[]; hubris: Set<string> } | null>(null);
   const key = plays.map((p) => `${p.playerId}:${p.cardId}:${p.targetPlayerId ?? ""}`).join("|");
   if (!frozen.current || frozen.current.key !== key) {
     frozen.current = {
@@ -111,9 +112,11 @@ const RiteStage = memo(function RiteStage({
       stories: orderPlays(plays, before)
         .map((play) => ({ play, story: describePlay(play, before, viewerId) }))
         .filter((x): x is { play: LockedPlay; story: PlayStory } => !!x.story),
+      hubris: hubrisCasters(plays, before),
     };
   }
   const stories = frozen.current.stories;
+  const hubris = frozen.current.hubris;
   const perCard = cardMs(stories.length);
 
   const [index, setIndex] = useState(0);
@@ -248,7 +251,7 @@ const RiteStage = memo(function RiteStage({
                         {current.story.targetLabel}
                       </b>
                     </p>
-                    <RevealBars story={current.story} round={round} landed={landed} />
+                    <RevealBars story={current.story} round={round} landed={landed} amplified={hubris.has(current.play.playerId)} />
                   </div>
                 </motion.div>
               ) : (
@@ -334,10 +337,11 @@ const RiteStage = memo(function RiteStage({
 });
 
 /** The card's lead effect as bars: what lands now, at the end of the rite, and after. */
-function RevealBars({ story, round, landed }: { story: PlayStory; round: number; landed: boolean }) {
+function RevealBars({ story, round, landed, amplified }: { story: PlayStory; round: number; landed: boolean; amplified: boolean }) {
   const lead = leadEffect(story.card);
   if (!lead) return null;
-  const ticks = effectTicks(lead, story.card.compoundPattern);
+  // Pride's HUBRIS raises the base value, so every tick grows from the higher number.
+  const ticks = effectTicks(amplified ? { ...lead, baseValue: withHubris(lead.baseValue) } : lead, story.card.compoundPattern);
   const meta = EFFECT_META[lead.type];
   const labels = ticks.map((_, i) => (i === 0 ? "now" : i === 1 ? "end" : `r${round + i - 1}`));
   return (
@@ -346,6 +350,16 @@ function RevealBars({ story, round, landed }: { story: PlayStory; round: number;
         {meta.name}
       </span>
       <CompoundBars values={ticks} labels={labels} tone={meta.tone} size="md" height={24} colWidth={34} barWidth={24} lit={landed ? 2 : 0} />
+      {amplified && (
+        <span
+          className="mb-[15px] px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.1em] whitespace-nowrap"
+          style={{ fontFamily: "var(--font-heading)", color: "oklch(0.92 0.02 90)", border: "1px solid oklch(0.92 0.02 90 / 0.45)", background: "oklch(0.92 0.02 90 / 0.08)" }}
+          title="Pride sealed the costliest card of the rite"
+          data-hubris
+        >
+          Hubris ×{PRIDE_HUBRIS_MULT}
+        </span>
+      )}
     </div>
   );
 }

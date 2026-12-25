@@ -109,6 +109,14 @@ Key Supabase tables (created via Supabase dashboard, not Drizzle migrations):
 | `active_effects` | Ongoing card effects: DoTs, shields, buffs with tick tracking |
 | `game_log` | Action history for post-game stats and replay |
 
+**`active_effects.effect_type` constraint.** The live table carries a CHECK constraint that predates the current effect names. Until `docs/effect-types-migration.sql` is run on the game's Supabase project, the database stores only `damage` effects and refuses the rest (shields, compounding heals, self-damage, steals, blocks). Every effect write goes through `storeEffect()` in the engines, which logs a refused write instead of ignoring it.
+
+**Who is who in `active_effects`.** `target_player_id` and `source_player_id` hold `game_players.id` (the row id). `applyInstantEffect()` takes the caster's `player_id` (the account id). Convert with `casterRow()`; passing one where the other is expected fails silently because both are UUIDs.
+
+**Sealed cards.** `games.locked_plays` is merged read-modify-write by each sealer and can lose a player's cards when two seal at once. `resolveLockedPlays()` rebuilds the list from each player's own `game_players.locked_cards` (`sealedPlays()`), writes it back, and returns the cards that landed.
+
+**Pride's HUBRIS.** Decided once per rite from the sealed cards (`hubrisPlayerIds()` in `shared/gameTypes.ts`), applied to base values with `withHubris()`, shown in the reveal by `RiteStage`.
+
 ### 2.3 Client ↔ Server Split
 
 The tRPC server (`server/routers.ts`) is thin — it handles game creation, joining, and starting. Most game logic runs **client-side** in `client/src/lib/gameEngine.ts`, which writes directly to Supabase. This was a deliberate choice to minimize server round-trips for a real-time card game.
