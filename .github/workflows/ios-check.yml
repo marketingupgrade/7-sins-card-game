@@ -1,0 +1,27 @@
+# Compiles the iPhone app on a Mac. Run it by hand: Actions > iPhone app compiles > Run workflow.
+# Nothing is signed or uploaded; it only answers "does it build?".
+name: iPhone app compiles
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm app:build
+        env:
+          # Enough to compile. A build for the stores needs the real values in .env.
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: compile-check-only
+      - run: >-
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator' -configuration Release
+          CODE_SIGNING_ALLOWED=NO build
