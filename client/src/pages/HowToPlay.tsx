@@ -7,7 +7,7 @@
  *
  * Sections:
  * I.   The Only Commandment — survive or dominate
- * II.  The Ritual — the 3-phase loop
+ * II.  The Ritual — Pick, Reveal, Compound (the names the board uses)
  * III. Corruption — spend to play
  * IV.  The Art of Compounding Sin — the escalation system
  * V.   Choosing Your Victims — who gets hit
@@ -15,7 +15,7 @@
  * VII. Whispers from the Damned — quick strategy advice
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowRight, ArrowLeft, Zap, Heart, Shield, Swords, Target, Crown, Clock, Flame, BookOpen, Play, ChevronDown } from "lucide-react";
@@ -25,12 +25,15 @@ import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { PASSIVE_INFO } from "@shared/gameTypes";
 import type { SinType } from "@shared/gameTypes";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { markIntroSeen } from "@/lib/guideStore";
+
+const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 
 /* ─── Narrator Flavor Text ─── */
 function NarratorQuote({ children }: { children: React.ReactNode }) {
   return (
     <p
-      className="text-center text-sm sm:text-base italic text-amber-200/30 leading-relaxed my-8 sm:my-12 max-w-lg mx-auto px-4"
+      className="text-center text-sm sm:text-base italic text-amber-200/55 leading-relaxed my-8 sm:my-12 max-w-lg mx-auto px-4"
       style={{ fontFamily: "var(--font-narrator)" }}
     >
       "{children}"
@@ -63,7 +66,7 @@ function SectionHeader({ number, title, subtitle }: { number: string; title: str
     <div className="mb-8">
       <div className="flex items-center gap-3 mb-2">
         <span
-          className="text-xs tracking-[0.3em] text-amber-200/40 uppercase"
+          className="text-xs tracking-[0.3em] text-amber-200/60 uppercase"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           {number}
@@ -76,7 +79,7 @@ function SectionHeader({ number, title, subtitle }: { number: string; title: str
       >
         {title}
       </h2>
-      <p className="text-sm text-white/45 leading-relaxed max-w-2xl" style={{ fontFamily: "var(--font-body)" }}>
+      <p className="text-sm text-white/65 leading-relaxed max-w-2xl" style={{ fontFamily: "var(--font-body)" }}>
         {subtitle}
       </p>
     </div>
@@ -114,10 +117,10 @@ function EnergyDemo() {
     <div className="rounded-xl p-5 sm:p-6 border border-white/8 bg-black/40 backdrop-blur-sm">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <p className="text-xs text-amber-200/50 uppercase tracking-wider mb-1" style={{ fontFamily: "var(--font-heading)" }}>
-            Round {round}
+          <p className="text-xs text-amber-200/70 uppercase tracking-wider mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+            Rite {round}
           </p>
-          <p className="text-sm text-white/60" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-white/78" style={{ fontFamily: "var(--font-body)" }}>
             {round === 1 ? "Your corruption begins at 2" : `The darkness grows (+1 to ${energy}/7)`}
           </p>
         </div>
@@ -131,7 +134,7 @@ function EnergyDemo() {
           </button>
           <button
             onClick={reset}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/10 text-white/40 hover:bg-white/5 transition-all"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/10 text-white/62 hover:bg-white/5 transition-all"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             RESET
@@ -202,12 +205,16 @@ function CompoundDemo() {
 
   const pat = patterns[activePattern];
   const baseValue = 5;
+  // Ticks grouped by the rite they land in. The engine lands the first two
+  // in the rite the card is played, then one at the end of each rite after.
+  const rites = [pat.multipliers.slice(0, 2), ...pat.multipliers.slice(2).map((m) => [m])];
+  const riteTotals = rites.map((ms) => baseValue * ms.reduce((a, b) => a + b, 0));
 
   useEffect(() => {
     if (!isPlaying) return;
     const interval = setInterval(() => {
       setAnimTick((t) => {
-        if (t >= pat.multipliers.length - 1) {
+        if (t >= rites.length - 1) {
           setIsPlaying(false);
           return 0;
         }
@@ -215,7 +222,7 @@ function CompoundDemo() {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPlaying, pat.multipliers.length]);
+  }, [isPlaying, rites.length]);
 
   return (
     <div className="rounded-xl p-5 sm:p-6 border border-white/8 bg-black/40 backdrop-blur-sm">
@@ -228,7 +235,7 @@ function CompoundDemo() {
             className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border transition-all ${
               activePattern === key
                 ? "border-white/30 bg-white/10 text-white/90"
-                : "border-white/8 text-white/40 hover:border-white/15"
+                : "border-white/8 text-white/62 hover:border-white/15"
             }`}
             style={{ fontFamily: "var(--font-heading)" }}
           >
@@ -239,16 +246,15 @@ function CompoundDemo() {
 
       {/* Visual bars */}
       <div className="space-y-2 mb-4">
-        {pat.multipliers.map((mult, i) => {
-          const value = baseValue * mult;
-          const maxValue = baseValue * Math.max(...pat.multipliers);
-          const widthPct = (value / maxValue) * 100;
+        {rites.map((mults, i) => {
+          const value = riteTotals[i];
+          const widthPct = (value / Math.max(...riteTotals)) * 100;
           const isActive = i <= animTick;
 
           return (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-xs text-white/40 w-12 text-right font-mono" style={{ fontFamily: "var(--font-body)" }}>
-                Tick {i + 1}
+              <span className="text-xs text-white/62 w-[4.5rem] text-right" style={{ fontFamily: "var(--font-body)" }}>
+                {i === 0 ? "Played" : `+${i} rite${i > 1 ? "s" : ""}`}
               </span>
               <div className="flex-1 h-7 bg-white/5 rounded-full overflow-hidden relative">
                 <motion.div
@@ -259,7 +265,7 @@ function CompoundDemo() {
                   style={{ background: pat.color, opacity: isActive ? 1 : 0.2 }}
                 />
                 <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/80 drop-shadow-sm">
-                  {isActive ? `${baseValue} × ${mult} = ${value}` : "—"}
+                  {isActive ? `${mults.map((m) => baseValue * m).join(" + ")}${mults.length > 1 ? ` = ${value}` : ""}` : "—"}
                 </span>
               </div>
             </div>
@@ -268,7 +274,7 @@ function CompoundDemo() {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-white/40" style={{ fontFamily: "var(--font-body)" }}>
+        <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>
           {pat.desc}
         </p>
         <button
@@ -284,10 +290,10 @@ function CompoundDemo() {
       {/* Total */}
       <div className="mt-3 pt-3 border-t border-white/5 text-center">
         <span className="text-sm font-bold" style={{ color: pat.color, fontFamily: "var(--font-heading)" }}>
-          Total over {pat.multipliers.length} ticks: {baseValue * pat.multipliers.reduce((a, b) => a + b, 0)} damage
+          {pat.multipliers.length} ticks over {rites.length} rites: {baseValue * pat.multipliers.reduce((a, b) => a + b, 0)} damage
         </span>
-        <p className="text-xs text-white/30 mt-1" style={{ fontFamily: "var(--font-body)" }}>
-          from a single card with base value {baseValue} — sin compounds
+        <p className="text-xs text-white/55 mt-1" style={{ fontFamily: "var(--font-body)" }}>
+          from one card with base value {baseValue}. Most cards carry 2 or 3 ticks, the longest 5: the bars printed on a card are its own
         </p>
       </div>
     </div>
@@ -298,30 +304,43 @@ function CompoundDemo() {
 function TurnPhaseDiagram() {
   const [activePhase, setActivePhase] = useState(0);
 
+  // The same three beats the board's rail shows, under the same names.
   const phases = [
     {
-      name: "Selection",
-      time: "30s",
+      name: "Pick",
+      time: "No clock until someone seals",
       color: "oklch(0.75 0.15 85)",
       icon: <Swords className="w-5 h-5" />,
-      desc: "Choose your cards and your victims. Every sinner decides simultaneously — your choices are hidden until the veil lifts.",
-      tips: ["Select cards from your hand — each costs corruption to play", "Click opponents to assign your malice", "Cards beyond your means are dimmed, a reminder of your limits"],
+      desc: "Everyone chooses cards in secret and pays for them with corruption. When you are done you seal, or abstain to play nothing and keep your corruption.",
+      tips: [
+        "Tap a card to play it; tap it again to take it back",
+        "A card aimed at one foe needs a victim: tap a fighter",
+        "The first sinner to seal starts the clock for everyone else (15 seconds unless the host changed it)",
+      ],
     },
     {
-      name: "Resolution",
-      time: "Auto",
+      name: "Reveal",
+      time: "Automatic, skippable",
       color: "oklch(0.65 0.25 25)",
       icon: <Flame className="w-5 h-5" />,
-      desc: "The cathedral reveals all. Cards resolve one by one — priority cards cut the queue, then the weakest strike first. Watch the carnage unfold.",
-      tips: ["Priority cards skip the queue — ruthless efficiency", "Lowest HP resolves first (the desperate strike hardest)", "Within a player, cheapest cards resolve first"],
+      desc: "Once all are sealed, the cards are shown one by one and land. You see who played what on whom.",
+      tips: [
+        "Cards marked FIRST land before everything else",
+        "Then the sinner with the least HP goes first",
+        "One sinner's cards land cheapest first",
+      ],
     },
     {
-      name: "Round End",
-      time: "Auto",
+      name: "Compound",
+      time: "Automatic",
       color: "oklch(0.65 0.15 280)",
       icon: <Clock className="w-5 h-5" />,
-      desc: "Compound effects tick forward, dealing their next multiplier of suffering. Corruption refreshes. New cards are drawn from the abyss. The cycle repeats.",
-      tips: ["All active compound effects advance one tick", "+1 corruption gained (unspent carries over)", "Draw cards to refill your hand of sins"],
+      desc: "Every card already in play hits again, and the tally shows what the rite cost each sinner. Then the next rite begins.",
+      tips: [
+        "Every effect in play lands its next tick, including the cards just revealed",
+        "You gain 1 corruption; what you did not spend carries over",
+        "You draw 1 card (you start with 5 and can hold 10)",
+      ],
     },
   ];
 
@@ -334,7 +353,7 @@ function TurnPhaseDiagram() {
             key={i}
             onClick={() => setActivePhase(i)}
             className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold tracking-wider transition-all flex items-center justify-center gap-2 ${
-              activePhase === i ? "bg-white/10 border border-white/20" : "border border-transparent text-white/40 hover:text-white/60"
+              activePhase === i ? "bg-white/10 border border-white/20" : "border border-transparent text-white/62 hover:text-white/78"
             }`}
             style={{
               fontFamily: "var(--font-heading)",
@@ -357,11 +376,11 @@ function TurnPhaseDiagram() {
           transition={{ duration: 0.25 }}
         >
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/10 text-white/40">
+            <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/10 text-white/62">
               {phases[activePhase].time}
             </span>
           </div>
-          <p className="text-sm text-white/60 leading-relaxed mb-4" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-white/78 leading-relaxed mb-4" style={{ fontFamily: "var(--font-body)" }}>
             {phases[activePhase].desc}
           </p>
           <div className="space-y-2">
@@ -371,7 +390,7 @@ function TurnPhaseDiagram() {
                   className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
                   style={{ background: phases[activePhase].color }}
                 />
-                <span className="text-xs text-white/50" style={{ fontFamily: "var(--font-body)" }}>
+                <span className="text-xs text-white/70" style={{ fontFamily: "var(--font-body)" }}>
                   {tip}
                 </span>
               </div>
@@ -397,7 +416,7 @@ function TurnPhaseDiagram() {
           </div>
         ))}
         <ArrowRight className="w-3 h-3 text-white/20" />
-        <span className="text-xs text-white/20" style={{ fontFamily: "var(--font-heading)" }}>Eternal</span>
+        <span className="text-xs text-white/20" style={{ fontFamily: "var(--font-heading)" }}>Next rite</span>
       </div>
     </div>
   );
@@ -408,10 +427,10 @@ function TargetingVisual() {
   const [mode, setMode] = useState<"single" | "duo" | "aoe" | "self">("single");
 
   const modes = {
-    single: { label: "Single", color: "#ef4444", targets: [true, false, false], desc: "Strikes the weakest — the cathedral rewards cruelty" },
-    duo: { label: "Duo", color: "#f59e0b", targets: [true, true, false], desc: "Two victims for the price of one sin" },
-    aoe: { label: "AoE", color: "#a855f7", targets: [true, true, true], desc: "All shall suffer equally — no one escapes" },
-    self: { label: "Self", color: "#22c55e", targets: [false, false, false], desc: "Turn inward — heal your wounds, build your fortress" },
+    single: { label: "One foe", color: "#ef4444", targets: [true, false, false], desc: "You choose the victim: tap a fighter. In a duel there is only one, so it is chosen for you. A sin left unaimed falls on the weakest." },
+    duo: { label: "Two foes", color: "#f59e0b", targets: [true, true, false], desc: "The two rivals with the least HP. You do not choose — the cathedral rewards cruelty." },
+    aoe: { label: "Everyone", color: "#a855f7", targets: [true, true, true], desc: "Every rival suffers. You are spared." },
+    self: { label: "You", color: "#22c55e", targets: [false, false, false], desc: "Turn inward — heal your wounds, build your fortress" },
   };
 
   const m = modes[mode];
@@ -427,7 +446,7 @@ function TargetingVisual() {
             className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border transition-all ${
               mode === key
                 ? "border-white/30 bg-white/10 text-white/90"
-                : "border-white/8 text-white/40 hover:border-white/15"
+                : "border-white/8 text-white/62 hover:border-white/15"
             }`}
             style={{ fontFamily: "var(--font-heading)" }}
           >
@@ -452,7 +471,7 @@ function TargetingVisual() {
           >
             <Crown className="w-6 h-6" style={{ color: mode === "self" ? m.color : "oklch(0.75 0.12 85)" }} />
           </motion.div>
-          <span className="text-xs font-bold text-amber-200/60" style={{ fontFamily: "var(--font-heading)" }}>YOU</span>
+          <span className="text-xs font-bold text-amber-200/80" style={{ fontFamily: "var(--font-heading)" }}>YOU</span>
         </div>
 
         {/* Arrow */}
@@ -496,13 +515,13 @@ function TargetingVisual() {
               >
                 <Target className="w-5 h-5" style={{ color: m.targets[i] ? m.color : "oklch(0.4 0.02 280)" }} />
               </div>
-              <span className="text-[10px] text-white/30" style={{ fontFamily: "var(--font-heading)" }}>{name}</span>
+              <span className="text-[11px] text-white/55" style={{ fontFamily: "var(--font-heading)" }}>{name}</span>
             </motion.div>
           ))}
         </div>
       </div>
 
-      <p className="text-sm text-white/50 text-center" style={{ fontFamily: "var(--font-body)" }}>
+      <p className="text-sm text-white/70 text-center" style={{ fontFamily: "var(--font-body)" }}>
         {m.desc}
       </p>
     </div>
@@ -514,13 +533,13 @@ function FactionQuickGuide() {
   const [activeSin, setActiveSin] = useState<SinType>("wrath");
 
   const factions: { sin: SinType; name: string; title: string; color: string; playstyle: string; difficulty: string }[] = [
-    { sin: "wrath", name: "Wrath", title: "The Berserker's Flame", color: "var(--color-wrath)", playstyle: "Glass cannon — high risk, devastating damage. Your rage reflects back at those foolish enough to strike you.", difficulty: "Medium" },
+    { sin: "wrath", name: "Wrath", title: "The Berserker's Flame", color: "var(--color-wrath)", playstyle: "Glass cannon — high risk, devastating damage. Your rage reflects back at those foolish enough to strike you.", difficulty: "Easy" },
     { sin: "sloth", name: "Sloth", title: "The Patient Fortress", color: "var(--color-sloth)", playstyle: "Immovable object — builds shields from inaction. Outlasts everyone through sheer, magnificent laziness.", difficulty: "Easy" },
     { sin: "greed", name: "Greed", title: "The Tax Collector", color: "var(--color-greed)", playstyle: "Thief — steals corruption, vitality, and defenses. Converts the suffering of others into personal wealth.", difficulty: "Medium" },
-    { sin: "envy", name: "Envy", title: "The Poisoner", color: "var(--color-envy)", playstyle: "Debuffer — amplifies afflictions on the envied. What they have, you corrupt. Exponential scaling over time.", difficulty: "Hard" },
+    { sin: "envy", name: "Envy", title: "The Poisoner", color: "var(--color-envy)", playstyle: "Debuffer — amplifies afflictions on the envied. What they have, you corrupt. Exponential scaling over time.", difficulty: "Medium" },
     { sin: "pride", name: "Pride", title: "The Sovereign", color: "var(--color-pride)", playstyle: "High roller — rewarded for playing the most expensive card. The arrogance of power, weaponized.", difficulty: "Hard" },
     { sin: "lust", name: "Lust", title: "The Seducer", color: "var(--color-lust)", playstyle: "Sustain — heals from every point of damage dealt. A war of attrition where desire becomes durability.", difficulty: "Easy" },
-    { sin: "gluttony", name: "Gluttony", title: "The Devourer", color: "var(--color-gluttony)", playstyle: "Destroyer — burns opponent cards permanently. Consumes everything, gains corruption from the destruction.", difficulty: "Medium" },
+    { sin: "gluttony", name: "Gluttony", title: "The Devourer", color: "var(--color-gluttony)", playstyle: "Destroyer — burns opponent cards permanently. Consumes everything, gains corruption from the destruction.", difficulty: "Hard" },
   ];
 
   const active = factions.find((f) => f.sin === activeSin)!;
@@ -537,7 +556,7 @@ function FactionQuickGuide() {
             className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold tracking-wider whitespace-nowrap transition-all shrink-0 ${
               activeSin === f.sin
                 ? "bg-white/10 border border-white/20"
-                : "border border-transparent text-white/40 hover:text-white/60"
+                : "border border-transparent text-white/62 hover:text-white/78"
             }`}
             style={{
               fontFamily: "var(--font-heading)",
@@ -580,14 +599,14 @@ function FactionQuickGuide() {
                 {active.name}
               </h3>
               <p
-                className="text-[10px] italic text-white/30 mb-2"
+                className="text-[11px] italic text-white/55 mb-2"
                 style={{ fontFamily: "var(--font-narrator)" }}
               >
                 {active.title}
               </p>
               <div className="flex items-center gap-2 mb-3">
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wider ${
+                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold tracking-wider ${
                     active.difficulty === "Easy"
                       ? "bg-green-500/10 text-green-400/70 border border-green-500/20"
                       : active.difficulty === "Hard"
@@ -599,16 +618,16 @@ function FactionQuickGuide() {
                   {active.difficulty}
                 </span>
               </div>
-              <p className="text-xs text-white/50 leading-relaxed mb-3" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-white/70 leading-relaxed mb-3" style={{ fontFamily: "var(--font-body)" }}>
                 {active.playstyle}
               </p>
 
               {/* Passive */}
               <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.02]">
-                <p className="text-[10px] text-amber-200/50 uppercase tracking-wider mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                <p className="text-[11px] text-amber-200/70 uppercase tracking-wider mb-1" style={{ fontFamily: "var(--font-heading)" }}>
                   {passive.icon} Passive: {passive.name}
                 </p>
-                <p className="text-xs text-white/40 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-xs text-white/62 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   {passive.description}
                 </p>
               </div>
@@ -623,12 +642,12 @@ function FactionQuickGuide() {
 /* ─── Whispers from the Damned ─── */
 function ProTips() {
   const tips = [
-    { icon: <Zap className="w-4 h-4" />, color: "oklch(0.75 0.15 85)", title: "Hoard your corruption", body: "Patience is a weapon. Saving 1-2 corruption lets you unleash devastating cards next round. The compound interest on restraint is remarkable." },
-    { icon: <Shield className="w-4 h-4" />, color: "oklch(0.65 0.15 195)", title: "Shields persist", body: "Unlike health, shields don't decay between rounds. Building early creates a fortress that absorbs multiple assaults. Even the damned need walls." },
-    { icon: <Target className="w-4 h-4" />, color: "oklch(0.65 0.25 25)", title: "Focus your malice", body: "Eliminating one sinner early is almost always superior to spreading damage. A 3v1 endgame is far more survivable than a 2v2." },
-    { icon: <Clock className="w-4 h-4" />, color: "oklch(0.65 0.15 280)", title: "Invest in early sin", body: "A compound card played in round 2 deals damage in rounds 2, 3, AND 4. The earlier you plant your sins, the greater the harvest." },
-    { icon: <Flame className="w-4 h-4" />, color: "oklch(0.65 0.2 55)", title: "Fear the Reckoning", body: "If the game reaches round 20, ALL remaining cards are played at once. Save powerful cards for a potential apocalypse — or use them to prevent one." },
-    { icon: <Heart className="w-4 h-4" />, color: "oklch(0.65 0.25 350)", title: "Passing is a strategy", body: "If you can't afford worthy cards, pass. Your compound effects still tick, and you'll have more corruption next round. Sometimes doing nothing is doing everything." },
+    { icon: <Zap className="w-4 h-4" />, color: "oklch(0.75 0.15 85)", title: "Hoard your corruption", body: "Patience is a weapon. Saving 1-2 corruption lets you unleash devastating cards next rite. The compound interest on restraint is remarkable." },
+    { icon: <Shield className="w-4 h-4" />, color: "oklch(0.65 0.15 195)", title: "Shields persist", body: "A shield stays until damage eats it. Building early creates a fortress that absorbs multiple assaults. Even the damned need walls." },
+    { icon: <Target className="w-4 h-4" />, color: "oklch(0.65 0.25 25)", title: "Focus your malice", body: "Eliminating one sinner early is almost always superior to spreading damage. Every rival who falls is one deck fewer compounding on you." },
+    { icon: <Clock className="w-4 h-4" />, color: "oklch(0.65 0.15 280)", title: "Invest in early sin", body: "A four-tick card played in rite 2 is still landing in rite 4, and hits hardest last. The earlier you plant your sins, the greater the harvest." },
+    { icon: <Flame className="w-4 h-4" />, color: "oklch(0.65 0.2 55)", title: "Fear the Reckoning", body: "From rite 16 damage still in play is doubled. At rite 20 every card left in hand is played at once, free. Save powerful cards for the apocalypse — or use them to prevent one." },
+    { icon: <Heart className="w-4 h-4" />, color: "oklch(0.65 0.25 350)", title: "Abstaining is a strategy", body: "If you can't afford worthy cards, abstain. Your compound effects still tick, and you'll have more corruption next rite. Sometimes doing nothing is doing everything." },
   ];
 
   return (
@@ -653,7 +672,7 @@ function ProTips() {
               {tip.title}
             </h4>
           </div>
-          <p className="text-xs text-white/40 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-xs text-white/62 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
             {tip.body}
           </p>
         </motion.div>
@@ -680,10 +699,10 @@ function TableOfContents() {
         <a
           key={s.id}
           href={`#${s.id}`}
-          className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/8 text-white/40 hover:text-white/70 hover:border-white/20 hover:bg-white/5 transition-all"
+          className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/8 text-white/62 hover:text-white/70 hover:border-white/20 hover:bg-white/5 transition-all"
           style={{ fontFamily: "var(--font-heading)" }}
         >
-          <span className="text-amber-200/40 mr-1.5">{s.number}</span>
+          <span className="text-amber-200/60 mr-1.5">{s.number}</span>
           {s.label}
         </a>
       ))}
@@ -693,9 +712,10 @@ function TableOfContents() {
 
 /* ═══ MAIN PAGE ═══ */
 export default function HowToPlay() {
+  const [showIntro, setShowIntro] = useState(false);
   usePageMeta({
     title: "How to Play \u2014 Beginner's Guide",
-    description: "Learn how to play the 7 Deadly Sins Card Game step by step. Choose your sin faction, understand energy management, master compound mechanics, and win your first match.",
+    description: "Learn how to play the 7 Deadly Sins Card Game step by step. Choose your sin, spend corruption, read how cards compound rite after rite, and win your first match.",
     canonicalPath: "/how-to-play",
   });
 
@@ -717,12 +737,12 @@ export default function HowToPlay() {
       estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
       tool: [{ "@type": "HowToTool", name: "Web browser (Chrome, Firefox, Safari, Edge)" }],
       step: [
-        { "@type": "HowToStep", position: 1, name: "Choose Your Sin Faction", text: "Select one of seven deadly sin factions: Wrath, Sloth, Greed, Pride, Envy, Gluttony, or Lust. Each has unique cards and a passive ability that defines your playstyle." },
-        { "@type": "HowToStep", position: 2, name: "Understand Your Energy", text: "You start with 2 energy and gain +1 per round (max 7). Each card costs energy to play. Plan your turns around the escalating energy curve." },
-        { "@type": "HowToStep", position: 3, name: "Build Your Deck", text: "Customize your deck from 20+ faction-specific cards. Balance attack, defense, and utility cards. Optimize your energy curve for consistent plays each round." },
-        { "@type": "HowToStep", position: 4, name: "Play Cards Strategically", text: "Each round, play cards from your hand. Chain same-type cards for Fibonacci compound scaling (1x, 1x, 2x, 3x, 5x). Target opponents wisely." },
-        { "@type": "HowToStep", position: 5, name: "Use Your Passive Ability", text: "Your faction passive triggers automatically. Wrath reflects damage, Sloth reduces it, Greed gains energy, Pride boosts damage at high HP, Envy copies cards, Gluttony heals, Lust forces discards." },
-        { "@type": "HowToStep", position: 6, name: "Win the Match", text: "Survive 20 rounds with the most HP, or eliminate all opponents. The player with the highest HP at the end wins. Use compound mechanics for devastating late-game plays." },
+        { "@type": "HowToStep", position: 1, name: "Choose Your Sin", text: "Pick one of seven sins: Wrath, Sloth, Greed, Pride, Envy, Gluttony or Lust. Each has its own cards and a passive that works by itself. Two to four sinners play; each starts with 333 HP." },
+        { "@type": "HowToStep", position: 2, name: "Pick Your Cards", text: "Each rite (round), everyone chooses cards in secret and pays for them with corruption. You start with 2 corruption, gain 1 each rite, and hold up to 7; what you do not spend carries over. Cards cost 0 to 6." },
+        { "@type": "HowToStep", position: 3, name: "Seal or Abstain", text: "Seal your cards when you are done, or abstain to play nothing. A card aimed at one foe needs a target. The first sinner to seal starts a short clock for everyone else." },
+        { "@type": "HowToStep", position: 4, name: "Watch the Reveal", text: "When all are sealed the cards are revealed and land one by one: cards marked FIRST, then the sinner with the least HP, cheapest card first." },
+        { "@type": "HowToStep", position: 5, name: "Let Your Sins Compound", text: "A card keeps hitting after you play it. Its first two ticks land in the rite it is played, then one more at the end of every rite, growing by its pattern (Standard: 1, 1, 2, 3, 5). From rite 16, damage still in play is doubled." },
+        { "@type": "HowToStep", position: 6, name: "Outlast Everyone", text: "Reduce your rivals to 0 HP to eliminate them. If the game reaches rite 20, the Final Reckoning plays every card left in every hand at once, and the sinner with the most HP wins." },
       ],
     });
     return () => {
@@ -744,6 +764,19 @@ export default function HowToPlay() {
         />
       </div>
 
+      {showIntro && (
+        <Suspense fallback={null}>
+          <RiteIntro
+            open
+            doneLabel="Back to the primer"
+            onDone={() => {
+              markIntroSeen();
+              setShowIntro(false);
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* Hero */}
       <header className="relative z-10 pt-16 pb-6 sm:pt-20 sm:pb-10 px-4">
         <div className="max-w-3xl mx-auto text-center">
@@ -754,7 +787,7 @@ export default function HowToPlay() {
           >
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
-              <BookOpen className="w-4 h-4 text-amber-200/40" />
+              <BookOpen className="w-4 h-4 text-amber-200/60" />
               <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/30" />
             </div>
             <h1
@@ -764,17 +797,28 @@ export default function HowToPlay() {
               The Sinner's Primer
             </h1>
             <p
-              className="text-base sm:text-lg italic text-amber-200/35 max-w-xl mx-auto leading-relaxed mb-2"
+              className="text-base sm:text-lg italic text-amber-200/60 max-w-xl mx-auto leading-relaxed mb-2"
               style={{ fontFamily: "var(--font-narrator)" }}
             >
               "Every sinner starts somewhere. Most start here."
             </p>
             <p
-              className="text-sm text-white/35 max-w-md mx-auto leading-relaxed mb-8"
+              className="text-sm text-white/60 max-w-md mx-auto leading-relaxed mb-8"
               style={{ fontFamily: "var(--font-body)" }}
             >
               Interactive examples, animated diagrams, zero walls of text. The cathedral teaches through experience, not sermons.
             </p>
+
+            {/* The same interactive intro the game opens with. */}
+            <button
+              onClick={() => setShowIntro(true)}
+              className="mb-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold tracking-wider border border-amber-500/40 text-amber-200/90 hover:bg-amber-500/10 transition-colors"
+              style={{ fontFamily: "var(--font-heading)" }}
+              data-open-intro
+            >
+              <Play className="w-3.5 h-3.5" />
+              THE ONE-MINUTE VERSION
+            </button>
 
             <TableOfContents />
 
@@ -806,28 +850,28 @@ export default function HowToPlay() {
                   <Heart className="w-6 h-6 text-green-400" />
                 </div>
                 <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>333 HP</p>
-                <p className="text-xs text-white/40" style={{ fontFamily: "var(--font-body)" }}>Your mortal coil</p>
+                <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>Your mortal coil</p>
               </div>
               <div className="rounded-xl p-4 border border-white/8 bg-black/40 text-center">
                 <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3">
                   <Swords className="w-6 h-6 text-amber-400" />
                 </div>
-                <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>4 Sinners</p>
-                <p className="text-xs text-white/40" style={{ fontFamily: "var(--font-body)" }}>Free-for-all damnation</p>
+                <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>2–4 Sinners</p>
+                <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>Free-for-all damnation</p>
               </div>
               <div className="rounded-xl p-4 border border-white/8 bg-black/40 text-center">
                 <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-3">
                   <Clock className="w-6 h-6 text-purple-400" />
                 </div>
-                <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>20 Rounds</p>
-                <p className="text-xs text-white/40" style={{ fontFamily: "var(--font-body)" }}>Until the Reckoning</p>
+                <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>20 Rites</p>
+                <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>Until the Reckoning</p>
               </div>
             </div>
             <div className="rounded-xl p-5 border border-white/8 bg-black/40">
-              <p className="text-sm text-white/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                <strong className="text-white/80">Be the last sinner standing.</strong> Four players choose their sin, draw cards, and wage war across 20 rounds.
-                Reduce your rivals to 0 HP to send them to oblivion. If the game reaches round 20, the <strong className="text-orange-300/70">Final Reckoning</strong> triggers:
-                every sinner plays ALL remaining cards at once, and the one with the most HP claims the cathedral. No draws. No mercy. No second chances.
+              <p className="text-sm text-white/78 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                <strong className="text-white/80">Be the last sinner standing.</strong> Two to four players choose their sin, draw cards, and wage war across 20 rites (rounds).
+                Reduce your rivals to 0 HP to send them to oblivion. If the game reaches rite 20, the <strong className="text-orange-300/70">Final Reckoning</strong> triggers:
+                every sinner plays ALL the cards left in their hand at once, whatever they cost, and the one with the most HP claims the cathedral. No draws. No mercy. No second chances.
               </p>
             </div>
           </Section>
@@ -839,7 +883,7 @@ export default function HowToPlay() {
             <SectionHeader
               number="II"
               title="The Ritual"
-              subtitle="Every round follows the same dark liturgy. Three phases, repeated until only one remains."
+              subtitle="Every rite (round) follows the same dark liturgy. Three beats, repeated until only one remains."
             />
             <TurnPhaseDiagram />
           </Section>
@@ -855,10 +899,22 @@ export default function HowToPlay() {
             />
             <EnergyDemo />
             <div className="mt-4 rounded-xl p-4 border border-amber-500/10 bg-amber-500/5">
-              <p className="text-xs text-amber-200/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-amber-200/80 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                 <strong className="text-amber-200/80">The patient sinner's advantage:</strong> Unspent corruption carries over. If you have 3 corruption and spend 1,
-                you'll have 3 next round (2 carried + 1 gained). Restraint today enables devastation tomorrow.
+                you'll have 3 next rite (2 carried + 1 gained). Restraint today enables devastation tomorrow.
               </p>
+            </div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                { title: "What cards cost", body: "0 to 6 corruption. A card you cannot pay for is dimmed; open it and it tells you why." },
+                { title: "Your hand", body: "You start with 5 cards, draw 1 each rite, and can hold 10." },
+                { title: "Banish", body: "Once per rite you may destroy a card from your hand, for good, for 1 corruption." },
+              ].map((fact) => (
+                <div key={fact.title} className="rounded-xl p-4 border border-white/8 bg-black/40">
+                  <p className="text-sm font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>{fact.title}</p>
+                  <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>{fact.body}</p>
+                </div>
+              ))}
             </div>
           </Section>
 
@@ -867,14 +923,14 @@ export default function HowToPlay() {
             <SectionHeader
               number="IV"
               title="The Art of Compounding Sin"
-              subtitle="Every card is an investment in suffering. Play once, deal damage for multiple rounds. Sin compounds."
+              subtitle="Every card is an investment in suffering. Play once, deal damage for several rites. Sin compounds."
             />
             <CompoundDemo />
             <div className="mt-4 rounded-xl p-4 border border-white/5 bg-black/30">
-              <p className="text-xs text-white/50 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                <strong className="text-white/70">The mathematics of evil:</strong> When you play a card, it creates a compound effect that ticks each round.
-                The base value is multiplied by the pattern's multiplier for that tick. A Standard card with base 5 deals: 5, 5, 10, 15 over 4 rounds = 35 total damage from one act of sin.
-                The earlier you invest, the greater the returns.
+              <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                <strong className="text-white/70">The mathematics of evil:</strong> A card keeps working after you play it. Its first two ticks land in the rite you play it,
+                then one more at the end of every rite after. The Standard card above, base 5 with five ticks, deals 5 and 5 at once, then 10, 15 and 25: 60 from one act of sin, over four rites.
+                The earlier you invest, the greater the returns. And from <strong className="text-white/70">rite 16</strong>, damage still in play is doubled.
               </p>
             </div>
           </Section>
@@ -886,7 +942,7 @@ export default function HowToPlay() {
             <SectionHeader
               number="V"
               title="Choosing Your Victims"
-              subtitle="Every sin needs a target. Who suffers depends on the card's nature."
+              subtitle="Every sin needs a target. Who suffers is printed on the card, beside each effect."
             />
             <TargetingVisual />
           </Section>
@@ -917,13 +973,13 @@ export default function HowToPlay() {
           <div className="text-center pt-8">
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-16 bg-gradient-to-r from-transparent to-amber-500/20" />
-              <span className="text-xs tracking-[0.3em] text-amber-200/40 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-xs tracking-[0.3em] text-amber-200/60 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                 The Cathedral Awaits
               </span>
               <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/20" />
             </div>
             <p
-              className="text-sm italic text-amber-200/25 mb-6 max-w-md mx-auto"
+              className="text-sm italic text-amber-200/55 mb-6 max-w-md mx-auto"
               style={{ fontFamily: "var(--font-narrator)" }}
             >
               "Every card game promises you power. We promise you honesty. The power is just a side effect."
@@ -947,7 +1003,7 @@ export default function HowToPlay() {
             <div className="mt-4 flex items-center justify-center gap-4">
               <Link
                 href="/practice"
-                className="text-xs text-amber-200/30 hover:text-amber-200/50 transition-colors underline underline-offset-4"
+                className="text-xs text-amber-200/55 hover:text-amber-200/70 transition-colors underline underline-offset-4"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Try Practice Mode first
@@ -955,7 +1011,7 @@ export default function HowToPlay() {
               <span className="text-white/10">|</span>
               <Link
                 href="/rules"
-                className="text-xs text-white/30 hover:text-white/50 transition-colors underline underline-offset-4"
+                className="text-xs text-white/55 hover:text-white/70 transition-colors underline underline-offset-4"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Full Rulebook
