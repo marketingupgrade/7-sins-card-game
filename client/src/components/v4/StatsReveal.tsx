@@ -20,13 +20,11 @@
  * in a loop.
  *
  * HONESTY NOTE — the kit's §5 rule applies here and was checked:
- * every figure below is published on /balance and reproducible from the
- * v5.12 Monte Carlo run. No customer-outcome or causal claims.
+ * every figure below can be counted in the repo. Balance is stated as an
+ * aim, not a result. No customer-outcome or causal claims.
  *   · 7 factions          — shared/cardData.ts ALL_DECKS
- *   · 424 cards           — /balance, "424 unique cards"
+ *   · 424 cards           — shared/cardData.ts ALL_CARDS
  *   · 21 boss fights      — shared/campaignData.ts CAMPAIGN_MISSIONS
- *   · 2M simulated games  — /balance, v5.12 Monte Carlo
- *   · 1.01% max deviation — /balance, PERFECT grade
  *   · free                — no payment surface exists in the codebase
  */
 
@@ -51,10 +49,8 @@ const WORDS: Word[] = [
   { t: "Seven" }, { t: "sins." },
   { t: "424", a: true }, { t: "cards.", a: true },
   { t: "21", a: true }, { t: "boss", a: true }, { t: "fights.", a: true },
-  { t: "We" }, { t: "ran" },
-  { t: "2", a: true }, { t: "million", a: true }, { t: "games", a: true },
-  { t: "to" }, { t: "balance" }, { t: "it," }, { t: "and" }, { t: "landed" }, { t: "at" },
-  { t: "1.01%", a: true }, { t: "deviation.", a: true },
+  { t: "Tuned" }, { t: "so" }, { t: "every", a: true }, { t: "sin", a: true },
+  { t: "has" }, { t: "a" }, { t: "fair" }, { t: "shot." }, { t: "That's" }, { t: "the" }, { t: "aim.", a: true },
   { t: "It" }, { t: "costs" },
   { t: "nothing,", a: true },
   { t: "forever." },

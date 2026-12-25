@@ -21,7 +21,7 @@
 
 ## 2. The Seven Factions
 
-Each of the seven deadly sins represents a distinct playstyle with a unique passive ability that triggers automatically during gameplay. All factions have been mathematically balanced using Monte Carlo simulations and optimization algorithms.
+Each of the seven deadly sins represents a distinct playstyle with a unique passive ability that triggers automatically during gameplay. Factions are tuned with Monte Carlo simulations, aiming for each to win about 25% of four-player games. Tuning is ongoing.
 
 ### Wrath (Ira) — The Destroyer
 - **Passive: VENGEANCE** — Reflects damage back to the attacker
@@ -234,12 +234,12 @@ The game uses a dark fantasy gothic cathedral aesthetic with:
 
 ## 8. Mathematical Balance
 
-The game's balance is maintained through:
-- **Monte Carlo simulations**: 10,000+ games per faction matchup pair
+The aim is for every faction to win about 25% of four-player games. Balance is tuned through:
+- **Monte Carlo simulations**: Simulated games that show which factions to adjust
 - **Expected Value (EV) analysis**: Per-card efficiency metrics
 - **Variance analysis**: Consistency vs high-roll potential per faction
 - **Optimization algorithms**: Automated rebalancing of card values
-- **Balance grade**: EXCELLENT (1.7% maximum faction deviation)
+- **Status**: Ongoing. Some factions still win more often than others in live play
 
 All balance data is publicly available at /balance and /matchups.
 
@@ -294,7 +294,7 @@ Yes, Practice Mode allows you to play against AI bot opponents that make strateg
 Each faction has a distinct passive ability that triggers automatically, a unique color identity, and 12 cards designed around a specific playstyle (aggressive, defensive, resource-based, debuff-focused, high-cost, sustain, or disruption).
 
 ### How is the game balanced?
-Through Monte Carlo simulations (10,000+ games per matchup), Expected Value analysis, and automated optimization algorithms. The current balance grade is EXCELLENT with only 1.7% maximum faction deviation.
+Through Monte Carlo simulations, Expected Value analysis, and automated optimization algorithms. The aim is for every faction to win about 25% of four-player games. Tuning is ongoing, and some factions still win more often than others.
 
 ## Last Updated
 March 2026

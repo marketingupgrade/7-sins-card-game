@@ -668,7 +668,7 @@ function DynamicCard({
 export default function MatchupMatrix() {
   usePageMeta({
     title: "Matchup Matrix — Faction vs Faction",
-    description: "Interactive matchup matrix showing win rates for every faction combination. Identify your strongest and weakest matchups with heatmap visualization.",
+    description: "Interactive matrix of estimated matchups for every faction combination, from the simulations we used to tune the game.",
     canonicalPath: "/matchups",
   });
 
@@ -751,8 +751,9 @@ export default function MatchupMatrix() {
               className="text-sm sm:text-base text-white/40 max-w-xl mx-auto leading-relaxed"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              Pairwise faction win rates from 2M simulated games (v5.12). Each cell shows how often the
-              row faction finishes ahead of the column faction in 4-player free-for-all.
+              Estimated matchups from the simulations we used to tune v5.12. Each cell shows how often the
+              row faction finished ahead of the column faction. We aim for every cell to sit near 50%. Live games
+              can differ a lot from these estimates.
             </p>
           </motion.div>
         </div>
@@ -1036,7 +1037,7 @@ export default function MatchupMatrix() {
               Methodology Note
             </h3>
             <p className="text-xs text-white/35 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-              Pairwise matchup rates are measured across 2M simulated 4-player FFA games using the v5.12 balanced parameters (333 HP, x1.75 defense, Final Reckoning at round 20, 59 rebalanced cards, 7 retuned passives, 424 cards including 46 zero-cost). v5.12 key changes: Lust TEMPTATION 25% to 1%, Envy JEALOUSY 10.6% to 47.6%, Pride HUBRIS x1.324 to x1.590, Sloth ENDURANCE cap 44 to 23 / AOE x2.0 to x1.029.
+              These are estimates from a simulation model, not results from live games. They come from simulated 4-player games using the v5.12 parameters (333 HP, x1.75 defense, Final Reckoning at round 20, 59 rebalanced cards, 7 retuned passives, 424 cards including 46 zero-cost). v5.12 key changes: Lust TEMPTATION 25% to 1%, Envy JEALOUSY 10.6% to 47.6%, Pride HUBRIS x1.324 to x1.590, Sloth ENDURANCE cap 44 to 23 / AOE x2.0 to x1.029.
               Each cell represents the probability that the row faction finishes with a higher placement than the column faction
               when both appear in the same game. Because this is a 4-player format (not 1v1), matchup dynamics are influenced
               by the other two factions present — a faction may perform differently against the same opponent depending on the
@@ -1058,7 +1059,7 @@ export default function MatchupMatrix() {
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/20" />
           </div>
           <p className="text-center text-[10px] text-white/15" style={{ fontFamily: "var(--font-heading)" }}>
-            7 Deadly Sins - Matchup Matrix v5.12 - 2M Game Simulation
+            7 Deadly Sins - Matchup Matrix v5.12 - Simulated Estimates
           </p>
         </div>
       </footer>

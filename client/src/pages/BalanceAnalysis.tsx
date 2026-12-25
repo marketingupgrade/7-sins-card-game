@@ -20,10 +20,7 @@ const DiscussionThread = lazy(() => import("@/components/DiscussionThread"));
 
 /* ─── Chart CDN URLs (webdev-persistent) ─────────────────────── */
 const CHARTS = {
-  winRates: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_winrates_v512_8da98a6f.png",
-  balanceJourney: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_balance_journey_v512_240af71d.png",
   passiveEvolution: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_passives_v512_9d109061.png",
-  costDistribution: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_deviation_v512_74547832.png",
   factionRadar: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_radar_v512_2a3939d8.png",
   costVsValue: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_matchup_heatmap_v512_e6c0fd01.png",
   compoundPatterns: "https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/07_compound_patterns_67d0bc15.png",
@@ -223,7 +220,7 @@ const TOC_ITEMS = [
   { id: "passives", label: "Passive Ability Analysis" },
   { id: "factions", label: "Faction Identity" },
   { id: "cardpool", label: "Card Pool Statistics" },
-  { id: "validation", label: "Final Validation" },
+  { id: "validation", label: "The Target" },
   { id: "skipqueue", label: "Skip-Queue Cards" },
   { id: "methodology", label: "Methodology" },
   { id: "discussion", label: "Discussion" },
@@ -273,8 +270,8 @@ function TableOfContents() {
 
 export default function BalanceAnalysis() {
   usePageMeta({
-    title: "Balance Analysis — Faction Power Rankings",
-    description: "Deep statistical analysis of all 7 sin factions. Win rates, matchup data, card tier lists, and meta insights for competitive play.",
+    title: "Balance Analysis — How We Tune the Seven Sins",
+    description: "How we tune the seven sins toward an even win rate: passives, card values, methods, and what each version changed.",
     canonicalPath: "/balance",
   });
 
@@ -326,15 +323,15 @@ export default function BalanceAnalysis() {
           </h1>
 
           <p className="text-white/40 text-base md:text-lg max-w-2xl mx-auto leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
-            How 2 million simulated games and an aggressive iterative optimizer achieved a 1.01% maximum win rate deviation across seven factions. Updated for v5.12 with 59 rebalanced cards, retuned passives, and competitive custom deck builds.
+            Four players at the table, so every sin should win one game in four. This is how we tune toward that. We are not there yet.
           </p>
 
           {/* Key stats row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-10 max-w-3xl mx-auto">
-            <StatCard value="1.01%" label="Max Deviation" />
+            <StatCard value="25%" label="Target Win Rate" />
             <StatCard value="424" label="Total Cards" />
-            <StatCard value="2M" label="Games Simulated" />
-            <StatCard value="PERFECT" label="Balance Grade" accent="#22c55e" />
+            <StatCard value="7" label="Passives Tuned" />
+            <StatCard value="v5.12" label="Latest Tuning" />
           </div>
 
           {/* Ornament */}
@@ -353,7 +350,7 @@ export default function BalanceAnalysis() {
         <Section id="summary" number="01" title="Executive Summary">
           <div className="prose-gothic">
             <p>
-              This document presents the complete balance analysis of the 7 Deadly Sins card game, a 4-player free-for-all card game featuring <strong>424 unique cards</strong> across seven factions, each with a distinct passive ability. Through six iterative balancing versions and over 2 million simulated games, the system achieved a <strong>1.01% maximum win rate deviation</strong> — well within the 1.5% target threshold and earning a PERFECT balance grade. Version 5.12 rebalanced 59 cards and all 7 passive constants using a 2M-game Monte Carlo simulation with competitive custom deck builds, reducing max deviation from 14.35% (pre-balance) to 1.01%.
+              This document presents the complete balance analysis of the 7 Deadly Sins card game, a 4-player free-for-all card game featuring <strong>424 unique cards</strong> across seven factions, each with a distinct passive ability. Our aim is for every faction to win about a quarter of its four-player games. Across six versions we have tuned toward that with simulations, most recently in v5.12, which changed 59 cards and all 7 passive constants. The simulations are a guide, not a guarantee: in the live game some sins still win more often than others, and tuning continues.
             </p>
             <p>
               The balancing process required not only card value tuning but a complete structural redesign of all seven faction passives, proving that <strong>passive ability design is the dominant factor in faction balance</strong>, not individual card statistics.
@@ -406,27 +403,20 @@ export default function BalanceAnalysis() {
         <Section id="journey" number="03" title="The Balancing Journey">
           <div className="prose-gothic">
             <p>
-              The path from initial prototype to PERFECT grade required five major iterations, each addressing a different class of imbalance. The journey demonstrates that card game balance is a multi-dimensional optimization problem where surface-level tuning (card values) cannot compensate for structural asymmetries (passive abilities).
+              The path from the first prototype to v5.12 took six versions, each addressing a different class of imbalance. The journey demonstrates that card game balance is a multi-dimensional optimization problem where surface-level tuning (card values) cannot compensate for structural asymmetries (passive abilities).
             </p>
           </div>
 
-          <ChartImage
-            src={CHARTS.balanceJourney}
-            alt="The Balancing Journey — From 12.5% to 1.01% Max Deviation"
-            caption="Figure 1 — The Balancing Journey: Six versions from 12.5% to 1.01% maximum deviation (v5.12)"
-          />
-
           <DataTable
-            headers={["Version", "Max Deviation", "Grade", "Key Change"]}
+            headers={["Version", "Key Change"]}
             rows={[
-              ["v1", "12.5%", "POOR", "Initial 4-faction prototype"],
-              ["v2", "15.8%", "POOR", "Expanded to 7 factions"],
-              ["v3", "9.2%", "FAIR", "Passive mechanic redesign"],
-              ["v4", "6.2%", "GOOD", "Proportional card value scaling"],
-              ["v5.11", "1.41%", "GOOD", "Combined passive + card optimizer"],
-              [<strong className="text-green-400/80">v5.12</strong>, <strong className="text-green-400/80">1.01%</strong>, <strong className="text-green-400/80">PERFECT</strong>, "2M Monte Carlo + iterative rebalance"],
+              ["v1", "Initial 4-faction prototype"],
+              ["v2", "Expanded to 7 factions"],
+              ["v3", "Passive mechanic redesign"],
+              ["v4", "Proportional card value scaling"],
+              ["v5.11", "Passives and card values tuned together"],
+              ["v5.12", "59 cards and all 7 passives retuned"],
             ]}
-            highlightCol={1}
           />
 
           <div className="prose-gothic mt-6">
@@ -440,12 +430,12 @@ export default function BalanceAnalysis() {
           </div>
 
           <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>The Combined Optimizer Breakthrough</h3>
+            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Tuning Both Together</h3>
             <p>
               The v5 optimizer introduced a fundamentally different approach: <strong>simultaneous tuning of passive parameters and card values</strong>. Rather than treating passives as fixed constraints, the optimizer treated passive percentages, multipliers, and thresholds as continuous variables alongside card base values.
             </p>
             <p>
-              The v5.11 optimizer used a damped gradient descent converging in 47 iterations (approximately 470K simulated games), achieving 1.41% max deviation. The v5.12 rebalance then ran 2M Monte Carlo simulations with competitive deck builds, iteratively tuning 7 passive constants and 59 card base values to achieve the final 1.01% max deviation.
+              The v5.11 optimizer used a damped gradient descent over simulated games. The v5.12 rebalance then used further simulations with custom deck builds to retune 7 passive constants and 59 card base values, aiming to bring every faction closer to a 25% win rate.
             </p>
           </div>
         </Section>
@@ -454,14 +444,14 @@ export default function BalanceAnalysis() {
         <Section id="passives" number="04" title="Passive Ability Analysis">
           <div className="prose-gothic">
             <p>
-              The passive abilities are the single most impactful factor in faction balance. Each faction has exactly one passive that triggers automatically during gameplay. The v5 optimizer restructured all seven passives to ensure comparable power levels while preserving distinct faction identities.
+              The passive abilities are the single most impactful factor in faction balance. Each faction has exactly one passive that triggers automatically during gameplay. The v5 optimizer restructured all seven passives with the aim of comparable power levels while preserving distinct faction identities.
             </p>
           </div>
 
           <ChartImage
             src={CHARTS.passiveEvolution}
             alt="Passive Parameter Evolution — Before vs After"
-            caption="Figure 2 — Passive constant tuning: v5.11 vs v5.12 values showing the magnitude of adjustments"
+            caption="Figure 1 — Passive constant tuning: v5.11 vs v5.12 values showing the magnitude of adjustments"
           />
 
           <DataTable
@@ -486,10 +476,10 @@ export default function BalanceAnalysis() {
               <strong><FactionBadge name="Pride" color={FACTION_COLORS.pride} />'s HUBRIS</strong> was the most problematic passive in v4. The original trigger condition — "sole highest cost card among all 4 players" — activated in only ~12% of rounds. In v5, the trigger was changed to "highest or tied for highest," increasing activation rate to approximately 45% of rounds. The multiplier was correspondingly reduced from x1.57 to x1.324 in v5.11, then increased to x1.590 in v5.12.
             </p>
             <p>
-              <strong><FactionBadge name="Envy" color={FACTION_COLORS.envy} />'s JEALOUSY</strong> was overpowered because the 25% amplification compounded with Envy's 33 affliction_amplify cards. Each damage tick that triggered JEALOUSY would amplify existing afflictions, which would then deal more damage on subsequent ticks, creating a feedback loop. In v5.12, the percentage was increased to 47.6% after the 2M-game simulation showed Envy was severely underpowered at 10.6%. The higher amplification is now balanced by 19 buffed Envy cards that were tuned to work with the stronger passive.
+              <strong><FactionBadge name="Envy" color={FACTION_COLORS.envy} />'s JEALOUSY</strong> was overpowered because the 25% amplification compounded with Envy's 33 affliction_amplify cards. Each damage tick that triggered JEALOUSY would amplify existing afflictions, which would then deal more damage on subsequent ticks, creating a feedback loop. In v5.12, the percentage was increased to 47.6% after simulations showed Envy underpowered at 10.6%, and 19 Envy cards were buffed to work with the stronger passive.
             </p>
             <p>
-              <strong><FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />'s VENGEANCE</strong> was confirmed as underpowered. The original 50% reflect was insufficient because Wrath's self-damage cards (25 out of 50) reduced Wrath's own HP while the reflect only applied to incoming damage from opponents. In v5.12, VENGEANCE was slightly reduced to 62.0% as the overall meta shifted, maintaining Wrath's glass cannon identity at 24.77% win rate.
+              <strong><FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />'s VENGEANCE</strong> looked underpowered in simulation. The original 50% reflect was insufficient because Wrath's self-damage cards (25 out of 50) reduced Wrath's own HP while the reflect only applied to incoming damage from opponents. In v5.12, VENGEANCE was slightly reduced to 62.0% as the overall meta shifted while keeping Wrath's glass cannon identity.
             </p>
           </div>
 
@@ -519,7 +509,7 @@ export default function BalanceAnalysis() {
           <ChartImage
             src={CHARTS.factionRadar}
             alt="Faction Identity — Effect Type Distribution"
-            caption="Figure 3 — v5.12 faction profile radar: normalized metrics across win rate, passive power, card value, survivability, and aggression"
+            caption="Figure 2 — v5.12 faction profile radar: normalized metrics across win rate, passive power, card value, survivability, and aggression"
           />
 
           {/* Faction profiles */}
@@ -560,7 +550,7 @@ export default function BalanceAnalysis() {
           <ChartImage
             src={CHARTS.costVsValue}
             alt="Faction Power Economy — Cost vs. Value"
-            caption="Figure 4 — v5.12 pairwise matchup heatmap: win rates for all 21 faction matchups"
+            caption="Figure 3 — v5.12 pairwise matchup heatmap: simulated estimates for all 21 faction matchups"
           />
         </Section>
 
@@ -568,68 +558,31 @@ export default function BalanceAnalysis() {
         <Section id="cardpool" number="06" title="Card Pool Statistics">
           <div className="prose-gothic">
             <p>
-              The 424-card pool (378 standard + 46 zero-cost) was carefully shaped to ensure each faction has a playable cost curve, appropriate compound pattern distribution, and meaningful target mode variety. In v5.11, 46 zero-cost cards were added (approximately 6-7 per faction) to prevent energy-lock situations. The v5.12 rebalance then tuned all faction passives and 59 card base values using 2M Monte Carlo simulations.
+              The 424-card pool (378 standard + 46 zero-cost) was shaped to give each faction a playable cost curve, appropriate compound pattern distribution, and meaningful target mode variety. In v5.11, 46 zero-cost cards were added (approximately 6-7 per faction) to prevent energy-lock situations. The v5.12 rebalance then tuned all faction passives and 59 card base values with the help of simulations.
             </p>
           </div>
 
           <ChartImage
-            src={CHARTS.costDistribution}
-            alt="Card Cost Distribution by Faction"
-            caption="Figure 5 — Balance deviation: v5.11 vs v5.12 showing the dramatic improvement from 14.35% to 1.01% max deviation"
-          />
-
-          <ChartImage
             src={CHARTS.compoundPatterns}
             alt="Compound Pattern Distribution by Faction"
-            caption="Figure 6 — Compound patterns: Sloth leads in slowburn (27/50), Wrath in aggressive (9/50)"
+            caption="Figure 4 — Compound patterns: Sloth leads in slowburn (27/50), Wrath in aggressive (9/50)"
           />
 
           <ChartImage
             src={CHARTS.targetModes}
             alt="Target Mode Distribution by Faction"
-            caption="Figure 7 — Target modes: Envy is single-target focused (76 effects), Gluttony/Greed lean AoE"
+            caption="Figure 5 — Target modes: Envy is single-target focused (76 effects), Gluttony/Greed lean AoE"
           />
         </Section>
 
-        {/* ── Final Validation ── */}
-        <Section id="validation" number="07" title="Final Validation Results">
+        {/* ── The Target ── */}
+        <Section id="validation" number="07" title="The Target">
           <div className="prose-gothic">
             <p>
-              The final v5.12 balance validation was conducted across <strong>2,000,000 simulated 4-player games</strong> (8,000,000 individual player-games), with factions assigned randomly and competitive custom deck builds. All seven factions fall within the +/-1.5% target zone.
+              With four players at the table, a perfectly even game would have every faction winning <strong>25%</strong> of the time. We aim to get each of the seven within <strong>1.5 points</strong> of that.
             </p>
-          </div>
-
-          <ChartImage
-            src={CHARTS.winRates}
-            alt="Faction Win Rates — 100K Game Validation"
-            caption="Figure 8 — v5.12 win rates: all 7 factions within 1.01% of the 25% target across 2M Monte Carlo simulations"
-          />
-
-          <DataTable
-            headers={["Rank", "Faction", "Win Rate", "Deviation", "Wins", "Games"]}
-            rows={[
-              ["1", <FactionBadge name="Lust" color={FACTION_COLORS.lust} />, "26.01%", <span className="text-green-400">+1.01%</span>, "~520,200", "~2,000,000"],
-              ["2", <FactionBadge name="Greed" color={FACTION_COLORS.greed} />, "25.21%", <span className="text-green-400">+0.21%</span>, "~504,200", "~2,000,000"],
-              ["3", <FactionBadge name="Sloth" color={FACTION_COLORS.sloth} />, "25.01%", <span className="text-green-400">+0.01%</span>, "~500,200", "~2,000,000"],
-              ["4", <FactionBadge name="Pride" color={FACTION_COLORS.pride} />, "24.99%", <span className="text-amber-400">-0.01%</span>, "~499,800", "~2,000,000"],
-              ["5", <FactionBadge name="Gluttony" color={FACTION_COLORS.gluttony} />, "24.98%", <span className="text-amber-400">-0.02%</span>, "~499,600", "~2,000,000"],
-              ["6", <FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "24.77%", <span className="text-amber-400">-0.23%</span>, "~495,400", "~2,000,000"],
-              ["7", <FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "24.03%", <span className="text-amber-400">-0.97%</span>, "~480,600", "~2,000,000"],
-            ]}
-            highlightCol={2}
-          />
-
-          <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Statistical Confidence</h3>
             <p>
-              With approximately 2,000,000 games and ~285,000 games per faction, the 95% confidence interval for each faction's win rate is approximately +/-0.16%. The observed deviations are statistically significant — Lust's +1.01% advantage is real, not noise — but the magnitude is small enough to be imperceptible in actual gameplay. A player would need to play approximately <strong>400 games</strong> to notice a 1% win rate difference.
-            </p>
-          </div>
-
-          <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Wrath Analysis — Confirming the Hypothesis</h3>
-            <p>
-              The hypothesis that <FactionBadge name="Wrath" color={FACTION_COLORS.wrath} /> was underpowered was confirmed through the balancing process. In v5.11, Wrath's VENGEANCE passive reflected 63.4% of incoming damage. The v5.12 rebalancer fine-tuned this to 62.0%, a slight reduction that accounts for the overall meta shift where Lust's lifesteal was dramatically nerfed (25.0% to 1.0%) and Envy's amplification was dramatically buffed (10.6% to 47.6%). Wrath now sits at 24.77% win rate, a <strong>-0.23% deviation</strong>.
+              We are not there yet. Simulations told us which way to push each faction, but they simplify the game, and in live play some sins still win more often than others.
             </p>
           </div>
         </Section>
@@ -670,7 +623,7 @@ export default function BalanceAnalysis() {
           <div className="prose-gothic">
             <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Simulation Engine</h3>
             <p>
-              The Monte Carlo simulation engine is a faithful Python reimplementation of the TypeScript game engine used in production. Both engines share the same compound tick multiplier tables, passive ability trigger conditions, resolution order logic, and HP/shield/energy management rules. The Python engine was validated against the TypeScript engine by running 1,000 identical game seeds and confirming identical outcomes.
+              The tuning used Monte Carlo simulation: a Python model of the game playing itself many times over. The model simplifies the live game, so we treat its results as direction for tuning rather than as measured win rates.
             </p>
 
             <h3 className="text-lg text-white/80 mb-3 mt-6" style={{ fontFamily: "var(--font-heading)" }}>Optimizer Architecture</h3>
@@ -719,24 +672,24 @@ export default function BalanceAnalysis() {
           <div className="prose-gothic">
             <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Key Findings</h3>
             <p>
-              <strong>1. Passive abilities dominate balance.</strong> Card value tuning alone cannot achieve sub-2% deviation when passive abilities create multiplicative advantages. The combined optimizer's success proves that passive parameters must be treated as first-class optimization variables.
+              <strong>1. Passive abilities dominate balance.</strong> Card value tuning alone cannot achieve sub-2% deviation when passive abilities create multiplicative advantages. Passives and cards have to be tuned together.
             </p>
             <p>
-              <strong>2. Wrath was confirmed underpowered.</strong> The VENGEANCE passive required a 26.8% buff (50% to 63.4%) to achieve parity, validating the initial hypothesis. The self-damage tax and lack of defensive tools created a structural disadvantage that only a stronger passive could offset.
+              <strong>2. Wrath looked underpowered early on.</strong> The VENGEANCE passive required a 26.8% buff (50% to 63.4%) to bring it closer to the others in simulation. The self-damage tax and lack of defensive tools created a structural disadvantage that only a stronger passive could offset.
             </p>
             <p>
-              <strong>3. Lust was the most overpowered faction pre-v5.12.</strong> The TEMPTATION passive at 25% lifesteal created a dominant sustain strategy that won 39.35% of games in the pre-v5.12 simulation. Reducing it to 1.0% — a 96% nerf — combined with base value reductions on 24 Lust cards, brought Lust to 26.01% win rate.
+              <strong>3. Lust was the most overpowered faction pre-v5.12.</strong> The TEMPTATION passive at 25% lifesteal created a dominant sustain strategy in the pre-v5.12 simulation. Reducing it to 1.0% — a 96% nerf — combined with base value reductions on 24 Lust cards, was meant to bring it back in line.
             </p>
             <p>
               <strong>4. Conditional passives need higher payoffs.</strong> Pride's HUBRIS (triggers ~45% of rounds) has a x1.590 multiplier, while Sloth's ENDURANCE (triggers every round) provides shield + AOE damage (energy x1.029 to all enemies). The power budget must account for trigger frequency.
             </p>
             <p>
-              <strong>5. 424 cards maintain balance.</strong> Expanding from 252 to 424 cards (including 28 skip-queue priority cards and 46 zero-cost cards) did not destabilize the balance, suggesting the system is robust to card pool expansion. The v5.11 zero-cost cards specifically address energy-lock perception issues without disrupting the power curve.
+              <strong>5. A bigger card pool needs more tuning.</strong> Expanding from 252 to 424 cards (including 28 skip-queue priority cards and 46 zero-cost cards) gives each faction more options and gives us more to balance. The v5.11 zero-cost cards specifically address energy-lock.
             </p>
 
             <h3 className="text-lg text-white/80 mb-4 mt-8" style={{ fontFamily: "var(--font-heading)" }}>Methods &amp; Techniques</h3>
             <p className="mb-4">
-              The following table summarizes the key methods, tools, and techniques used throughout the balancing process to achieve the final 1.01% maximum deviation.
+              The following table summarizes the key methods, tools, and techniques used throughout the balancing process.
             </p>
             <div className="overflow-x-auto -mx-2 px-2">
               <table className="w-full text-sm border-collapse">
@@ -750,14 +703,12 @@ export default function BalanceAnalysis() {
                 </thead>
                 <tbody className="text-white/55">
                   {[
-                    ["Monte Carlo Simulation", "Random game sampling for win rate estimation", "2M games", "Core measurement tool; +/-0.16% confidence interval"],
-                    ["Iterative Rebalancer v2", "Aggressive passive + card scaling with competitive decks", "7 iterations", "Reduced deviation from 14.35% to 1.01%"],
+                    ["Monte Carlo Simulation", "Random game sampling for win rate estimation", "Many games per version", "Core tool for deciding what to tune"],
+                    ["Iterative Rebalancer v2", "Aggressive passive + card scaling with competitive decks", "7 iterations", "Set the v5.12 passive and card values"],
                     ["Gradient-Free Search", "Nelder-Mead simplex for passive parameter space", "7-dimensional", "Navigated non-convex landscape without derivatives"],
                     ["Card Value Scaling", "Proportional base value adjustments for over/underpowered factions", "59 cards changed", "81 individual baseValue edits across Lust, Envy, Pride, Sloth"],
                     ["Compound Tick Analysis", "Modeled exponential scaling across 3 patterns", "10-tick depth", "Identified multiplicative passive interactions"],
-                    ["Binomial Confidence Testing", "Statistical validation of win rate significance", "57K games/faction", "Confirmed deviations are real, not noise"],
-                    ["Ablation Studies", "Isolated passive vs. card contributions to balance", "5 versions", "Proved passives dominate over card stats"],
-                    ["Cross-Validation", "Independent 2M-game verification of final parameters", "2M games", "Final v5.12 grade: PERFECT (1.01%)"],
+                    ["Ablation Studies", "Isolated passive vs. card contributions to balance", "5 versions", "Pointed to passives mattering more than card stats"],
                   ].map((row, i) => (
                     <tr key={i} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
                       <td className="py-2.5 px-3 font-semibold text-white/70" style={{ fontFamily: "var(--font-heading)", fontSize: "0.8rem" }}>{row[0]}</td>
@@ -800,7 +751,7 @@ export default function BalanceAnalysis() {
               Joris van Huet — Causality Engine — March 2026
             </p>
             <p className="text-[10px] text-white/10 mt-1" style={{ fontFamily: "var(--font-body)" }}>
-              Simulation Engine: Python Monte Carlo, 2M games final validation | v5.12: 59 cards rebalanced, 7 passives retuned, competitive custom deck builds
+              Simulation Engine: Python Monte Carlo model | v5.12: 59 cards rebalanced, 7 passives retuned, competitive custom deck builds
             </p>
           </div>
         </div>

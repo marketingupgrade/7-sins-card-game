@@ -266,7 +266,7 @@ const STATIC_PAGES: Record<
   "/balance": {
     title: "Balance Analysis - 7 Deadly Sins Card Game",
     description:
-      "Detailed statistical balance analysis of all 7 sin factions. Win rates, matchup matrices, and card efficiency data.",
+      "How we tune the seven sins toward an even win rate: passives, card values, methods, and what each version changed.",
   },
   "/changelog": {
     title: "Changelog - 7 Deadly Sins Card Game",
@@ -281,7 +281,7 @@ const STATIC_PAGES: Record<
   "/matchups": {
     title: "Matchup Matrix - 7 Deadly Sins Card Game",
     description:
-      "Faction matchup data and win rates for the 7 Deadly Sins Card Game. Find your best and worst matchups.",
+      "Estimated faction matchups for the 7 Deadly Sins Card Game, from the simulations we used to tune it.",
   },
   "/terms": {
     title: "Terms of Service - 7 Deadly Sins Card Game",

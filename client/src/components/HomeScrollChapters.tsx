@@ -1335,18 +1335,17 @@ function ChapterMechanic() {
 
 interface BalanceMilestone {
   version: string;
-  deviation: number;  // percentage
-  grade: "POOR" | "FAIR" | "GOOD" | "PERFECT";
   story: string;
 }
 
+// What each pass changed. No scores: the live game is still being tuned.
 const BALANCE_JOURNEY: BalanceMilestone[] = [
-  { version: "v1",    deviation: 12.5, grade: "POOR",    story: "Four-faction prototype. Wrath was a tax on the room." },
-  { version: "v2",    deviation: 15.8, grade: "POOR",    story: "Expanded to seven sins. The new ones broke harder than the old ones held." },
-  { version: "v3",    deviation: 9.2,  grade: "FAIR",    story: "Redesigned every faction passive. The math finally remembered the seven." },
-  { version: "v4",    deviation: 6.2,  grade: "GOOD",    story: "Proportional card value scaling. Cheap cards stopped being free wins." },
-  { version: "v5.11", deviation: 1.41, grade: "GOOD",    story: "Combined optimizer — passives + card values, gradient descent, 470K games." },
-  { version: "v5.12", deviation: 1.01, grade: "PERFECT", story: "Two million Monte Carlo runs. Fifty-nine cards retuned. PERFECT grade." },
+  { version: "v1",    story: "Four-faction prototype. Wrath was a tax on the room." },
+  { version: "v2",    story: "Expanded to seven sins. The new ones broke harder than the old ones held." },
+  { version: "v3",    story: "Redesigned every faction passive." },
+  { version: "v4",    story: "Scaled card values to their cost." },
+  { version: "v5.11", story: "Tuned passives and card values together for the first time." },
+  { version: "v5.12", story: "Retuned fifty-nine cards and all seven passives." },
 ];
 
 function MilestoneRow({
@@ -1354,58 +1353,31 @@ function MilestoneRow({
   index,
   total,
   scrollYProgress,
-  maxDeviation,
 }: {
   milestone: BalanceMilestone;
   index: number;
   total: number;
   scrollYProgress: MotionValue<number>;
-  maxDeviation: number;
 }) {
   const start = index / total;
   const arrived = (index + 0.55) / total;
   const opacity = useTransform(scrollYProgress, [start, arrived], [0, 1]);
   const x = useTransform(scrollYProgress, [start, arrived], [-24, 0]);
-  const widthScale = useTransform(scrollYProgress, [start, arrived], [0, 1]);
-  const targetPct = (milestone.deviation / maxDeviation) * 100;
-
-  const gradeColor = {
-    POOR: "#ef4444",
-    FAIR: "#fbbf24",
-    GOOD: "#10b981",
-    PERFECT: "#d4a854",
-  }[milestone.grade];
 
   return (
-    <motion.div style={{ opacity, x }} className="grid grid-cols-[3.5rem_1fr_auto] gap-3 sm:gap-4 items-center">
+    <motion.div
+      style={{ opacity, x }}
+      className="grid grid-cols-[3.5rem_1fr] gap-4 items-baseline border-b border-white/5 pb-3"
+    >
       <div
-        className="font-[Cinzel] text-sm sm:text-base text-amber-300/70 text-right tabular-nums"
+        className="text-sm sm:text-base text-amber-300/80 text-right tabular-nums"
         style={{ fontFamily: "var(--font-heading)" }}
       >
         {milestone.version}
       </div>
-      <div className="relative h-7 rounded bg-white/5 overflow-hidden">
-        <motion.div
-          className="absolute inset-y-0 left-0 origin-left rounded"
-          style={{
-            scaleX: widthScale,
-            width: `${targetPct}%`,
-            background: `linear-gradient(90deg, ${gradeColor}, ${gradeColor}aa)`,
-            boxShadow: `0 0 16px ${gradeColor}55`,
-          }}
-        />
-        <div className="absolute inset-0 flex items-center px-3 text-[10px] tracking-wider text-zinc-200">
-          <span className="font-[Cinzel] tabular-nums" style={{ color: gradeColor }}>
-            {milestone.deviation.toFixed(2)}%
-          </span>
-          <span className="ml-2 text-[9px] tracking-[0.3em] text-zinc-400/80">
-            {milestone.grade}
-          </span>
-        </div>
-      </div>
-      <div className="hidden sm:block text-[10px] italic text-zinc-500 max-w-[18rem] truncate" title={milestone.story}>
+      <p className="text-sm sm:text-base text-zinc-300" style={{ fontFamily: "var(--font-body)" }}>
         {milestone.story}
-      </div>
+      </p>
     </motion.div>
   );
 }
@@ -1414,7 +1386,6 @@ function ChapterBalance() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const titleOpacity = useTransform(scrollYProgress, [0, 0.15, 0.9, 1], [0, 1, 1, 0.5]);
-  const maxDeviation = Math.max(...BALANCE_JOURNEY.map((m) => m.deviation));
 
   return (
     <section ref={ref} className="relative">
@@ -1430,14 +1401,14 @@ function ChapterBalance() {
               08 · THE BALANCE
             </p>
             <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100 mb-3">
-              From 15.8% to 1.01%.
+              The aim: one win in four.
             </h2>
             <p
               className="text-sm sm:text-base italic text-zinc-400 max-w-lg mx-auto"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              Six iterations. Two million simulated games. Fifty-nine cards
-              retuned. The arena is honest because we made it.
+              Four players at the table, so every sin should win a quarter of
+              its games. That is what we tune toward.
             </p>
           </motion.div>
           <div className="flex flex-col gap-3 mb-8">
@@ -1448,20 +1419,18 @@ function ChapterBalance() {
                 index={i}
                 total={BALANCE_JOURNEY.length}
                 scrollYProgress={scrollYProgress}
-                maxDeviation={maxDeviation}
               />
             ))}
           </div>
           <motion.p
             style={{ opacity: titleOpacity, fontFamily: "var(--font-body)" }}
-            className="text-center text-xs italic text-zinc-500 max-w-xl mx-auto"
+            className="text-center text-sm italic text-zinc-400 max-w-xl mx-auto"
           >
-            All numbers verifiable on{" "}
+            We are not there yet, and the tuning goes on. Read how it works on{" "}
             <Link href="/balance" className="underline hover:text-zinc-300">
               /balance
             </Link>
-            . The 1.5% threshold is the bar a card game has to clear to be
-            called fair. We&apos;re a third of the way under it.
+            .
           </motion.p>
         </div>
       </div>

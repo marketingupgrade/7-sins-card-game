@@ -8,6 +8,8 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 
 // Test the menu link configuration
 describe("SigilMenu Navigation Links", () => {
@@ -136,5 +138,24 @@ describe("Balance Analysis Table of Contents", () => {
 
   it("should end with Discussion", () => {
     expect(TOC_ITEMS[TOC_ITEMS.length - 1].label).toBe("Discussion");
+  });
+});
+
+// Even balance is the goal, not a measured result. The live engine does not
+// reach it, so no public copy may claim that it does.
+describe("Balance is described as an aim", () => {
+  const read = (p: string) => readFileSync(resolve(__dirname, "..", p), "utf8");
+  const PAGES = [
+    "client/src/pages/BalanceAnalysis.tsx",
+    "client/src/pages/Changelog.tsx",
+    "client/src/components/HomeScrollChapters.tsx",
+    "client/src/components/v4/StatsReveal.tsx",
+    "client/public/llms-full.txt",
+  ];
+  it.each(PAGES)("%s makes no perfect-balance claim", (page) => {
+    expect(read(page)).not.toMatch(/PERFECT|EXCELLENT|1\.01%|mathematically balanced/);
+  });
+  it("the balance page says it is not there yet", () => {
+    expect(read("client/src/pages/BalanceAnalysis.tsx")).toContain("We are not there yet");
   });
 });
