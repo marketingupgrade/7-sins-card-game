@@ -54,6 +54,10 @@ export interface PromptContext {
   energy: number;
   /** Corruption left after the current selection. */
   energyLeft: number;
+  /** Corruption the current selection borrows. */
+  borrowing?: number;
+  /** Something besides cards is ready to seal: an offering, a pact asked for. */
+  extrasReady?: boolean;
   /** Names of living players who have not sealed yet (not counting you). */
   waitingOn: readonly string[];
   /** More than one possible victim (cards need aiming). */
@@ -94,9 +98,12 @@ export function promptFor(c: PromptContext): Prompt {
       if (c.selectedCount > 0) {
         return {
           headline: `${c.selectedCount} ${c.selectedCount === 1 ? "sin" : "sins"} ready`,
-          hint: `${c.energyLeft} corruption left. Seal, or add more.`,
+          hint: c.borrowing ? `Borrowing ${c.borrowing} corruption. Seal, or take a card back.` : `${c.energyLeft} corruption left. Seal, or add more.`,
           tone: "act",
         };
+      }
+      if (c.extrasReady) {
+        return { headline: "Ready to seal", hint: `${c.energyLeft} corruption left. Seal, or add cards.`, tone: "act" };
       }
       if (!c.canAffordAny) {
         return {
@@ -122,6 +129,12 @@ export interface GuideContext extends PromptContext {
   anythingCompounding: boolean;
   /** One line on the player's own passive, if known. */
   passive?: string;
+  /** A vow can be sworn right now. */
+  vowOpen?: boolean;
+  /** A rival's pact offer is waiting for an answer. */
+  pactOffered?: boolean;
+  /** Pacts exist in this game (more than two players alive). */
+  pactsPossible?: boolean;
 }
 
 export interface GuideTip {
@@ -168,6 +181,24 @@ const TIPS: TipRule[] = [
     when: (c) => c.round <= 2 && c.phase === "tally",
   },
   {
+    id: "vow-open",
+    once: true,
+    text: "A vow is waiting. Tap Swear a vow and pick one of three boons: it is yours for the rest of the game.",
+    when: (c) => c.phase === "pick" && !!c.vowOpen && c.round >= 2,
+  },
+  {
+    id: "pact-offered",
+    once: true,
+    text: "A rival offers you a pact. Tap Pact and accept: you both gain corruption every rite and your area cards pass over each other.",
+    when: (c) => c.phase === "pick" && !!c.pactOffered,
+  },
+  {
+    id: "borrowing",
+    once: true,
+    text: "You are sealing more than you hold. The difference is a debt: it bleeds HP at the end of every rite until corruption you leave unspent pays it back.",
+    when: (c) => c.phase === "pick" && (c.borrowing ?? 0) > 0,
+  },
+  {
     id: "cant-afford",
     once: true,
     text: "Corruption you don't spend carries over, so abstaining sets up a bigger play.",
@@ -187,6 +218,18 @@ const TIPS: TipRule[] = [
     id: "r3-energy",
     text: "You gain 1 corruption each rite, up to 7. Cheap cards early compound longest.",
     when: (c) => c.round === 3 && c.phase === "pick" && c.selectedCount === 0,
+  },
+  {
+    id: "offer",
+    once: true,
+    text: "Once a rite you can give a card to the void: for corruption now, to halve the worst curse on you, or to make one of your curses burn longer.",
+    when: (c) => c.round >= 4 && c.round <= 9 && c.phase === "pick" && c.selectedCount === 0,
+  },
+  {
+    id: "pact",
+    once: true,
+    text: "Pacts: ask a rival. If they ask back, you are bound for three rites, each gaining 1 corruption a rite. Aim a card at your partner and you betray them.",
+    when: (c) => c.round >= 5 && c.round <= 12 && c.phase === "pick" && !!c.pactsPossible && c.selectedCount === 0,
   },
   {
     id: "low-hp",

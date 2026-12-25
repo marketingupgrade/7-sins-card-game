@@ -908,7 +908,10 @@ export default function HowToPlay() {
               {[
                 { title: "What cards cost", body: "0 to 6 corruption. A card you cannot pay for is dimmed; open it and it tells you why." },
                 { title: "Your hand", body: "You start with 5 cards, draw 1 each rite, and can hold 10." },
-                { title: "Banish", body: "Once per rite you may destroy a card from your hand, for good, for 1 corruption." },
+                { title: "The void", body: "Once per rite you may give a card to the void, for good: for 1 corruption now, to halve the worst curse on you, or to make one of your curses burn a rite longer." },
+                { title: "Debt", body: "You may seal up to 2 corruption more than you hold. What you owe bleeds HP at the end of every rite, more each rite, until corruption you leave unspent pays it back." },
+                { title: "Vows", body: "At rites 1, 7 and 13 you pick one of three boons. It is yours for the rest of the game." },
+                { title: "Pacts", body: "With three or more alive, two players who both ask are bound for 3 rites: +1 corruption each per rite, and their area cards pass over each other. Aim a card at your partner and it hits half again as hard, but no one will bind themselves to you again." },
               ].map((fact) => (
                 <div key={fact.title} className="rounded-xl p-4 border border-white/8 bg-black/40">
                   <p className="text-sm font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>{fact.title}</p>

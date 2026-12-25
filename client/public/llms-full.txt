@@ -96,6 +96,14 @@ Players use Corruption energy to play cards. Each card has an energy cost (0-5).
 - Energy formula: min(2 + (round - 1), 7)
 - Each faction interacts with energy differently through their passive and card effects
 
+### Offerings, Debt, Vows and Pacts
+Besides cards, a player seals up to two more choices each rite:
+- The void (offering): once per rite, give one card from hand to the void, permanently. It buys one of three things: Fuel (+1 corruption to spend that rite), Sever (the curse on you with the most damage still to come is halved) or Stoke (your strongest curse on a living rival runs one rite longer). Offerings land before any card.
+- Debt: a player may seal cards costing up to 2 corruption more than they hold. Unspent corruption repays debt at the end of each rite; each point still owed bleeds 8 HP in the first rite and more every rite after (8, 8, 16, 24, 40 per point). Debt ignores wards.
+- Vows: at rites 1, 7 and 13 each player may swear one of three vows offered to them, a boon that lasts the rest of the game (for example: +40 HP, draw 2 cards per rite, 25% more damage to rivals, fuel offerings give 2 corruption).
+- Pacts: while three or more players are alive, two players who both ask are bound for 3 rites. Each gains +1 corruption per rite and their area cards pass over each other. Aiming a single-target damage card at a partner is a betrayal: it deals 50% more damage, ends the pact, and bars the betrayer from all future pacts.
+- The game ends as soon as one player is left alive.
+
 ### Card System
 All cards in the game use a compounding mechanic. When a card is played, its effects tick over multiple rounds with Fibonacci-inspired scaling:
 - Round 1: 1x base value

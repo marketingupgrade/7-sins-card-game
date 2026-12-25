@@ -29,6 +29,9 @@ export function isMarkerRow(row: { card_id?: unknown; cardId?: unknown } | null 
   return !!row && isMarkerId(row.card_id ?? row.cardId);
 }
 
+/** The three uses of an offering, as the board names them. */
+export const OFFERING_LABEL = { fuel: "Fuel", sever: "Sever", stoke: "Stoke" } as const;
+
 // ─── Debt ────────────────────────────────────────────────────
 /**
  * DEBT. A player may seal cards costing more than their corruption. The
@@ -82,6 +85,13 @@ export const VOWS: Record<VowId, { name: string; text: string }> = {
 /** A vow opens at each of these rites. */
 export const VOW_RITES: readonly number[] = [1, 7, 13];
 export const VOW_CHOICES = 3;
+
+/** Extra seconds to seal on a rite where a vow is sworn: there is one more thing to read. */
+export const VOW_RITE_EXTRA_SECONDS = 15;
+/** Seconds players get to seal once the first seal is in. */
+export function selectionSeconds(base: number, round: number): number {
+  return base + ((VOW_RITES as readonly number[]).includes(round) ? VOW_RITE_EXTRA_SECONDS : 0);
+}
 
 /** How many vows a player may hold by this rite. */
 export function vowSlotsOpen(round: number): number {

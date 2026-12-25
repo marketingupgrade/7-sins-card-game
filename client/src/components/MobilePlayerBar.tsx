@@ -18,6 +18,7 @@ import MobileAfflictionSheet from "./MobileAfflictionSheet";
 import { getSinCssVar } from "@/lib/sinColors";
 import { ForecastStep, forecastActive } from "@/lib/compound";
 import CompoundBars from "./CompoundBars";
+import SeatMarks from "./SeatMarks";
 
 interface MobilePlayerBarProps {
   player: PlayerState;
@@ -33,6 +34,9 @@ interface MobilePlayerBarProps {
   /** Shared bar scale across all players. */
   scaleMax?: number;
   currentRound: number;
+  /** The player looking at the board, and everyone at the table: for the pact and debt marks. */
+  viewer?: PlayerState | null;
+  players?: readonly PlayerState[];
   isMe?: boolean;
   /** One row instead of two (short screens, crowded tables). */
   compact?: boolean;
@@ -52,6 +56,8 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
   pending,
   scaleMax,
   currentRound,
+  viewer,
+  players,
   isMe,
   compact,
   spot,
@@ -260,6 +266,7 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
               YOU
             </span>
           )}
+          {players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} />}
           {isTargetable && player.isAlive && (
             <motion.span
               animate={{ opacity: [0.5, 1, 0.5] }}

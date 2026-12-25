@@ -46,7 +46,7 @@ import {
   SERVER_TURN_TIMER_SECONDS,
   getCompoundTickValue,
 } from "../../../shared/gameTypes";
-import { isMarkerRow, seatExtrasFromRows, type VowId } from "../../../shared/riteRules";
+import { isMarkerRow, seatExtrasFromRows, type VowId, selectionSeconds } from "../../../shared/riteRules";
 import { sealedOfferingOf } from "../../../shared/offering";
 import {
   beginRite,
@@ -379,7 +379,7 @@ export async function lockInCards(
   if (!game.selection_deadline) {
     // Use the game's configured timer (set by host in lobby)
     const timerSeconds = game.turn_timer_seconds ?? SERVER_TURN_TIMER_SECONDS;
-    const deadline = new Date(Date.now() + timerSeconds * 1000).toISOString();
+    const deadline = new Date(Date.now() + selectionSeconds(timerSeconds, game.current_round) * 1000).toISOString();
     gameUpdate.selection_deadline = deadline;
   }
   await sb.from("games").update(gameUpdate).eq("id", gameId);

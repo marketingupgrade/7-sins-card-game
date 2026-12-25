@@ -30,7 +30,6 @@ import {
   ENERGY_PER_TURN,
   DEFAULT_TURN_TIMER,
   TIMER_OPTIONS,
-  CONSUME_ENERGY_REFUND,
   ROUND_16_DOUBLING,
   FINAL_RECKONING_ROUND,
   WRATH_VENGEANCE_PCT,
@@ -44,6 +43,8 @@ import {
   GLUTTONY_DEVOURER_ENERGY,
 } from "@shared/gameTypes";
 import { ALL_CARDS } from "@shared/cardData";
+import { OFFERING_FUEL } from "@shared/offering";
+import { BETRAYAL_MULT, DEBT_BLEED, DEBT_LIMIT, PACT_INCOME, PACT_RITES, VOWS, VOW_IDS, VOW_RITES, debtBleed } from "@shared/riteRules";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -483,9 +484,22 @@ export default function GameRules() {
                 You may play as many cards in a rite as you can afford.
               </p>
               <p>
-                <strong>Abstain</strong> to play nothing and keep your corruption for a dearer card next rite.{" "}
-                <strong>Banish</strong>: once per rite you may destroy a card from your hand, for good, and
-                gain <strong>{CONSUME_ENERGY_REFUND} corruption</strong>. A banished card never comes back.
+                <strong>Abstain</strong> to play nothing and keep your corruption for a dearer card next rite.
+              </p>
+              <p>
+                <strong>The void</strong>: once per rite you may give one card from your hand to the void. It is
+                sealed with your cards, lands before any of them, and never comes back. You choose what it buys:{" "}
+                <strong>Fuel</strong> (+{OFFERING_FUEL} corruption, to spend this rite), <strong>Sever</strong> (the
+                curse on you with the most damage still to come is halved) or <strong>Stoke</strong> (your strongest
+                curse on a living rival runs one rite longer). If there is nothing left to sever or stoke when the
+                cards are revealed, the offering burns as fuel.
+              </p>
+              <p>
+                <strong>Debt</strong>: you may seal cards costing up to <strong>{DEBT_LIMIT} corruption</strong> more
+                than you hold. The difference is borrowed. At the end of every rite, corruption you left unspent pays
+                the debt first; each point still owed bleeds <strong>{DEBT_BLEED} HP</strong> in the first rite, and
+                the bleed grows every rite you stay in debt ({[1, 2, 3, 4, 5].map((n) => debtBleed(1, n - 1, false)).join(", ")} HP
+                per point). Debt goes straight to HP: wards do not stop it.
               </p>
             </div>
           </RuleSection>
@@ -537,6 +551,39 @@ export default function GameRules() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-xl p-4 border border-white/8 bg-black/40">
+                <h4 className="text-sm font-bold text-amber-200/70 mb-2" style={{ fontFamily: "var(--font-heading)" }}>Vows</h4>
+                <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  At rites {VOW_RITES.join(", ")} you are shown three vows and may swear one. A vow lasts the rest of
+                  the game, and a vow you pass on stays open until you take it. Everyone sees how many vows a player
+                  has sworn.
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {VOW_IDS.map((id) => (
+                    <li key={id} className="text-xs text-white/70 leading-snug" style={{ fontFamily: "var(--font-body)" }}>
+                      <strong className="text-white/85">{VOWS[id].name}.</strong> {VOWS[id].text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl p-4 border border-white/8 bg-black/40">
+                <h4 className="text-sm font-bold text-amber-200/70 mb-2" style={{ fontFamily: "var(--font-heading)" }}>Pacts and betrayal</h4>
+                <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  While three or more players are alive, you may ask one rival for a pact when you seal. It is struck
+                  if they ask you in the same rite, or answer your offer in the next one. A pact lasts{" "}
+                  {PACT_RITES} rites: each partner gains +{PACT_INCOME} corruption per rite, and cards that hit
+                  everyone, or pick their own victim, pass over the partner.
+                </p>
+                <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <strong className="text-white/85">Betrayal.</strong> Aim a single-target damage card at your partner
+                  and it hits {Math.round((BETRAYAL_MULT - 1) * 100)}% harder. The pact ends at once, and you are an
+                  Oathbreaker: no one can strike a pact with you for the rest of the game. A pact also ends when a
+                  partner falls or only two players remain.
+                </p>
+              </div>
             </div>
           </RuleSection>
 
@@ -767,7 +814,7 @@ export default function GameRules() {
                 <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   When a player's draw deck is empty, their discard pile is shuffled and becomes the new draw deck.
                   Cards burned out of a discard pile by <span className="text-orange-300/60">Discard Burn</span>, and cards
-                  a player banishes, are gone for good: they do not come back when the deck recycles.
+                  a player gives to the void, are gone for good: they do not come back when the deck recycles.
                 </p>
               </div>
 

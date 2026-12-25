@@ -85,6 +85,24 @@ const FACTION_COLORS: Record<string, string> = {
 
 const CHANGELOG: PatchNote[] = [
   {
+    version: "7.0.0",
+    date: "December 2026",
+    title: "Oaths, Debts and the Void",
+    summary:
+      "Four new rules give every rite more to decide than which cards to play: offerings, debt, vows and pacts. Games run a little shorter and reward planning more.",
+    major: true,
+    changes: [
+      { category: "feature", text: "The void: once per rite, give a card from your hand to the void when you seal. It buys 1 corruption, halves the worst curse on you, or makes one of your curses burn a rite longer. This replaces Banish." },
+      { category: "feature", text: "Debt: seal cards costing up to 2 corruption more than you hold. What you owe bleeds 8 HP per point at the end of the rite and more every rite after, until corruption you leave unspent pays it back." },
+      { category: "feature", text: "Vows: at rites 1, 7 and 13 pick one of three boons that last the whole game. Seven vows exist; which three you are shown differs from game to game." },
+      { category: "feature", text: "Pacts: with three or more alive, two players who both ask are bound for 3 rites, each gaining 1 corruption per rite, and their area cards pass over each other. Aiming a card at your partner is a betrayal: it hits 50% harder, the pact ends, and you can never strike another." },
+      { category: "feature", text: "Phantoms use all four. They never ally with each other, and one may turn on its partner in a pact's last rite if that partner is in the lead or nearly dead." },
+      { category: "balance", text: "The game ends the moment one sinner is left standing. Curses and debt no longer finish off the last player after their rivals have fallen." },
+      { category: "balance", text: "Rites where a vow is sworn give 15 more seconds to seal." },
+      { category: "feature", text: "The tally and the battle log now say who offered what, who borrowed, whose debt bled, and which pacts were struck or broken." },
+    ],
+  },
+  {
     version: "6.6.0",
     date: "March 2026",
     title: "The Cathedral Resounds",

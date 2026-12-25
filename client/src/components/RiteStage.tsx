@@ -25,6 +25,7 @@ import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import { describePlay, hubrisCasters, orderPlays, tallyRows, type PlayStory } from "@/lib/riteFlow";
 import CompoundBars from "./CompoundBars";
+import { NOTE_COLOR, type RiteNote } from "@/lib/riteView";
 
 interface RiteStageProps {
   /** reveal = cards are landing; tally = the rite's cost. */
@@ -37,6 +38,8 @@ interface RiteStageProps {
   viewerId?: string;
   /** The rite these plays belong to. */
   round: number;
+  /** Offerings, debt, vows and pacts of this rite, the viewer's own first. */
+  notes?: readonly RiteNote[];
   /** Teaching line for new players. */
   tip?: string | null;
   /** Milliseconds before the tally moves on by itself. */
@@ -57,6 +60,8 @@ function cardMs(count: number): number {
 }
 
 const HEADING = "text-[11px] font-black uppercase tracking-[0.18em]";
+/** Notes the tally has room for; the battle log has them all. */
+const MAX_NOTES = 4;
 
 function CardArt({ story, size }: { story: PlayStory; size: "sm" | "lg" }) {
   const [failed, setFailed] = useState(false);
@@ -93,7 +98,7 @@ const RiteStage = memo(function RiteStage({
   after,
   viewerId,
   round,
-  tip,
+  notes, tip,
   autoContinueMs = 7000,
   onRevealDone,
   onImpact,
@@ -304,6 +309,16 @@ const RiteStage = memo(function RiteStage({
               </motion.div>
             ))}
           </div>
+          {notes && notes.length > 0 && (
+            <ul className="shrink-0 w-full max-w-[520px] mx-auto px-3 pb-2 space-y-0.5" data-rite-notes>
+              {notes.slice(0, MAX_NOTES).map((note) => (
+                <li key={note.id} className="text-[12px] board:text-[13px] leading-snug" style={{ color: NOTE_COLOR[note.tone], opacity: note.mine ? 1 : 0.8 }}>
+                  {note.text}
+                </li>
+              ))}
+              {notes.length > MAX_NOTES && <li className="text-[11px] text-foreground/45">+{notes.length - MAX_NOTES} more in the battle log</li>}
+            </ul>
+          )}
           {tip && <p className="shrink-0 text-[13px] leading-snug text-center text-amber-100/75 px-2 pb-2">{tip}</p>}
           <div className="shrink-0 flex items-center justify-center gap-2">
             <button

@@ -10,7 +10,7 @@
 import { memo, useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { CONSUME_ENERGY_REFUND, type CardDefinition } from "@shared/gameTypes";
+import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
@@ -29,9 +29,11 @@ interface MobileCardZoomProps {
   /** Add to / remove from the selection. */
   onToggle: () => void;
   onClose: () => void;
-  /** Banishing is available (once per rite, while picking). */
-  canConsume?: boolean;
-  onConsume?: () => void;
+  /** The card can be given to the void (once per rite, while picking). */
+  canOffer?: boolean;
+  /** This card is the one already offered this rite. */
+  isOffered?: boolean;
+  onOffer?: () => void;
 }
 
 const PATTERN_NOTE: Record<string, string> = {
@@ -47,8 +49,9 @@ export const MobileCardZoom = memo(function MobileCardZoom({
   energyLeft,
   onToggle,
   onClose,
-  canConsume = false,
-  onConsume,
+  canOffer = false,
+  isOffered = false,
+  onOffer,
 }: MobileCardZoomProps) {
   const [artFailed, setArtFailed] = useState(false);
   if (!card) return null;
@@ -60,7 +63,7 @@ export const MobileCardZoom = memo(function MobileCardZoom({
   const blocked = !isMyTurn
     ? "You can play cards again next rite."
     : !canAfford
-      ? `Costs ${card.cost} corruption. You have ${energyLeft} left this rite.`
+      ? `Costs ${card.cost} corruption. You can spend ${energyLeft} more this rite.`
       : null;
 
   return (
@@ -201,24 +204,25 @@ export const MobileCardZoom = memo(function MobileCardZoom({
                 Close
               </button>
             )}
-            {canConsume && onConsume && !isSelected && (
+            {canOffer && onOffer && !isSelected && (
               <button
-                onClick={onConsume}
+                onClick={onOffer}
                 className="px-4 h-12 rounded-lg text-sm font-bold uppercase tracking-wide"
                 style={{
                   fontFamily: "var(--font-heading)",
                   border: "1.5px solid oklch(0.55 0.2 300 / 0.6)",
                   color: "oklch(0.75 0.16 300)",
                 }}
-                title={`Destroy this card for good and gain ${CONSUME_ENERGY_REFUND} corruption. Once per rite.`}
+                data-card-offer
+                title="Give this card to the void. Once per rite."
               >
-                Banish
+                {isOffered ? "Change" : "Offer"}
               </button>
             )}
           </div>
-          {canConsume && onConsume && !isSelected && (
+          {canOffer && onOffer && !isSelected && (
             <p className="text-[11px] text-center text-foreground/40">
-              Banish destroys the card for good and gives you {CONSUME_ENERGY_REFUND} corruption. Once per rite.
+              Offer gives the card to the void for good: for corruption, to cut a curse on you, or to feed one of yours. Once per rite.
             </p>
           )}
         </div>

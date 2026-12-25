@@ -30,6 +30,7 @@ import { EFFECT_META } from "@/lib/effectMeta";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import CompoundBars from "./CompoundBars";
 import GlowPulse from "./GlowPulse";
+import SeatMarks from "./SeatMarks";
 
 export const FORECAST_STEPS = 4;
 
@@ -40,6 +41,9 @@ interface PlayerHudProps {
   /** What the local player's current selection would add to this player. */
   pending?: readonly ForecastStep[];
   currentRound: number;
+  /** The player looking at the board, and everyone at the table: for the pact and debt marks. */
+  viewer?: PlayerState | null;
+  players?: readonly PlayerState[];
   /** Shared bar scale so panels can be compared at a glance. */
   scaleMax?: number;
   isMe?: boolean;
@@ -55,6 +59,8 @@ const PlayerHud = memo(function PlayerHud({
   effects,
   pending,
   currentRound,
+  viewer,
+  players,
   scaleMax,
   isMe,
   isTargetable,
@@ -186,6 +192,7 @@ const PlayerHud = memo(function PlayerHud({
               </span>
             )}
           </div>
+          {players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} className="mt-1 flex-wrap" />}
         </div>
       </div>
 

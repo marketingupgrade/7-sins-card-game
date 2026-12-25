@@ -84,6 +84,29 @@ export function curseFromRow(row: any): Curse {
   };
 }
 
+/** A board effect (camelCase, as the client holds it) as a Curse. */
+export function curseFromEffect(e: {
+  id: string;
+  targetPlayerId: string;
+  sourcePlayerId?: string | null;
+  effectType: string;
+  baseValue: number;
+  currentTick?: number;
+  durationRounds: number;
+  compoundPattern?: CompoundPattern;
+}): Curse {
+  return {
+    id: e.id,
+    targetId: e.targetPlayerId,
+    sourceId: e.sourcePlayerId ?? null,
+    effectType: e.effectType,
+    baseValue: e.baseValue,
+    tick: e.currentTick ?? 0,
+    duration: e.durationRounds,
+    pattern: e.compoundPattern ?? "standard",
+  };
+}
+
 /** Damage still to come from a curse if nothing touches it. */
 export function curseRemaining(c: Pick<Curse, "baseValue" | "tick" | "duration" | "pattern">): number {
   let total = 0;

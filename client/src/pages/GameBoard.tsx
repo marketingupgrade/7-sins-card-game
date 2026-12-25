@@ -28,7 +28,7 @@ import { getBossCardQuip } from "@shared/bossCards";
 import CampaignRoundOneOverlay from "@/components/CampaignRoundOneOverlay";
 import { usePlayerId } from "@/hooks/usePlayerId";
 import { useBotController } from "@/hooks/useBotController";
-import { lockInCards, getGameLog, consumeCard } from "@/lib/gameEngine";
+import { lockInCards, getGameLog, swearVow } from "@/lib/gameEngine";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from "react";
@@ -71,6 +71,11 @@ const VictoryCinematic = lazy(() => import("@/components/VictoryCinematic"));
 import MobilePlayerBar from "@/components/MobilePlayerBar";
 import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
+import RiteTray, { type TraySheet } from "@/components/RiteTray";
+import { extrasOf, notesForRite, riteNotes, spendView } from "@/lib/riteView";
+import type { OfferingChoice } from "@shared/offering";
+import { BETRAYAL_MULT, selectionSeconds, type VowId } from "@shared/riteRules";
+import { openVowChoices } from "@shared/riteEngine";
 import CardHoverPreview from "@/components/CardHoverPreview";
 const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 const BattleLog = lazy(() => import("@/components/BattleLog"));
@@ -105,7 +110,10 @@ export default function GameBoard() {
   const [selectedCards, setSelectedCards] = useState<Array<{ cardId: string; targetPlayerId?: string }>>([]);
   const [isLockingIn, setIsLockingIn] = useState(false);
   const [hasLockedIn, setHasLockedIn] = useState(false);
-  const [hasConsumedThisRound, setHasConsumedThisRound] = useState(false);
+  // Sealed with the cards: a card given to the void, and a pact asked for.
+  const [offering, setOffering] = useState<OfferingChoice | null>(null);
+  const [pactWith, setPactWith] = useState<string | null>(null);
+  const [traySheet, setTraySheet] = useState<TraySheet>(null);
   const [showBalanceSheet, setShowBalanceSheet] = useState(false);
 
   // The latest thing that happened (who sealed, narrator lines). Shown as
@@ -149,7 +157,7 @@ export default function GameBoard() {
 
   // Turn timer: countdown based on server-side selectionDeadline
   const [turnTimerActive, setTurnTimerActive] = useState(false);
-  const configuredTimer = gameState?.turnTimerSeconds ?? SERVER_TURN_TIMER_SECONDS;
+  const configuredTimer = selectionSeconds(gameState?.turnTimerSeconds ?? SERVER_TURN_TIMER_SECONDS, gameState?.currentRound ?? 0);
   const [turnTimerSeconds, setTurnTimerSeconds] = useState(configuredTimer);
   const turnTimerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoLockTriggeredRef = useRef(false);
@@ -421,7 +429,9 @@ export default function GameBoard() {
     if (turnPhase === "selection") {
       setHasLockedIn(false);
       setSelectedCards([]);
-      setHasConsumedThisRound(false); // Reset consume allowance each round
+      setOffering(null);
+      setPactWith(null);
+      setTraySheet(null);
       // Reset turn timer
       setTurnTimerActive(false);
       setTurnTimerSeconds(configuredTimer);
@@ -597,11 +607,16 @@ export default function GameBoard() {
       try { const log = await getGameLog(gameId); setLogEntries(log); } catch {}
     };
     fetchLog();
-    if (showLog) {
-      const interval = setInterval(fetchLog, 3000);
+    // While the tally is up, the rite's last lines (debt bleeding) are still being written.
+    if (showLog || isTallying) {
+      const interval = setInterval(fetchLog, isTallying ? 1200 : 3000);
       return () => clearInterval(interval);
     }
-  }, [showLog, gameId, gameState?.currentRound]);
+  }, [showLog, isTallying, gameId, gameState?.currentRound]);
+
+  // Offerings, debt, vows and pacts, in words.
+  const allRiteNotes = useMemo(() => riteNotes(logEntries, gameState?.players ?? [], playerId), [logEntries, gameState?.players, playerId]);
+  const tallyNotes = useMemo(() => notesForRite(allRiteNotes, revealRound), [allRiteNotes, revealRound]);
 
   // Death detection
   useEffect(() => {
@@ -673,16 +688,19 @@ export default function GameBoard() {
     }, 0);
   }, [selectedCards]);
 
-  const energyRemaining = useMemo(() => {
-    return (myPlayer?.currentEnergy ?? 0) - selectedCardsEnergyCost;
-  }, [myPlayer?.currentEnergy, selectedCardsEnergyCost]);
+  // What this rite's seal costs against corruption, fuel and credit.
+  const spend = useMemo(() => spendView(myPlayer, offering, selectedCardsEnergyCost), [myPlayer, offering, selectedCardsEnergyCost]);
+  /** Corruption left unspent. */
+  const energyRemaining = spend.left;
+  /** What more could still be sealed, counting what may be borrowed. */
+  const spendable = spend.limit - selectedCardsEnergyCost;
 
 
   // Brandbook: detect when no cards are affordable to hint the PASS button
   const canAffordAnyCard = useMemo(() => {
     if (!myCards.length) return false;
-    return myCards.some((c) => c.cost <= energyRemaining);
-  }, [myCards, energyRemaining]);
+    return myCards.some((c) => c.cost <= spendable);
+  }, [myCards, spendable]);
 
   // ── Compound forecast: what the current selection would stack on everyone ──
   const pendingByPlayer = useMemo(
@@ -749,10 +767,12 @@ export default function GameBoard() {
       canAffordAny: canAffordAnyCard,
       energy: myPlayer?.currentEnergy ?? 0,
       energyLeft: energyRemaining,
+      borrowing: spend.borrowing,
+      extrasReady: !!offering || !!pactWith,
       waitingOn: alivePlayers.filter((p) => p.id !== playerId && !p.hasLockedIn).map((p) => p.username),
       manyFoes: alivePlayers.length > 2,
     }),
-    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, alivePlayers, playerId]
+    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, spend.borrowing, offering, pactWith, alivePlayers, playerId]
   );
   const prompt = useMemo(() => promptFor(promptContext), [promptContext]);
 
@@ -780,12 +800,15 @@ export default function GameBoard() {
         round: currentRound,
         hpPercent: myPlayer.maxHp > 0 ? (myPlayer.currentHp / myPlayer.maxHp) * 100 : 100,
         anythingCompounding: (gameState?.activeEffects?.length ?? 0) > 0,
+        vowOpen: !!gameId && openVowChoices(gameId, myPlayer.gamePlayerId, currentRound, extrasOf(myPlayer).vows).length > 0,
+        pactOffered: extrasOf(myPlayer).pactOffersFrom.length > 0 && !extrasOf(myPlayer).pact,
+        pactsPossible: (gameState?.players.filter(p => p.isAlive).length ?? 0) > 2,
         // The mechanical half of the passive's description.
         passive: passive?.slice(passive.indexOf(". ") + 2),
       },
       seen
     );
-  }, [tipsHidden, firstGame, isPracticeGame, myPlayer, gameState?.status, gameState?.activeEffects?.length, seenAtStart, currentRound, promptContext]);
+  }, [tipsHidden, firstGame, isPracticeGame, myPlayer, gameState?.status, gameState?.activeEffects?.length, gameState?.players, gameId, seenAtStart, currentRound, promptContext]);
   useEffect(() => {
     if (!tip || !ONE_TIME_TIPS.has(tip.id) || onceShownRef.current.has(tip.id)) return;
     onceShownRef.current.set(tip.id, currentRound);
@@ -831,6 +854,11 @@ export default function GameBoard() {
     !spotlight ? undefined : spotlight.caster?.id === p.id ? "caster" : spotlight.targets.some((t) => t.id === p.id) ? "target" : undefined;
 
   const toggleCardSelection = useCallback((cardId: string) => {
+    // A card given to the void cannot also be played: open the offering instead.
+    if (offering?.cardId === cardId) {
+      setTraySheet({ kind: "offer", cardId });
+      return;
+    }
     setSelectedCards(prev => {
       const existing = prev.find(s => s.cardId === cardId);
       if (existing) {
@@ -841,7 +869,7 @@ export default function GameBoard() {
       const card = CARD_MAP[cardId];
       if (!card) return prev;
       const currentCost = prev.reduce((sum, s) => sum + (CARD_MAP[s.cardId]?.cost ?? 0), 0);
-      if (currentCost + card.cost > (myPlayer?.currentEnergy ?? 0)) return prev;
+      if (currentCost + card.cost > spend.limit) return prev;
       // 1v1 (practice, campaign, or a table down to two): there is only one
       // possible victim, so asking the player to "mark the damned" is a
       // pointless extra click that new players miss — and an untargeted
@@ -853,7 +881,49 @@ export default function GameBoard() {
       }
       return [...prev, { cardId }];
     });
-  }, [myPlayer?.currentEnergy, gameState?.players, playerId]);
+  }, [spend.limit, offering?.cardId, gameState?.players, playerId]);
+
+  // Choosing (or undoing) an offering changes what can be paid for: the
+  // offered card leaves the selection, and so does anything no longer affordable.
+  const chooseOffering = useCallback((choice: OfferingChoice | null) => {
+    setOffering(choice);
+    if (choice) soundEngine.play("dark_magic");
+    setSelectedCards(prev => {
+      let next = choice ? prev.filter(sel => sel.cardId !== choice.cardId) : prev;
+      const limit = spendView(myPlayer, choice, 0).limit;
+      let cost = next.reduce((sum, sel) => sum + (CARD_MAP[sel.cardId]?.cost ?? 0), 0);
+      while (next.length > 0 && cost > limit) {
+        cost -= CARD_MAP[next[next.length - 1].cardId]?.cost ?? 0;
+        next = next.slice(0, -1);
+      }
+      return next.length === prev.length ? prev : next;
+    });
+  }, [myPlayer]);
+
+  const handleSwear = useCallback(async (vow: VowId) => {
+    if (!gameId || !playerId) return;
+    const result = await swearVow(gameId, playerId, vow);
+    addMessage(result.message, result.success ? "action" : "info");
+    if (result.success) {
+      soundEngine.play("dark_magic");
+      addToActionFeed(`${myPlayer?.username} swore a vow`);
+    }
+    refetch();
+  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer?.username, refetch]);
+
+  // Aiming a damage card at your pact partner is a betrayal. Say so before the seal.
+  const betrayalWarning = useMemo(() => {
+    const partnerRow = extrasOf(myPlayer).pact?.partnerId;
+    const partner = partnerRow ? gameState?.players.find(p => p.gamePlayerId === partnerRow) : undefined;
+    if (!partner) return null;
+    const turnsOn = selectedCards.some(sel =>
+      sel.targetPlayerId === partner.id &&
+      !!CARD_MAP[sel.cardId]?.effects.some(e => e.targetMode === "single" && e.type === "damage")
+    );
+    return turnsOn
+      ? `This betrays ${partner.username}: the card hits ${Math.round((BETRAYAL_MULT - 1) * 100)}% harder, the pact ends, and you are an Oathbreaker for the rest of the game.`
+      : null;
+  }, [myPlayer, gameState?.players, selectedCards]);
 
   const handleLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -863,12 +933,13 @@ export default function GameBoard() {
       soundEngine.play("card_play");
 
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, selectedCards);
+      const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith });
       setHasLockedIn(true);
       addMessage(result.narratorQuip, "action");
       addToActionFeed(`${myPlayer?.username} sealed ${selectedCards.length} sin${selectedCards.length !== 1 ? "s" : ""}`);
       setSelectedTarget(null);
       setSelectedCards([]);
+      setTraySheet(null);
 
       // If resolution was triggered, start animation from returned data
       // (the DB is already resolved by now, so we can't rely on polling)
@@ -876,14 +947,17 @@ export default function GameBoard() {
 
     } catch (err: any) {
       console.error("[LockIn]", err);
-      addMessage("Even sin has rules, mortal. Try again.", "info");
+      // The engine says why in plain words (a curse ended, a pact closed, the cost).
+      const why = typeof err?.message === "string" && err.message.length < 90 ? err.message : "";
+      addMessage(why ? `${why}. Change your seal and try again.` : "Even sin has rules, mortal. Try again.", "info");
+      if (why) { setOffering(null); setPactWith(null); }
       // Usually means our view is stale (the round moved on without us) —
       // resync so the board shows the real phase instead of a dead button.
       refetch();
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, selectedCards, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
+  }, [gameId, playerId, selectedCards, offering, pactWith, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   const handlePassLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -891,8 +965,10 @@ export default function GameBoard() {
     try {
       soundEngine.play("turn_pass");
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, []);
+      // Abstaining plays no cards; an offering or a pact asked for is still sealed.
+      const result = await lockInCards(gameId, playerId, [], { offering, pactWith });
       setHasLockedIn(true);
+      setTraySheet(null);
       addMessage("Choosing to do nothing? Bold strategy.", "action");
       addToActionFeed(`${myPlayer?.username} abstains this rite.`);
       setSelectedTarget(null);
@@ -1153,6 +1229,8 @@ export default function GameBoard() {
                   effects={gameState.activeEffects}
                   pending={pendingByPlayer[opp!.id]}
                   currentRound={gameState.currentRound}
+                  viewer={myPlayer}
+                  players={gameState.players}
                   scaleMax={forecastScale}
                   isTargetable={needsTargetPick && opp!.isAlive}
                   onSelect={() => handleSelectTarget(opp!.id)}
@@ -1167,6 +1245,8 @@ export default function GameBoard() {
                   effects={gameState.activeEffects}
                   pending={pendingByPlayer[myPlayer.id]}
                   currentRound={gameState.currentRound}
+                  viewer={myPlayer}
+                  players={gameState.players}
                   scaleMax={forecastScale}
                   isMe
                 />
@@ -1195,6 +1275,8 @@ export default function GameBoard() {
                 pending={pendingByPlayer[opp!.id]}
                 scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
+                viewer={myPlayer}
+                players={gameState.players}
                 compact={compactBars}
               />
             ))}
@@ -1213,6 +1295,8 @@ export default function GameBoard() {
                 pending={pendingByPlayer[myPlayer.id]}
                 scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
+                viewer={myPlayer}
+                players={gameState.players}
                 compact={compactBars}
                 isMe
               />
@@ -1246,12 +1330,34 @@ export default function GameBoard() {
           oneLine={sideBySide}
           timer={isMyTurn && turnTimerActive && !hasLockedIn ? { seconds: turnTimerSeconds, total: configuredTimer } : null}
           canAct={isMyTurn}
-          canSeal={selectedCards.length > 0 && !needsTargetPick}
+          canSeal={(selectedCards.length > 0 || !!offering || !!pactWith) && !needsTargetPick}
           nudgeAbstain={!canAffordAnyCard && selectedCards.length === 0}
           busy={isLockingIn}
           onSeal={handleLockIn}
           onAbstain={handlePassLockIn}
         />
+
+        {myPlayer && gameId && !isShowingResolution && (
+          <RiteTray
+            gameId={gameId}
+            me={myPlayer}
+            players={gameState.players}
+            effects={gameState.activeEffects}
+            round={gameState.currentRound}
+            canAct={isMyTurn}
+            hand={myCards}
+            offering={offering}
+            onOffering={chooseOffering}
+            pactWith={pactWith}
+            onPactWith={setPactWith}
+            spend={spend}
+            warning={betrayalWarning}
+            sheet={traySheet}
+            onSheet={setTraySheet}
+            onSwear={handleSwear}
+            dense={tightPhone}
+          />
+        )}
 
         {/* Card Hand — Desktop: full cards, Mobile: compact thumbnails */}
         <div data-tutorial="card-hand" className={`relative px-2 md:px-4 md:pb-3 shrink-0 overflow-visible ${tightPhone ? "pb-2" : "pb-4"}`}>
@@ -1310,8 +1416,17 @@ export default function GameBoard() {
                       isPlayable={isMyTurn}
                       isSelected={selectedCards.some(s => s.cardId === card.id)}
                       onClick={() => toggleCardSelection(card.id)}
-                      playerEnergy={energyRemaining + (selectedCards.some(s => s.cardId === card.id) ? card.cost : 0)}
+                      playerEnergy={spendable + (selectedCards.some(s => s.cardId === card.id) ? card.cost : 0)}
                     />
+                    {offering?.cardId === card.id && (
+                      <div
+                        className="absolute inset-0 rounded-xl flex items-center justify-center pointer-events-none z-10"
+                        style={{ background: "oklch(0.1 0.04 300 / 0.72)", border: "1.5px solid oklch(0.76 0.15 300 / 0.7)" }}
+                        data-offered-card
+                      >
+                        <span className="text-xs font-black uppercase tracking-widest" style={{ fontFamily: "var(--font-heading)", color: "oklch(0.8 0.15 300)" }}>To the void</span>
+                      </div>
+                    )}
                     {selectedCards.findIndex(s => s.cardId === card.id) >= 0 && (
                       <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-candle text-background text-xs font-black flex items-center justify-center shadow-lg z-10">
                         {selectedCards.findIndex(s => s.cardId === card.id) + 1}
@@ -1350,16 +1465,25 @@ export default function GameBoard() {
                         card={card}
                         isPlayable={isMyTurn}
                         isSelected={selectedCards.some(s => s.cardId === card.id)}
-                        canAfford={energyRemaining + (selectedCards.some(s => s.cardId === card.id) ? card.cost : 0) >= card.cost}
+                        canAfford={spendable + (selectedCards.some(s => s.cardId === card.id) ? card.cost : 0) >= card.cost}
                         onClick={() => {
                           // Tap plays the card or takes it back. A card you
                           // can't play opens instead, and says why.
                           const isSelected = selectedCards.some(s => s.cardId === card.id);
-                          if (isMyTurn && (isSelected || energyRemaining >= card.cost)) toggleCardSelection(card.id);
+                          if (isMyTurn && (isSelected || offering?.cardId === card.id || spendable >= card.cost)) toggleCardSelection(card.id);
                           else setMobileZoomCard(card.id);
                         }}
                         onInfo={() => setMobileZoomCard(card.id)}
                       />
+                      {offering?.cardId === card.id && (
+                        <div
+                          className="absolute inset-0 rounded-lg flex items-center justify-center pointer-events-none z-10"
+                          style={{ background: "oklch(0.1 0.04 300 / 0.72)", border: "1.5px solid oklch(0.76 0.15 300 / 0.7)" }}
+                          data-offered-card
+                        >
+                          <span className="text-[10px] font-black uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)", color: "oklch(0.8 0.15 300)" }}>Void</span>
+                        </div>
+                      )}
                       {selectedCards.findIndex(s => s.cardId === card.id) >= 0 && (
                         <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-candle text-background text-[11px] font-black flex items-center justify-center shadow-lg z-10 pointer-events-none">
                           {selectedCards.findIndex(s => s.cardId === card.id) + 1}
@@ -1382,6 +1506,7 @@ export default function GameBoard() {
             after={gameState.players}
             viewerId={playerId ?? undefined}
             round={revealRound}
+            notes={tallyNotes}
             tip={tip?.text}
             autoContinueMs={TALLY_MS}
             onRevealDone={showTally}
@@ -1399,30 +1524,17 @@ export default function GameBoard() {
             card={CARD_MAP[mobileZoomCard]}
             isMyTurn={isMyTurn}
             isSelected={selectedCards.some(s => s.cardId === mobileZoomCard)}
-            energyLeft={energyRemaining}
+            energyLeft={spendable}
             onToggle={() => {
               toggleCardSelection(mobileZoomCard);
               setMobileZoomCard(null);
             }}
             onClose={() => setMobileZoomCard(null)}
-            canConsume={isMyTurn && turnPhase === "selection" && !hasConsumedThisRound}
-            onConsume={async () => {
-              if (!gameId || !playerId || !mobileZoomCard) return;
-              try {
-                const result = await consumeCard(gameId, playerId, mobileZoomCard);
-                if (result.success) {
-                  setHasConsumedThisRound(true);
-                  addMessage(result.message, "action");
-                  addToActionFeed(`${myPlayer?.username} banished a card to the void`);
-                  soundEngine.play("dark_magic");
-                  setMobileZoomCard(null);
-                  refetch();
-                } else {
-                  addMessage(result.message, "info");
-                }
-              } catch (err: any) {
-                addMessage("Even the void rejects this offering.", "info");
-              }
+            canOffer={isMyTurn && turnPhase === "selection"}
+            isOffered={offering?.cardId === mobileZoomCard}
+            onOffer={() => {
+              setTraySheet({ kind: "offer", cardId: mobileZoomCard });
+              setMobileZoomCard(null);
             }}
           />
         )}
@@ -1433,7 +1545,7 @@ export default function GameBoard() {
           card={CARD_MAP[hoverPreviewCard]}
           position={hoverPreviewPos}
           visible={!!hoverPreviewCard}
-          canAfford={energyRemaining >= (CARD_MAP[hoverPreviewCard]?.cost ?? 0)}
+          canAfford={spendable >= (CARD_MAP[hoverPreviewCard]?.cost ?? 0)}
         />
       )}
       </div>
@@ -1496,6 +1608,7 @@ export default function GameBoard() {
         isOpen={showLog}
         onClose={() => setShowLog(false)}
         logEntries={logEntries}
+        notes={allRiteNotes}
         players={gameState.players}
         currentRound={gameState.currentRound}
       />

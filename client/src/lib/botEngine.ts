@@ -19,7 +19,8 @@ import {
   type LockedPlay,
   type PlayerState,
 } from "../../../shared/gameTypes";
-import { lockInCards } from "./gameEngine";
+import { lockInCards, swearVow } from "./gameEngine";
+import { planBotRite } from "../../../shared/botRites";
 import { randomBotName } from "./botNames";
 
 // ─── Bot ID Generation ──────────────────────────────────────
@@ -300,12 +301,50 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
   const enemies = allPlayers.filter((p: any) => p.is_alive && p.player_id !== botId);
   const threats = assessThreats(botId, enemies, allPlayers, game.current_round);
 
+  // ─── Vow, offering, debt and pact for this rite ──────────────
+  const { data: effectRows } = await sb.from("active_effects").select("*").eq("game_id", gameId);
+  const ritePlan = planBotRite({
+    gameId,
+    round: game.current_round,
+    bot: botPlayer,
+    players: allPlayers,
+    rows: effectRows || [],
+    temper: personality,
+    isBot,
+  });
+  if (ritePlan.vow) await swearVow(gameId, botId, ritePlan.vow).catch(() => undefined);
+
   // ─── Select cards to lock in ─────────────────────────────────
   let currentHand: string[] = [...(botPlayer.hand || [])];
-  let currentEnergy = botPlayer.current_energy ?? 0;
+  let currentEnergy = (botPlayer.current_energy ?? 0) + ritePlan.fuel;
   const selections: Array<{ cardId: string; targetPlayerId?: string }> = [];
   const MAX_CARDS_PER_TURN = 5;
   let lastCardName: string | undefined;
+
+  // The offered card leaves the hand before anything is chosen.
+  if (ritePlan.offering) {
+    const at = currentHand.indexOf(ritePlan.offering.cardId);
+    currentHand = currentHand.filter((_, i) => i !== at);
+  }
+
+  /** A pact partner is passed over, unless this is the rite the bot turns on them. */
+  const aimAt = (wanted: string | undefined): string | undefined => {
+    if (ritePlan.betray) return ritePlan.betray;
+    if (!ritePlan.spare || wanted !== ritePlan.spare) return wanted;
+    const others = enemies.filter((p: any) => p.player_id !== ritePlan.spare);
+    return others.sort((a: any, b: any) => a.current_hp - b.current_hp)[0]?.player_id ?? wanted;
+  };
+
+  // A card played on credit goes first and takes everything the bot holds.
+  if (ritePlan.borrowFor && currentHand.includes(ritePlan.borrowFor)) {
+    const card = getCardById(ritePlan.borrowFor);
+    if (card) {
+      selections.push({ cardId: card.id, targetPlayerId: aimAt(selectTargetWithFairness(threats, personality, botId, gameLocked)) });
+      currentHand = currentHand.filter((id) => id !== card.id);
+      currentEnergy = 0;
+      lastCardName = card.name;
+    }
+  }
 
   for (let i = 0; i < MAX_CARDS_PER_TURN; i++) {
     if (currentHand.length === 0) break;
@@ -320,7 +359,7 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
     // Use game-theoretic target selection
     const targetId = cardToPlay.targetId || selectTargetWithFairness(threats, personality, botId, gameLocked);
 
-    selections.push({ cardId: cardToPlay.cardId, targetPlayerId: targetId });
+    selections.push({ cardId: cardToPlay.cardId, targetPlayerId: aimAt(targetId) });
     currentHand = currentHand.filter((id) => id !== cardToPlay.cardId);
     currentEnergy -= card.cost;
     lastCardName = card.name;
@@ -328,7 +367,10 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
 
   // Lock in the selections (or pass with 0 cards)
   try {
-    const result = await lockInCards(gameId, botId, selections);
+    const result = await lockInCards(gameId, botId, selections, {
+      offering: ritePlan.offering,
+      pactWith: ritePlan.pactWith,
+    });
     return {
       action: selections.length > 0 ? "play" : "pass",
       cardName: lastCardName,
@@ -340,6 +382,7 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
   } catch (err) {
     console.error("Bot lock-in failed:", err);
     try {
+      // The table moved under the bot (a curse ended, a pact closed): pass this rite.
       await lockInCards(gameId, botId, []);
     } catch { /* already locked in or game state changed */ }
     return { action: "pass" };

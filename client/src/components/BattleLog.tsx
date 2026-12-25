@@ -14,6 +14,7 @@ import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import type { SinType, PlayerState, CardDefinition } from "@shared/gameTypes";
 import { getCompoundTickValue } from "@shared/gameTypes";
 import { getEffectIconUrl, SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
+import { NOTE_COLOR, notesForRite, type RiteNote } from "@/lib/riteView";
 
 /* ─── Effect Visual Config ─────────────────────────────────── */
 const EFFECT_VISUALS: Record<string, { icon: string; color: string; label: string }> = {
@@ -66,6 +67,8 @@ interface BattleLogProps {
   logEntries: LogEntry[];
   players: PlayerState[];
   currentRound: number;
+  /** Offerings, debt, vows and pacts, already in words. */
+  notes?: readonly RiteNote[];
 }
 
 /** Parse effect description string like "damage 15 on enemy (fibonacci ×3r)" */
@@ -75,7 +78,7 @@ function parseEffectString(effectStr: string): { type: string; value: number; ta
   return { type: match[1], value: parseInt(match[2], 10), target: match[3] };
 }
 
-export default function BattleLog({ isOpen, onClose, logEntries, players, currentRound }: BattleLogProps) {
+export default function BattleLog({ isOpen, onClose, logEntries, players, currentRound, notes = [] }: BattleLogProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Group log entries by round, only show play_card entries
@@ -87,9 +90,11 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
       if (!groups.has(round)) groups.set(round, []);
       groups.get(round)!.push(entry);
     }
+    // A rite with no card played can still have an offering, a vow or a debt.
+    for (const note of notes) if (!groups.has(note.round)) groups.set(note.round, []);
     // Sort rounds descending (newest first)
     return Array.from(groups.entries()).sort((a, b) => b[0] - a[0]);
-  }, [logEntries]);
+  }, [logEntries, notes]);
 
   // Player lookup
   const playerMap = useMemo(() => {
@@ -195,6 +200,7 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
                     key={round}
                     round={round}
                     entries={entries}
+                    notes={notesForRite(notes, round)}
                     getPlayer={getPlayer}
                     currentRound={currentRound}
                   />
@@ -212,11 +218,13 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
 function RoundGroup({
   round,
   entries,
+  notes,
   getPlayer,
   currentRound,
 }: {
   round: number;
   entries: LogEntry[];
+  notes: readonly RiteNote[];
   getPlayer: (id: string) => PlayerState | undefined;
   currentRound: number;
 }) {
@@ -243,6 +251,16 @@ function RoundGroup({
           {entries.length} play{entries.length !== 1 ? "s" : ""}
         </span>
       </div>
+
+      {notes.length > 0 && (
+        <ul className="space-y-0.5 px-1 pb-1" data-log-notes={round}>
+          {notes.map((note) => (
+            <li key={note.id} className="text-[12px] leading-snug" style={{ color: NOTE_COLOR[note.tone] }}>
+              {note.text}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Card Play Entries */}
       <div className="space-y-1">

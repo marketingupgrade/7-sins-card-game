@@ -226,7 +226,7 @@ export async function openReveal(sb: Sb, gameId: string, round: number, players:
       }
     } else if (mode === "stoke" && curse) {
       const extra = mine.vows.includes("long_burn") ? VOW_LONG_BURN_RITES : 1;
-      value = stokeAdds(curse);
+      for (let i = 0; i < extra; i++) value += stokeAdds({ ...curse, duration: curse.duration + i });
       await sb.from("active_effects").update({ duration_rounds: curse.duration + extra }).eq("id", curse.id);
       rows = rows.map((r) => (r.id === curse!.id ? { ...r, duration_rounds: curse!.duration + extra } : r));
     } else {
