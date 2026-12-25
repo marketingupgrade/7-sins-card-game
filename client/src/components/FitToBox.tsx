@@ -4,9 +4,9 @@
  * The game board's arena (opponent panels, ritual circle, your panel) has a
  * natural size of ~560px tall. On a 2560×1440 monitor that's lost in empty
  * space; on a 1366×768 laptop it pushed the action bar and hand off-screen.
- * This measures the content's natural height and applies CSS `zoom` so it
- * fills the box: down to `minZoom` on short screens, up to `maxZoom` on
- * large ones.
+ * This measures the content's natural size and applies CSS `zoom` so it
+ * fits the box both ways: down to `minZoom` on small screens, up to
+ * `maxZoom` on large ones.
  *
  * `zoom` rather than `transform: scale` on purpose: zoom changes layout (so
  * hit-testing, getBoundingClientRect and flex/grid sizing all agree), and it
@@ -47,11 +47,15 @@ export default function FitToBox({ children, className = "", minZoom = 0.6, maxZ
         const oh = outer.clientHeight;
         if (!ow || !oh) return;
         const z = zoomRef.current;
-        const naturalH = content.getBoundingClientRect().height / z;
-        if (!naturalH) return;
-        // Aim 1.5% inside the box: the fit converges to within 0.5%, which
-        // could otherwise leave the bottom row a few px past the edge.
-        const next = Math.min(maxZoom, Math.max(minZoom, (oh * 0.985) / naturalH));
+        const rect = content.getBoundingClientRect();
+        const naturalH = rect.height / z;
+        const naturalW = rect.width / z;
+        if (!naturalH || !naturalW) return;
+        // Fit both ways (the content is as wide as it wants to be). Aim 1.5%
+        // inside the box: the fit converges to within 0.5%, which could
+        // otherwise leave an edge a few px past it.
+        const fit = Math.min((oh * 0.985) / naturalH, (ow * 0.985) / naturalW);
+        const next = Math.min(maxZoom, Math.max(minZoom, fit));
         setBox(b => (b.w === ow && b.h === oh ? b : { w: ow, h: oh }));
         if (Math.abs(next - z) > 0.005) {
           zoomRef.current = next;
@@ -75,7 +79,7 @@ export default function FitToBox({ children, className = "", minZoom = 0.6, maxZ
         // "safe" centre: centred when it fits, top-aligned when it can't
         // shrink enough — plain centring overflowed equally at the top,
         // tucking the top row of panels under the header.
-        className="absolute left-0 top-0 flex flex-col [justify-content:safe_center]"
+        className="absolute left-0 top-0 flex flex-col items-center [justify-content:safe_center]"
         style={{
           zoom,
           // Authored size = box / zoom, so after zoom it covers the box exactly.
@@ -83,7 +87,7 @@ export default function FitToBox({ children, className = "", minZoom = 0.6, maxZ
           height: box.h ? box.h / zoom : "100%",
         }}
       >
-        <div ref={contentRef}>{children}</div>
+        <div ref={contentRef} className="w-max max-w-none">{children}</div>
       </div>
     </div>
   );

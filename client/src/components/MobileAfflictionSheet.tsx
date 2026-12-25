@@ -6,7 +6,7 @@
  * Tap outside or swipe down to dismiss.
  */
 import { motion, AnimatePresence } from "framer-motion";
-import { memo, useState } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { ICON_URLS } from "@/lib/assetUrls";
 import type { EffectType, ActiveEffect, PlayerState, CompoundPattern } from "@shared/gameTypes";
 import { getCompoundTickValue } from "@shared/gameTypes";
@@ -16,6 +16,8 @@ interface MobileAfflictionSheetProps {
   player: PlayerState;
   activeEffects: ActiveEffect[];
   currentRound: number;
+  /** Custom trigger. Without it, a strip of effect icons is the trigger. */
+  children?: ReactNode;
 }
 
 interface EffectColumn {
@@ -40,6 +42,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
   player,
   activeEffects,
   currentRound,
+  children,
 }: MobileAfflictionSheetProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -56,20 +59,24 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
   }
 
   const activeColumns = EFFECT_COLUMNS.filter((col) => totals[col.type] > 0);
-  if (activeColumns.length === 0) return null;
+  // With a custom trigger (the player bar's forecast) the trigger always
+  // shows; it just isn't tappable when there is nothing to list.
+  if (activeColumns.length === 0) return children ? <>{children}</> : null;
 
   return (
     <>
       {/* Compact icon strip — tap to open */}
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-1.5 px-2 py-1 rounded-md"
-        style={{
+        aria-label={`Effects on ${player.username}`}
+        className={children ? "block shrink-0" : "flex items-center gap-1.5 px-2 py-1 rounded-md"}
+        style={children ? undefined : {
           background: "oklch(0.10 0.01 70 / 0.8)",
           border: "1px solid oklch(0.75 0.12 70 / 0.12)",
         }}
       >
-        {activeColumns.slice(0, 4).map((col) => (
+        {children}
+        {!children && activeColumns.slice(0, 4).map((col) => (
           <div key={col.type} className="flex items-center gap-0.5" title={`${col.label}: ${col.sign}${totals[col.type]}`}>
             <img src={col.icon} alt={col.label} className="w-3.5 h-3.5 object-contain opacity-80" />
             <span className="text-[11px] font-black" style={{ fontFamily: "var(--font-heading)", color: col.color }}>
@@ -77,7 +84,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
             </span>
           </div>
         ))}
-        {activeColumns.length > 4 && (
+        {!children && activeColumns.length > 4 && (
           <span className="text-[10px] text-muted-foreground font-bold">+{activeColumns.length - 4}</span>
         )}
       </button>

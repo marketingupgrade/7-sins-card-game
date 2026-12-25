@@ -14,6 +14,8 @@ import { isBot } from "@/lib/botEngine";
 import { PlayerState, SinType, MAX_ENERGY, getCompoundTickValue, ActiveEffect, PASSIVE_INFO } from "@shared/gameTypes";
 import MobileAfflictionSheet from "./MobileAfflictionSheet";
 import { getSinCssVar } from "@/lib/sinColors";
+import { ForecastStep, forecastActive } from "@/lib/compound";
+import CompoundBars from "./CompoundBars";
 
 interface MobilePlayerBarProps {
   player: PlayerState;
@@ -22,6 +24,12 @@ interface MobilePlayerBarProps {
   isSelected: boolean;
   onSelect: () => void;
   activeEffects: ActiveEffect[];
+  /** Every effect in the game — the forecast also credits what this player siphons. */
+  allEffects?: readonly ActiveEffect[];
+  /** What the local player's current selection would add to this player. */
+  pending?: readonly ForecastStep[];
+  /** Shared bar scale across all players. */
+  scaleMax?: number;
   currentRound: number;
   isMe?: boolean;
 }
@@ -34,9 +42,24 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
   isSelected,
   onSelect,
   activeEffects,
+  allEffects,
+  pending,
+  scaleMax,
   currentRound,
   isMe,
 }: MobilePlayerBarProps) {
+  const forecast = forecastActive(allEffects ?? activeEffects, player.gamePlayerId, 4);
+  const forecastBars = (
+    <CompoundBars
+      className="w-[104px]"
+      values={forecast.map((s) => s.net)}
+      pending={pending?.map((s) => s.net)}
+      signed
+      size="sm"
+      height={18}
+      scaleMax={scaleMax}
+    />
+  );
   const sinColor = getSinCssVar(player.chosenSin || "wrath");
   const hpPercent = player.maxHp > 0 ? (player.currentHp / player.maxHp) * 100 : 0;
   const playerIsBot = isBot(player.id);
@@ -193,6 +216,16 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
               TARGET
             </motion.span>
           )}
+          {/* Corruption pips */}
+          <span className="ml-auto flex gap-[3px] shrink-0" title={`${player.currentEnergy} of ${MAX_ENERGY} corruption`}>
+            {Array.from({ length: MAX_ENERGY }).map((_, i) => (
+              <span
+                key={i}
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ background: i < player.currentEnergy ? sinColor : "oklch(1 0 0 / 0.12)" }}
+              />
+            ))}
+          </span>
         </div>
 
         {/* HP bar — taller for readability */}
@@ -223,35 +256,16 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
         </div>
       </div>
 
-      {/* Energy dots — larger for touch */}
-      <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
-        <div className="flex gap-1">
-          {Array.from({ length: MAX_ENERGY }).map((_, i) => (
-            <div
-              key={i}
-              className="w-2.5 h-2.5 rounded-full"
-              style={{
-                background: i < player.currentEnergy
-                  ? sinColor
-                  : "oklch(0.3 0.02 280 / 0.3)",
-                boxShadow: i < player.currentEnergy
-                  ? `0 0 4px color-mix(in oklch, ${sinColor} 40%, transparent)`
-                  : "none",
-              }}
-            />
-          ))}
-        </div>
-        <span className="text-[9px] text-muted-foreground/60 font-bold" style={{ fontFamily: "var(--font-heading)" }}>
-          {player.currentEnergy}/{MAX_ENERGY}
-        </span>
-      </div>
-
-      {/* Affliction icons */}
-      <MobileAfflictionSheet
-        player={player}
-        activeEffects={activeEffects}
-        currentRound={currentRound}
-      />
+      {/* What is compounding on them: the next four rites. Tap for the list
+          (not while this bar is a target — then a tap picks the target). */}
+      {player.isAlive &&
+        (isTargetable ? (
+          forecastBars
+        ) : (
+          <MobileAfflictionSheet player={player} activeEffects={activeEffects} currentRound={currentRound}>
+            {forecastBars}
+          </MobileAfflictionSheet>
+        ))}
     </motion.div>
   );
 });

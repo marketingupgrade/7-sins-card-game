@@ -8,10 +8,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { memo } from "react";
 import type { CardDefinition, CompoundPattern } from "@shared/gameTypes";
-import { getCompoundTickValue } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
-import { SIN_ARCHETYPE_ICONS, getEffectIconUrl } from "@/lib/iconUtils";
 import { getCardTargetMode } from "@/lib/targetModeUtils";
+import { effectTicks } from "@/lib/compound";
+import { EFFECT_META } from "@/lib/effectMeta";
+import CompoundBars from "./CompoundBars";
 
 interface CardHoverPreviewProps {
   card: CardDefinition | null;
@@ -51,7 +52,7 @@ const EFFECT_DESCS: Record<string, string> = {
 const PATTERN_LABELS: Record<string, { label: string; desc: string }> = {
   standard: { label: "Steady", desc: "Fibonacci growth: 1x, 1x, 2x" },
   aggressive: { label: "Volatile", desc: "Powers of 2: 1x, 2x, 4x" },
-  slowburn: { label: "Patient", desc: "Slow ramp: 0.5x, 1x, 2.5x" },
+  slowburn: { label: "Patient", desc: "Slow ramp: 1x, 1x, 1x, 1x, 2x" },
 };
 
 const TARGET_LABELS: Record<string, string> = {
@@ -73,14 +74,13 @@ export const CardHoverPreview = memo(function CardHoverPreview({
 
   const sinColor = SIN_COLORS[card.sin] || "#ef4444";
   const targetMode = getCardTargetMode(card);
-  const sinIcon = SIN_ARCHETYPE_ICONS[card.sin as keyof typeof SIN_ARCHETYPE_ICONS];
   const pattern = card.compoundPattern || "standard";
   const patternInfo = PATTERN_LABELS[pattern] || PATTERN_LABELS.standard;
   const artUrl = CARD_ART_URLS[card.id];
 
   // Position the preview above the card, centered
   const previewWidth = 320;
-  const previewHeight = 440;
+  const previewHeight = 520;
   let left = position.x - previewWidth / 2;
   let top = position.y - previewHeight - 20;
 
@@ -144,7 +144,6 @@ export const CardHoverPreview = memo(function CardHoverPreview({
                     {card.name}
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
-                    {sinIcon && <img src={sinIcon} alt="" aria-hidden="true" className="w-4 h-4" />}
                     <span className="text-xs uppercase tracking-wider font-bold" style={{ color: sinColor }}>
                       {card.sin}
                     </span>
@@ -193,23 +192,12 @@ export const CardHoverPreview = memo(function CardHoverPreview({
               {/* Effects */}
               <div className="space-y-1.5">
                 {card.effects.map((eff, i) => {
-                  const iconUrl = getEffectIconUrl(eff.type, card.sin);
                   return (
-                    <div key={i} className="flex items-start gap-2">
-                      {iconUrl ? (
-                        <img src={iconUrl} alt="Card effect icon" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                      ) : (
-                        <span className="text-sm mt-0.5" style={{ color: sinColor }}>{"\u2726"}</span>
-                      )}
-                      <div className="min-w-0 flex-1">
+                    <div key={i}>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold" style={{ color: sinColor }}>
                             {EFFECT_NAMES[eff.type] || eff.type.replace(/_/g, " ")}
-                          </span>
-                          <span className="text-sm font-black" style={{ color: "oklch(0.90 0.03 85)" }}>
-                            {eff.duration > 1
-                              ? `${getCompoundTickValue(eff.baseValue, pattern as CompoundPattern, 0)} \u2192 ${getCompoundTickValue(eff.baseValue, pattern as CompoundPattern, 1)} \u2192 ${getCompoundTickValue(eff.baseValue, pattern as CompoundPattern, eff.duration - 1)}`
-                              : eff.baseValue}
                           </span>
                           {eff.targetMode && (
                             <span className="text-[10px] uppercase font-medium" style={{ color: "oklch(0.75 0.15 85 / 0.35)" }}>
@@ -217,9 +205,18 @@ export const CardHoverPreview = memo(function CardHoverPreview({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] leading-snug" style={{ color: "oklch(0.75 0.15 85 / 0.35)", marginTop: 1 }}>
+                        <p className="text-[11px] leading-snug" style={{ color: "oklch(0.75 0.15 85 / 0.45)", marginTop: 1 }}>
                           {EFFECT_DESCS[eff.type] || ""}
                         </p>
+                        <CompoundBars
+                          values={effectTicks(eff, pattern as CompoundPattern)}
+                          tone={EFFECT_META[eff.type].tone}
+                          size="md"
+                          height={22}
+                          colWidth={34}
+                          barWidth={24}
+                          className="mt-1"
+                        />
                       </div>
                     </div>
                   );
@@ -234,15 +231,10 @@ export const CardHoverPreview = memo(function CardHoverPreview({
                 {card.description}
               </p>
 
-              {/* Pattern info */}
-              <div className="mt-2 flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "oklch(0.75 0.15 85 / 0.3)", fontFamily: "var(--font-heading)" }}>
-                  Compound: {patternInfo.label}
-                </span>
-                <span className="text-[10px]" style={{ color: "oklch(0.75 0.15 85 / 0.2)" }}>
-                  {patternInfo.desc}
-                </span>
-              </div>
+              {/* How it lands */}
+              <p className="mt-2 text-[11px] leading-snug" style={{ color: "oklch(0.75 0.15 85 / 0.5)" }}>
+                One bar per tick. The first two land the rite you play it, then one each rite. {patternInfo.label}: {patternInfo.desc.toLowerCase()}.
+              </p>
             </div>
           </div>
         </motion.div>

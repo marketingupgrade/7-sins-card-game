@@ -62,7 +62,6 @@ client/src/
     FloatingNumbers.tsx   ← Damage/heal number animations
     YourTurnBanner.tsx    ← Full-screen turn announcement
     ScreenShake.tsx       ← Board shake on heavy hits
-    EnergyOrbs.tsx        ← Visual energy pip display
     HpCriticalOverlay.tsx ← Red vignette at low HP
     RoundTransitionWipe.tsx ← Cinematic round transitions
     SinDrone.tsx          ← Procedural ambient audio per faction
@@ -187,7 +186,6 @@ All 15 multimedia features are implemented as standalone React components that c
 | FloatingNumbers | Damage/heal events | CSS animation + React portal |
 | YourTurnBanner | Turn start | Framer Motion |
 | ScreenShake | Damage >= 15 | CSS transform + Vibration API |
-| EnergyOrbs | Energy changes | SVG + Framer Motion |
 | HpCriticalOverlay | HP < 20% | CSS vignette + Web Audio |
 | RoundTransitionWipe | Round change | Framer Motion |
 | SinDrone | Active game | Web Audio API oscillators |

@@ -16,12 +16,12 @@
  * - HP reactions (avatar portraits shake/desaturate on damage)
  */
 
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import GameCard from "@/components/GameCard";
 import CompoundBalanceSheet from "@/components/CompoundBalanceSheet";
+import PlayerHud, { FORECAST_STEPS } from "@/components/PlayerHud";
+import { forecastActive, forecastPending, mergeForecast } from "@/lib/compound";
 import FitToBox from "@/components/FitToBox";
 import { useViewportSize } from "@/hooks/useViewportSize";
-import EffectBadge from "@/components/EffectBadge";
 import { useGameState } from "@/hooks/useGameState";
 import { useNarrator } from "@/hooks/useNarrator";
 import { getBossCardQuip } from "@shared/bossCards";
@@ -29,23 +29,18 @@ import CampaignRoundOneOverlay from "@/components/CampaignRoundOneOverlay";
 import { usePlayerId } from "@/hooks/usePlayerId";
 import { useBotController } from "@/hooks/useBotController";
 import { lockInCards, getGameLog, consumeCard } from "@/lib/gameEngine";
-import { isBot } from "@/lib/botEngine";
-import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import GlowPulse from "@/components/GlowPulse";
-import { useCallback, useEffect, useMemo, useState, useRef, memo, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from "react";
 import { useTutorial } from "@/contexts/TutorialContext";
 import { useLocation, useParams } from "wouter";
 import { CARD_MAP } from "@shared/cardData";
 import {
   PlayerState,
   SinType,
-  getCompoundTickValue,
-  MAX_ENERGY,
   MAX_ROUNDS,
   LockedPlay,
-  PASSIVE_INFO,
   SERVER_TURN_TIMER_SECONDS,
 } from "@shared/gameTypes";
 import { trpc } from "@/lib/trpc";
@@ -58,7 +53,6 @@ import { musicEngine } from "@/lib/musicEngine";
 import { MusicToggle } from "@/components/MusicToggle";
 import FloatingNumbers from "@/components/FloatingNumbers";
 import YourTurnBanner from "@/components/YourTurnBanner";
-import EnergyOrbs from "@/components/EnergyOrbs";
 import HpCriticalOverlay from "@/components/HpCriticalOverlay";
 import GameCoach, { markGamePlayed } from "@/components/GameCoach";
 import PracticeAnnotations from "@/components/PracticeAnnotations";
@@ -71,39 +65,25 @@ import SinCursor from "@/components/SinCursor";
 import GameLoadingScreen from "@/components/GameLoadingScreen";
 import CathedralTransition from "@/components/CathedralTransition";
 import DynamicMusic from "@/components/DynamicMusic";
-import PlayerAfflictionTable from "@/components/PlayerAfflictionTable";
-import DeckPile from "@/components/DeckPile";
 const CinematicFlash = lazy(() => import("@/components/CinematicFlash"));
 const ResolutionReveal = lazy(() => import("@/components/ResolutionReveal"));
-import TargetingTracer from "@/components/TargetingTracer";
 import SinCorruptionBorder from "@/components/SinCorruptionBorder";
 const VictoryCinematic = lazy(() => import("@/components/VictoryCinematic"));
 import MobilePlayerBar from "@/components/MobilePlayerBar";
 import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
 import CardHoverPreview from "@/components/CardHoverPreview";
-import TargetAvatarBadge from "@/components/TargetAvatarBadge";
-import MobileBattleOverview from "@/components/MobileBattleOverview";
 const BattleLog = lazy(() => import("@/components/BattleLog"));
-import ActiveEffectsDashboard from "@/components/ActiveEffectsDashboard";
-import PassiveReminder from "@/components/PassiveReminder";
-import TurnPhaseTimeline from "@/components/TurnPhaseTimeline";
 const RoundEndPrompt = lazy(() => import("@/components/RoundEndPrompt"));
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useAINarrator } from "@/hooks/useAINarrator";
 import SinWhisper from "@/components/SinWhisper";
-import { getSinHexColor, getSinCssVar } from "@/lib/sinColors";
+import { getSinHexColor } from "@/lib/sinColors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 const CardImpactVFX = lazy(() => import("@/components/CardImpactVFX"));
 const BloomOverlay = lazy(() => import("@/components/BloomOverlay"));
 const SparkleTrail = lazy(() => import("@/components/SparkleTrail"));
 const GodRays = lazy(() => import("@/components/GodRays"));
-
-interface ActionFeedEntry {
-  id: string;
-  text: string;
-  timestamp: number;
-}
 
 export default function GameBoard() {
   usePageMeta({
@@ -127,12 +107,12 @@ export default function GameBoard() {
   const [showBalanceSheet, setShowBalanceSheet] = useState(false);
   const { setCurrentPage } = useTutorial();
 
-  const actionFeed = useRef<ActionFeedEntry[]>([]);
-  const [actionFeedState, setActionFeedState] = useState<ActionFeedEntry[]>([]);
+  // The latest thing that happened (who sealed, narrator lines). Shown as
+  // one line in the header for a few seconds; the battle log keeps history.
+  const [feedLine, setFeedLine] = useState<{ id: number; text: string } | null>(null);
+  const feedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Targeting tracer refs
-  const tracerSourceRef = useRef<HTMLElement | null>(null);
-  const tracerTargetRef = useRef<HTMLElement | null>(null);
 
   // Tier 1 Multimedia State
   const [floatingNumbers, setFloatingNumbers] = useState<Array<{id: string, value: number, type: 'damage'|'heal'|'shield', x: number, y: number}>>([]);
@@ -355,14 +335,11 @@ export default function GameBoard() {
   });
 
   const addToActionFeed = useCallback((text: string) => {
-    const entry: ActionFeedEntry = {
-      id: Date.now().toString(),
-      text,
-      timestamp: Date.now(),
-    };
-    actionFeed.current = [...actionFeed.current.slice(-2), entry];
-    setActionFeedState([...actionFeed.current]);
+    setFeedLine({ id: Date.now(), text });
+    if (feedTimerRef.current) clearTimeout(feedTimerRef.current);
+    feedTimerRef.current = setTimeout(() => setFeedLine(null), 6000);
   }, []);
+  useEffect(() => () => { if (feedTimerRef.current) clearTimeout(feedTimerRef.current); }, []);
 
   useBotController({
     gameState,
@@ -706,76 +683,65 @@ export default function GameBoard() {
     return (myPlayer?.currentEnergy ?? 0) - selectedCardsEnergyCost;
   }, [myPlayer?.currentEnergy, selectedCardsEnergyCost]);
 
-  // ─── Target resolution helper for TargetAvatarBadge ─────────
-  // Returns targeting info including multi-target (AoE/duo) data
-  const getCardTargetInfo = useCallback((cardId: string): {
-    needsTarget: boolean;
-    isSelf: boolean;
-    targetSin?: string;
-    targetName?: string;
-    isAoe: boolean;
-    isDuo: boolean;
-    targets: Array<{ sin: string; name: string }>;
-  } => {
-    const empty = { needsTarget: false, isSelf: false, targetSin: undefined, targetName: undefined, isAoe: false, isDuo: false, targets: [] as Array<{ sin: string; name: string }> };
-    if (!gameState) return empty;
-    const sel = selectedCards.find(s => s.cardId === cardId);
-    if (!sel) return empty;
-    const card = CARD_MAP[cardId];
-    if (!card) return empty;
-
-    const hasSingleTarget = card.effects.some(e => e.targetMode === 'single');
-    const hasDuo = card.effects.some(e => e.targetMode === 'duo');
-    const hasAoe = card.effects.some(e => e.targetMode === 'aoe');
-    const hasSelf = card.effects.some(e => e.targetMode === 'self');
-
-    // Build list of alive opponents for AoE/duo display
-    const aliveOpponents = gameState.players
-      .filter(p => p.isAlive && p.id !== playerId)
-      .sort((a, b) => a.currentHp - b.currentHp);
-
-    // AoE card — hits all opponents (may also have self effects)
-    if (hasAoe) {
-      const targets = aliveOpponents.map(p => ({ sin: p.chosenSin || 'wrath', name: p.username }));
-      return { needsTarget: false, isSelf: hasSelf, targetSin: undefined, targetName: undefined, isAoe: true, isDuo: false, targets };
-    }
-
-    // Duo card — hits 2 lowest-HP opponents (may also have self effects)
-    if (hasDuo) {
-      // Duo cards still need a target selection for the primary target
-      if (!sel.targetPlayerId) {
-        return { ...empty, needsTarget: true, isDuo: true };
-      }
-      // Show the selected target + next lowest HP opponent
-      const primaryTarget = gameState.players.find(p => p.id === sel.targetPlayerId);
-      const secondaryTarget = aliveOpponents.find(p => p.id !== sel.targetPlayerId);
-      const targets: Array<{ sin: string; name: string }> = [];
-      if (primaryTarget) targets.push({ sin: primaryTarget.chosenSin || 'wrath', name: primaryTarget.username });
-      if (secondaryTarget) targets.push({ sin: secondaryTarget.chosenSin || 'wrath', name: secondaryTarget.username });
-      return { needsTarget: false, isSelf: hasSelf, targetSin: undefined, targetName: undefined, isAoe: false, isDuo: true, targets };
-    }
-
-    // Single target card
-    if (hasSingleTarget) {
-      if (!sel.targetPlayerId) return { ...empty, needsTarget: true };
-      const target = gameState.players.find(p => p.id === sel.targetPlayerId);
-      if (target) return { ...empty, needsTarget: false, isSelf: target.id === playerId, targetSin: target.chosenSin || undefined, targetName: target.username };
-      return empty;
-    }
-
-    // Self-only card
-    if (hasSelf) {
-      return { ...empty, isSelf: true };
-    }
-
-    return empty;
-  }, [selectedCards, gameState, playerId]);
 
   // Brandbook: detect when no cards are affordable to hint the PASS button
   const canAffordAnyCard = useMemo(() => {
     if (!myCards.length) return false;
     return myCards.some((c) => c.cost <= energyRemaining);
   }, [myCards, energyRemaining]);
+
+  // ── Compound forecast: what the current selection would stack on everyone ──
+  const pendingByPlayer = useMemo(
+    () =>
+      forecastPending(
+        selectedCards.flatMap((sel) => {
+          const card = CARD_MAP[sel.cardId];
+          return card ? [{ card, targetPlayerId: sel.targetPlayerId }] : [];
+        }),
+        myPlayer,
+        gameState?.players ?? [],
+        FORECAST_STEPS
+      ),
+    [selectedCards, myPlayer, gameState?.players]
+  );
+  // One bar scale for every panel, so the tallest bar on the table is the
+  // player in the most trouble.
+  const forecastScale = useMemo(() => {
+    let max = 1;
+    for (const p of gameState?.players ?? []) {
+      const steps = mergeForecast(
+        forecastActive(gameState?.activeEffects ?? [], p.gamePlayerId, FORECAST_STEPS),
+        pendingByPlayer[p.id]
+      );
+      for (const st of steps) max = Math.max(max, Math.abs(st.net));
+    }
+    return max;
+  }, [gameState?.players, gameState?.activeEffects, pendingByPlayer]);
+  // A selected card still needs a victim (only possible with 2+ opponents;
+  // in a duel cards aim themselves).
+  const needsTargetPick = useMemo(
+    () =>
+      isMyTurn &&
+      selectedCards.some((sel) => {
+        const card = CARD_MAP[sel.cardId];
+        return !!card && !sel.targetPlayerId && card.effects.some((e) => e.targetMode === "single" || e.targetMode === "duo");
+      }),
+    [isMyTurn, selectedCards]
+  );
+  // The action bar's single line of status.
+  const statusLine = useMemo((): { text: string; urgent?: boolean } => {
+    const others = alivePlayers.filter((p) => p.id !== playerId);
+    const waiting = others.filter((p) => !p.hasLockedIn).length;
+    if (turnPhase === "resolution" || turnPhase === "round_end" || isShowingResolution) return { text: "The cathedral tallies the cost." };
+    if (hasLockedIn) return { text: waiting > 0 ? `Sealed. Waiting on ${waiting} other${waiting === 1 ? "" : "s"}.` : "Sealed." };
+    if (!isMyTurn) return { text: "Pick your sins." };
+    if (needsTargetPick) return { text: "Choose who suffers.", urgent: true };
+    if (selectedCards.length > 0) {
+      return { text: `${selectedCards.length} sin${selectedCards.length === 1 ? "" : "s"} · ${energyRemaining} corruption left` };
+    }
+    if (!canAffordAnyCard) return { text: "Your corruption runs dry." };
+    return { text: "Pick your sins." };
+  }, [alivePlayers, playerId, turnPhase, isShowingResolution, hasLockedIn, isMyTurn, needsTargetPick, selectedCards.length, energyRemaining, canAffordAnyCard]);
 
   const isPracticeGame = useMemo(() => {
     try { return !!gameId && localStorage.getItem("7sins_practice_game") === gameId; } catch { return false; }
@@ -925,9 +891,6 @@ export default function GameBoard() {
       ));
     }
     setSelectedTarget(targetId);
-    // Update tracer target ref
-    const targetEl = document.querySelector(`[data-player-id="${targetId}"]`) as HTMLElement | null;
-    tracerTargetRef.current = targetEl;
   }, [selectedCards]);
 
   const getPlayerEffects = (player: PlayerState) =>
@@ -1030,22 +993,6 @@ export default function GameBoard() {
         />
       </Suspense>
 
-      {/* Targeting Tracer — node connector line from card to target */}
-      {/* Canvas targeting tracer — desktop only (mobile uses highlight borders instead) */}
-      {!isMobile && (
-        <TargetingTracer
-          isActive={isMyTurn && selectedCards.length > 0 && (() => {
-            const lastSel = selectedCards[selectedCards.length - 1];
-            const card = lastSel ? CARD_MAP[lastSel.cardId] : null;
-            return card ? card.effects.some(e => e.targetMode === 'single' || e.targetMode === 'duo') : false;
-          })()}
-          sin={mySin}
-          sourceRef={tracerSourceRef}
-          targetRef={tracerTargetRef}
-          isLocked={!!selectedTarget}
-        />
-      )}
-
       {/* Tier 1: Floating Numbers */}
       <FloatingNumbers
         numbers={floatingNumbers}
@@ -1120,15 +1067,18 @@ export default function GameBoard() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center flex-1">
-          <TurnPhaseTimeline
-            currentPhase={turnPhase}
-            currentRound={gameState.currentRound}
-            hasLockedIn={hasLockedIn}
-            playersLockedIn={gameState.players.filter(p => p.hasLockedIn || p.lockedCards.length > 0).length}
-            totalPlayers={gameState.players.filter(p => p.isAlive).length}
-          />
-        </div>
+        {/* One line: the latest event for a few seconds, otherwise the one
+            standing rule about compounding. */}
+        <p
+          key={feedLine?.id ?? "rule"}
+          className={`flex-1 text-center truncate px-2 ${feedLine ? "text-xs md:text-sm" : "text-[10px] md:text-xs uppercase tracking-[0.18em]"}`}
+          style={{
+            fontFamily: feedLine ? "var(--font-body)" : "var(--font-heading)",
+            color: feedLine ? "oklch(0.88 0.04 80 / 0.8)" : gameState.currentRound >= 16 ? "oklch(0.75 0.2 30 / 0.9)" : "oklch(0.8 0.08 80 / 0.55)",
+          }}
+        >
+          {feedLine?.text ?? (gameState.currentRound >= 16 ? "Afflictions doubled" : "Afflictions double at rite 16")}
+        </p>
 
         <div className="flex items-center gap-1 md:gap-3">
           <button
@@ -1161,299 +1111,98 @@ export default function GameBoard() {
           the hand and Seal button sat below the fold. Mobile works the same
           way, with the battle overview as the flexible part. */}
       <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
-        <FitToBox className="hidden board:block flex-1" minZoom={0.55} maxZoom={1.2}>
-        <div className="grid grid-cols-[minmax(220px,300px)_1fr_minmax(220px,300px)] grid-rows-[auto_auto_auto] gap-2 p-3">
-          
-          {/* NORTH */}
-          <div className="col-start-2 row-start-1 flex justify-center items-start gap-2">
-            {opponents.north && (
-              <>
-                <DeckPile
-                  sin={(opponents.north.chosenSin as SinType) || "wrath"}
-                  deckSize={opponents.north.deckSize}
-                  discardSize={opponents.north.discardSize}
-                  handSize={opponents.north.hand?.length || 0}
-                  isMyTurn={currentTurnPlayer?.id === opponents.north.id}
-                />
-                <PlayerPanel
-                  player={opponents.north}
-                  isCurrentTurn={currentTurnPlayer?.id === opponents.north.id}
-                  isTargetable={isMyTurn && selectedCards.length > 0 && opponents.north.isAlive}
-                  isSelected={selectedTarget === opponents.north.id}
-                  onSelect={() => handleSelectTarget(opponents.north.id)}
-                  activeEffects={getPlayerEffects(opponents.north)}
+        <FitToBox className="hidden board:block flex-1" minZoom={0.55} maxZoom={1.3}>
+          {/* The whole table: them above, you below (the Urban Rivals
+              layout). Each fighter is a face, a life total, corruption, and
+              what is compounding on them — nothing else lives here. */}
+          <div className="flex flex-col items-center gap-6 px-6 py-4">
+            <div className="flex items-start justify-center gap-4">
+              {[opponents.west, opponents.north, opponents.east].filter(Boolean).map((opp) => (
+                <PlayerHud
+                  key={opp!.id}
+                  player={opp!}
+                  effects={gameState.activeEffects}
+                  pending={pendingByPlayer[opp!.id]}
                   currentRound={gameState.currentRound}
-                  position="north"
+                  scaleMax={forecastScale}
+                  isTargetable={needsTargetPick && opp!.isAlive}
+                  onSelect={() => handleSelectTarget(opp!.id)}
                 />
-                <PlayerAfflictionTable
-                  player={opponents.north}
-                  activeEffects={getPlayerEffects(opponents.north)}
-                  currentRound={gameState.currentRound}
-                  maxRound={MAX_ROUNDS}
-                  position="right"
-                />
-              </>
-            )}
-          </div>
-
-          {/* WEST */}
-          {/* Short windows: all three opponents share the top row, so the
-              arena is two panel-rows tall instead of three. */}
-          <div className="col-start-1 row-start-2 [@media(min-width:768px)_and_(max-height:860px)]:row-start-1 flex items-center [@media(min-width:768px)_and_(max-height:860px)]:items-start justify-center gap-2">
-            {opponents.west && (
-              <>
-                <DeckPile
-                  sin={(opponents.west.chosenSin as SinType) || "wrath"}
-                  deckSize={opponents.west.deckSize}
-                  discardSize={opponents.west.discardSize}
-                  handSize={opponents.west.hand?.length || 0}
-                  isMyTurn={currentTurnPlayer?.id === opponents.west.id}
-                />
-                <div className="flex flex-col items-center gap-2">
-                  <PlayerPanel
-                    player={opponents.west}
-                    isCurrentTurn={currentTurnPlayer?.id === opponents.west.id}
-                    isTargetable={isMyTurn && selectedCards.length > 0 && opponents.west.isAlive}
-                    isSelected={selectedTarget === opponents.west.id}
-                    onSelect={() => handleSelectTarget(opponents.west.id)}
-                    activeEffects={getPlayerEffects(opponents.west)}
-                    currentRound={gameState.currentRound}
-                    position="west"
-                  />
-                  <PlayerAfflictionTable
-                    player={opponents.west}
-                    activeEffects={getPlayerEffects(opponents.west)}
-                    currentRound={gameState.currentRound}
-                    maxRound={MAX_ROUNDS}
-                    position="below"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* CENTER — Battle Hub: Ritual Circle + Action Feed + Resolution Reveal */}
-          <div className="col-start-2 row-start-2 flex flex-col items-center justify-center relative gap-3">
-
-            {/* End-of-round prompt: View Battle Log or Continue */}
-            <Suspense fallback={null}>
-              <RoundEndPrompt
-                isOpen={showRoundEndPrompt}
-                currentRound={gameState.currentRound}
-                onViewBattleLog={viewBattleLogFromPrompt}
-                onContinue={dismissRoundEndPrompt}
-                resolvedPlays={cachedLockedPlays}
-                preResolutionPlayers={preResolutionPlayers}
-                postResolutionPlayers={gameState?.players}
-                currentPlayerId={playerId}
-              />
-            </Suspense>
-            {/* Compact ritual circle — decorative (the header already says
-                which rite it is), so it gives way on short windows. */}
-            <div className="flex items-center gap-4 [@media(min-width:768px)_and_(max-height:860px)]:hidden">
-              <div className="w-16 h-16 rounded-full border-2 border-candle/30 flex items-center justify-center relative" style={{ background: 'radial-gradient(circle, oklch(0.15 0.02 70 / 0.6), transparent)', boxShadow: '0 0 20px oklch(0.75 0.12 70 / 0.1)' }}>
-                <div
-                  className="absolute inset-0 rounded-full border border-candle/10 spin-30s"
-                  style={{ borderStyle: 'dashed' }}
-                />
-                <p className="text-xl font-black text-candle" style={{ fontFamily: "var(--font-heading)", textShadow: '0 0 10px oklch(0.75 0.12 70 / 0.4)' }}>
-                  {gameState.currentRound}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-candle/60 font-bold uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
-                  Round {gameState.currentRound} of {MAX_ROUNDS}
-                </p>
-                <p className="text-xs text-candle/35 font-medium" style={{ fontFamily: 'var(--font-body)' }}>
-                  {alivePlayers.length} sinners standing
-                </p>
-              </div>
+              ))}
             </div>
-            {/* Inline action feed — shows last 3 actions. Hidden on very
-                short windows; the same entries are in the battle log. */}
-            <div className="w-full max-w-xs px-3 py-2 rounded-lg [@media(min-width:768px)_and_(max-height:760px)]:hidden" style={{ background: 'oklch(0.10 0.01 70 / 0.5)', border: '1px solid oklch(0.75 0.12 70 / 0.08)' }}>
-              <AnimatePresence mode="popLayout">
-                {actionFeedState.length > 0 ? actionFeedState.slice(-3).map((entry) => (
-                  <motion.p
-                    key={entry.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-xs text-foreground/70 py-0.5 truncate"
-                    style={{ fontFamily: "var(--font-body)" }}
-                  >
-                    {entry.text}
-                  </motion.p>
-                )) : (
-                  <p className="text-xs text-muted-foreground/40 py-0.5 italic" style={{ fontFamily: "var(--font-body)" }}>
-                    Awaiting the first move...
-                  </p>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* EAST */}
-          <div className="col-start-3 row-start-2 [@media(min-width:768px)_and_(max-height:860px)]:row-start-1 flex items-center [@media(min-width:768px)_and_(max-height:860px)]:items-start justify-center gap-2">
-            {opponents.east && (
-              <>
-                <div className="flex flex-col items-center gap-2">
-                  <PlayerPanel
-                    player={opponents.east}
-                    isCurrentTurn={currentTurnPlayer?.id === opponents.east.id}
-                    isTargetable={isMyTurn && selectedCards.length > 0 && opponents.east.isAlive}
-                    isSelected={selectedTarget === opponents.east.id}
-                    onSelect={() => handleSelectTarget(opponents.east.id)}
-                    activeEffects={getPlayerEffects(opponents.east)}
-                    currentRound={gameState.currentRound}
-                    position="east"
-                  />
-                  <PlayerAfflictionTable
-                    player={opponents.east}
-                    activeEffects={getPlayerEffects(opponents.east)}
-                    currentRound={gameState.currentRound}
-                    maxRound={MAX_ROUNDS}
-                    position="below"
-                  />
-                </div>
-                <DeckPile
-                  sin={(opponents.east.chosenSin as SinType) || "wrath"}
-                  deckSize={opponents.east.deckSize}
-                  discardSize={opponents.east.discardSize}
-                  handSize={opponents.east.hand?.length || 0}
-                  isMyTurn={currentTurnPlayer?.id === opponents.east.id}
-                />
-              </>
-            )}
-          </div>
-
-          {/* SOUTH */}
-          <div data-tutorial="player-panel" className="col-start-2 row-start-3 flex justify-center items-start gap-2">
             {myPlayer && (
-              <>
-                <DeckPile
-                  sin={(myPlayer.chosenSin as SinType) || "wrath"}
-                  deckSize={myPlayer.deckSize}
-                  discardSize={myPlayer.discardSize}
-                  handSize={myCards.length}
-                  isMyTurn={isMyTurn}
-                />
-                <PlayerPanel
+              <div data-tutorial="player-panel">
+                <PlayerHud
                   player={myPlayer}
-                  isCurrentTurn={isMyTurn}
-                  isTargetable={false}
-                  isSelected={false}
-                  onSelect={() => {}}
-                  activeEffects={getPlayerEffects(myPlayer)}
+                  effects={gameState.activeEffects}
+                  pending={pendingByPlayer[myPlayer.id]}
                   currentRound={gameState.currentRound}
+                  scaleMax={forecastScale}
                   isMe
-                  position="south"
                 />
-                <PlayerAfflictionTable
-                  player={myPlayer}
-                  activeEffects={getPlayerEffects(myPlayer)}
-                  currentRound={gameState.currentRound}
-                  maxRound={MAX_ROUNDS}
-                  position="right"
-                />
-              </>
+              </div>
             )}
           </div>
-        </div>
         </FitToBox>
 
-        {/* Desktop resolution reveal. Fixed under the header and outside the
-            FitToBox (so it isn't scaled down with the arena): in a duel the
-            centre grid cell is ~130px tall and the reveal used to render as a
-            thin strip inside it. */}
+        {/* Card-by-card reveal and the round-end prompt: one fixed layer under
+            the header for every layout. (There used to be a desktop and a
+            mobile copy mounted at once, one hidden with CSS — so every
+            impact sound and effect fired twice.) */}
         {isShowingResolution && cachedLockedPlays.length > 0 && (
-          <div className="hidden board:block fixed inset-x-0 top-24 bottom-0 z-40 pointer-events-none">
-          <Suspense fallback={null}>
-            <ResolutionReveal
-              lockedPlays={cachedLockedPlays}
-              players={cachedResolutionPlayers}
-              currentRound={gameState.currentRound}
-              isResolving={isShowingResolution}
-              onComplete={handleResolutionComplete}
-              onImpact={handleImpact}
-            />
-          </Suspense>
+          <div
+            // Desktop: centred over the arena, clear of the hand.
+            className="fixed inset-x-0 top-12 board:top-16 bottom-0 board:bottom-[30%] z-40 pointer-events-none flex items-center justify-center"
+            style={isMobile ? { background: 'oklch(0.05 0.02 280 / 0.85)' } : undefined}
+          >
+            <Suspense fallback={null}>
+              <ResolutionReveal
+                lockedPlays={cachedLockedPlays}
+                players={cachedResolutionPlayers}
+                currentRound={gameState.currentRound}
+                isResolving={isShowingResolution}
+                onComplete={handleResolutionComplete}
+                onImpact={handleImpact}
+              />
+            </Suspense>
           </div>
         )}
+        <Suspense fallback={null}>
+          <RoundEndPrompt
+            isOpen={showRoundEndPrompt}
+            currentRound={gameState.currentRound}
+            onViewBattleLog={viewBattleLogFromPrompt}
+            onContinue={dismissRoundEndPrompt}
+            isMobile={isMobile}
+            resolvedPlays={cachedLockedPlays}
+            preResolutionPlayers={preResolutionPlayers}
+            postResolutionPlayers={gameState?.players}
+            currentPlayerId={playerId}
+          />
+        </Suspense>
 
-        {/* Mobile Layout — Marvel Snap / LoR inspired */}
-        {/* min-h-0: the battle overview below is the flexible part, so it
-            shrinks instead of pushing the action bar and hand off a phone.
-            When even the player bars don't fit (small phones, landscape)
-            this column scrolls on its own; the action bar and hand stay
-            pinned below it. */}
-        <div className="board:hidden flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain">
-          {/* Opponents — larger bars with better touch targets. On short
-              (landscape-phone) screens they sit side by side in one row. Both
-              this block and your bar are shrink-0: the battle overview is the
-              only part that gives way, instead of the bars sliding under each
-              other. */}
+        {/* Phone layout: opponents' bars, your bar, and the arena showing
+            through between them. Each bar carries its own compound forecast,
+            so the old "battle overview" (a second list of every player) is
+            gone. The column scrolls on its own if the bars can't fit. */}
+        <div className="board:hidden flex-1 min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain">
           <div className="shrink-0 flex flex-col gap-1.5 px-2 pt-2 pb-1 [@media(max-height:539px)]:flex-row [@media(max-height:539px)]:pt-1 [@media(max-height:539px)]:*:flex-1 [@media(max-height:539px)]:*:min-w-0">
             {[opponents.west, opponents.north, opponents.east].filter(Boolean).map((opp) => (
               <MobilePlayerBar
                 key={opp!.id}
                 player={opp!}
                 isCurrentTurn={currentTurnPlayer?.id === opp!.id}
-                isTargetable={isMyTurn && selectedCards.length > 0 && opp!.isAlive}
+                isTargetable={needsTargetPick && opp!.isAlive}
                 isSelected={selectedTarget === opp!.id}
                 onSelect={() => handleSelectTarget(opp!.id)}
                 activeEffects={getPlayerEffects(opp!)}
+                allEffects={gameState.activeEffects}
+                pending={pendingByPlayer[opp!.id]}
+                scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
               />
             ))}
           </div>
-
-          {/* Center area — battle overview with afflictions + action feed */}
-          <div className="flex-1 relative min-h-0">
-            <MobileBattleOverview
-              players={gameState.players}
-              currentPlayerId={playerId}
-              activeEffects={gameState.activeEffects}
-              currentRound={gameState.currentRound}
-              maxRounds={MAX_ROUNDS}
-              actionFeed={actionFeedState}
-              alivePlayers={alivePlayers}
-            />
-            {/* Mobile Resolution Reveal — overlays the battle overview */}
-            {isShowingResolution && cachedLockedPlays.length > 0 && (
-              // Fixed under the header (not the overview it sits in): the
-              // overview is the part that shrinks on small phones.
-              <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex items-center justify-center" style={{ background: 'oklch(0.05 0.02 280 / 0.85)' }}>
-                <Suspense fallback={null}>
-                  <ResolutionReveal
-                    lockedPlays={cachedLockedPlays}
-                    players={cachedResolutionPlayers}
-                    currentRound={gameState.currentRound}
-                    isResolving={isShowingResolution}
-                    onComplete={handleResolutionComplete}
-                    onImpact={handleImpact}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {/* Mobile End-of-round prompt */}
-            <Suspense fallback={null}>
-              <RoundEndPrompt
-                isOpen={showRoundEndPrompt}
-                currentRound={gameState.currentRound}
-                onViewBattleLog={viewBattleLogFromPrompt}
-                onContinue={dismissRoundEndPrompt}
-                isMobile
-                resolvedPlays={cachedLockedPlays}
-                preResolutionPlayers={preResolutionPlayers}
-                postResolutionPlayers={gameState?.players}
-                currentPlayerId={playerId}
-              />
-            </Suspense>
-          </div>
-
-          {/* My player bar */}
           {myPlayer && (
             <div data-tutorial="player-panel" className="shrink-0 px-2 pb-1">
               <MobilePlayerBar
@@ -1463,6 +1212,9 @@ export default function GameBoard() {
                 isSelected={false}
                 onSelect={() => {}}
                 activeEffects={getPlayerEffects(myPlayer)}
+                allEffects={gameState.activeEffects}
+                pending={pendingByPlayer[myPlayer.id]}
+                scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
                 isMe
               />
@@ -1470,7 +1222,7 @@ export default function GameBoard() {
           )}
         </div>
 
-        {/* Action Feed moved to center area on desktop; mobile has inline feed */}
+
 
         {/* Sin Whisperer — AI temptation during selection phase */}
         {gameState?.aiWhisperer && isMyTurn && !hasLockedIn && (
@@ -1483,214 +1235,84 @@ export default function GameBoard() {
           </div>
         )}
 
-        {/* Action Buttons — above cards so they're never hidden */}
-        <div className="shrink-0 relative z-20">
-          {isMyTurn && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              // One row on desktop (wrapping on narrow windows): stacked, the
-              // timer / steps / buttons took ~180px of height away from the
-              // arena and hand.
-              className="flex flex-col md:flex-row md:flex-wrap md:justify-center [@media(max-height:539px)]:flex-row [@media(max-height:539px)]:flex-wrap [@media(max-height:539px)]:justify-center items-center gap-1.5 md:gap-x-5 md:gap-y-1 py-2 md:py-1.5 [@media(max-height:539px)]:py-1"
+        {/* Action bar: a clock (only while it runs), one line saying where
+            you are, and the two things you can do. */}
+        <div className="shrink-0 relative z-20 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3 py-1.5 board:py-2 min-h-[52px]">
+          {isMyTurn && turnTimerActive && !hasLockedIn && turnTimerSeconds > 0 && (
+            <div
+              className="relative overflow-hidden px-3 py-1 rounded-lg text-lg font-black tabular-nums"
+              title="Someone has sealed. When this runs out you seal whatever you have picked."
+              style={{
+                fontFamily: "var(--font-heading)",
+                color: turnTimerSeconds <= 5 ? "oklch(0.80 0.22 30)" : "oklch(0.82 0.12 85)",
+                background: turnTimerSeconds <= 5 ? "oklch(0.45 0.25 30 / 0.25)" : "oklch(0.30 0.05 85 / 0.3)",
+              }}
             >
-              {/* Turn timer countdown */}
-              {turnTimerActive && !hasLockedIn && turnTimerSeconds > 0 && (
+              {turnTimerSeconds}s
+              <div className="absolute bottom-0 left-0 right-0 h-0.5">
+                {/* scaleX, not width: this re-animates every second. */}
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="relative overflow-hidden flex items-center gap-2 px-4 py-1.5 rounded-lg mb-1 md:mb-0"
-                  style={{
-                    background: turnTimerSeconds <= 3
-                      ? "oklch(0.45 0.25 30 / 0.3)"
-                      : turnTimerSeconds <= 5
-                        ? "oklch(0.55 0.20 60 / 0.2)"
-                        : "oklch(0.30 0.05 85 / 0.3)",
-                    border: `1px solid ${
-                      turnTimerSeconds <= 3
-                        ? "oklch(0.65 0.25 30 / 0.5)"
-                        : turnTimerSeconds <= 5
-                          ? "oklch(0.65 0.20 60 / 0.4)"
-                          : "oklch(0.60 0.10 85 / 0.3)"
-                    }`,
-                  }}
-                >
-                  <motion.span
-                    animate={turnTimerSeconds <= 3 ? { scale: [1, 1.2, 1] } : {}}
-                    transition={{ duration: 0.5, repeat: Infinity }}
-                    className="text-lg font-black tabular-nums"
-                    style={{
-                      fontFamily: "var(--font-heading)",
-                      color: turnTimerSeconds <= 3
-                        ? "oklch(0.80 0.25 30)"
-                        : turnTimerSeconds <= 5
-                          ? "oklch(0.80 0.20 60)"
-                          : "oklch(0.80 0.12 85)",
-                    }}
-                  >
-                    {turnTimerSeconds}s
-                  </motion.span>
-                  <span className="text-xs font-bold" style={{
-                    fontFamily: "var(--font-body)",
-                    color: turnTimerSeconds <= 3 ? "oklch(0.70 0.20 30)" : "oklch(0.65 0.08 85)",
-                  }}>
-                    {turnTimerSeconds <= 3 ? "The cathedral grows impatient." : "A sinner has sealed their fate. Your move."}
-                  </span>
-                  {/* Progress bar */}
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-lg overflow-hidden">
-                    {/* scaleX, not width: this re-animates every second for
-                        the whole countdown, and width forces layout each frame. */}
-                    <motion.div
-                      className="h-full w-full origin-left"
-                      style={{
-                        background: turnTimerSeconds <= 3
-                          ? "oklch(0.70 0.25 30)"
-                          : "oklch(0.70 0.15 85)",
-                      }}
-                      initial={{ scaleX: 1 }}
-                      animate={{ scaleX: turnTimerSeconds / configuredTimer }}
-                      transition={{ duration: 1, ease: "linear" }}
-                    />
-                  </div>
-                </motion.div>
-              )}
-              {/* Step indicator for card → target flow */}
-              {selectedCards.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm whitespace-nowrap text-candle/50 [@media(max-height:539px)]:hidden"
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-candle/20 text-candle text-xs font-black">1</span>
-                  <span>Choose your sins</span>
-                  <span className="text-candle/20 mx-1">→</span>
-                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-candle/10 text-candle/30 text-xs font-black">2</span>
-                  <span className="text-candle/30">Mark the damned</span>
-                  <span className="text-candle/20 mx-1">→</span>
-                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-candle/10 text-candle/30 text-xs font-black">3</span>
-                  <span className="text-candle/30">Seal fate</span>
-                </motion.div>
-              )}
-              {selectedCards.length > 0 && (() => {
-                const anyNeedsTarget = selectedCards.some(s => {
-                  const c = CARD_MAP[s.cardId];
-                  if (!c) return false;
-                  const needs = c.effects.some(e => e.targetMode === "single" || e.targetMode === "duo");
-                  return needs && !s.targetPlayerId;
-                });
-                const allHaveTargets = !anyNeedsTarget;
-                return (
-                  <div className="flex flex-col items-center gap-1">
-                    <div className="text-sm md:text-base text-candle/80 font-bold" style={{ fontFamily: "var(--font-heading)" }}>
-                      {selectedCards.length} sin{selectedCards.length !== 1 ? "s" : ""} {"\u00B7"} {energyRemaining} corruption remaining
-                    </div>
-                    {/* Step indicator — highlight current step */}
-                    <div className="flex items-center gap-2 text-xs" style={{ fontFamily: "var(--font-body)" }}>
-                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-candle/20 text-candle text-[10px] font-black">✓</span>
-                      <span className="text-candle/40">Sins</span>
-                      <span className="text-candle/20">→</span>
-                      <span className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-black ${anyNeedsTarget ? 'bg-amber-500/30 text-amber-400 animate-pulse' : 'bg-candle/20 text-candle'}`}>{allHaveTargets ? '✓' : '2'}</span>
-                      <span className={anyNeedsTarget ? 'text-amber-400 font-bold' : 'text-candle/40'}>Damned</span>
-                      <span className="text-candle/20">→</span>
-                      <span className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-black ${allHaveTargets ? 'bg-candle/20 text-candle' : 'bg-candle/10 text-candle/30'}`}>3</span>
-                      <span className={allHaveTargets ? 'text-candle/60' : 'text-candle/30'}>Seal fate</span>
-                    </div>
-                    {/* Warning: cards without targets will be skipped */}
-                    {anyNeedsTarget && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold"
-                        style={{
-                          background: "oklch(0.55 0.20 50 / 0.15)",
-                          color: "oklch(0.80 0.18 50)",
-                          border: "1px solid oklch(0.55 0.20 50 / 0.3)",
-                          fontFamily: "var(--font-body)",
-                        }}
-                      >
-                        <span>⚠</span>
-                        <span>Mark the damned. Sins without targets are wasted prayers.</span>
-                      </motion.div>
-                    )}
-                  </div>
-                );
-              })()}
-              <div className="flex justify-center gap-2 md:gap-3">
-                <motion.button
-                  data-tutorial="lock-in-btn"
-                  whileHover={{ scale: 1.08, boxShadow: "0 0 24px oklch(0.75 0.15 85 / 0.4)" }}
-                  whileTap={{ scale: 0.95 }}
-                  className="relative px-6 md:px-10 py-3 md:py-3 rounded-lg text-base md:text-lg font-black uppercase tracking-wider disabled:opacity-50"
-                  style={{
-                    fontFamily: "var(--font-heading)",
-                    background: selectedCards.length > 0
-                      ? "linear-gradient(135deg, oklch(0.75 0.15 85), oklch(0.65 0.18 70))"
-                      : "linear-gradient(135deg, oklch(0.35 0.05 85), oklch(0.30 0.04 70))",
-                    color: selectedCards.length > 0 ? "oklch(0.10 0.02 70)" : "oklch(0.60 0.05 70)",
-                    border: `2px solid oklch(0.80 0.12 85 / ${selectedCards.length > 0 ? 0.6 : 0.2})`,
-                    textShadow: selectedCards.length > 0 ? "0 1px 0 oklch(0.85 0.10 85 / 0.3)" : "none",
-                  }}
-                  onClick={handleLockIn}
-                  disabled={isLockingIn || selectedCards.length === 0}
-                >
-                  {selectedCards.length > 0 && !isLockingIn && (
-                    <GlowPulse shadow="0 0 20px oklch(0.75 0.15 85 / 0.4)" min={0.4} />
-                  )}
-                  {isLockingIn ? "SEALING..." : `SEAL FATE${selectedCards.length > 0 ? ` (${selectedCards.length})` : ""}`}
-                </motion.button>
-                <motion.button
-                  data-tutorial="pass-btn"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`relative px-5 md:px-8 py-3 md:py-3 rounded-lg border-2 text-base md:text-lg font-bold uppercase tracking-wide transition-all ${
-                    !canAffordAnyCard && selectedCards.length === 0
-                      ? "border-candle/50 text-candle"
-                      : "border-border/40 text-muted-foreground hover:border-border/60 hover:text-foreground"
-                  }`}
-                  style={{ fontFamily: "var(--font-heading)" }}
-                  onClick={handlePassLockIn}
-                  disabled={isLockingIn}
-                >
-                  {!canAffordAnyCard && selectedCards.length === 0 && !isLockingIn && (
-                    // Nothing affordable: Abstain is the only move, so it breathes.
-                    <GlowPulse
-                      shadow="0 0 21px oklch(0.75 0.15 85 / 0.5), inset 0 0 8px oklch(0.75 0.15 85 / 0.1), inset 0 0 0 2px oklch(0.75 0.15 85 / 0.45)"
-                      min={0.3}
-                    />
-                  )}
-                  {isLockingIn ? "..." : "ABSTAIN"}
-                </motion.button>
-                {/* Brandbook narrator hint when corruption runs dry */}
-                {!canAffordAnyCard && selectedCards.length === 0 && (
-                  <motion.p
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs text-center mt-1"
-                    style={{
-                      fontFamily: "var(--font-narrator, 'Uncial Antiqua', serif)",
-                      color: "oklch(0.75 0.15 85 / 0.45)",
-                    }}
-                  >
-                    Your corruption runs dry...
-                  </motion.p>
-                )}
+                  className="h-full w-full origin-left"
+                  style={{ background: turnTimerSeconds <= 5 ? "oklch(0.70 0.25 30)" : "oklch(0.70 0.15 85)" }}
+                  initial={{ scaleX: 1 }}
+                  animate={{ scaleX: turnTimerSeconds / configuredTimer }}
+                  transition={{ duration: 1, ease: "linear" }}
+                />
               </div>
-            </motion.div>
+            </div>
           )}
-          {!isMyTurn && myPlayer?.isAlive && (
-            <motion.p
-              animate={{ opacity: [0.4, 0.8, 0.4] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="text-center text-base text-muted-foreground/60 py-2"
-              style={{ fontFamily: "var(--font-body)" }}
+
+          {myPlayer?.isAlive && (
+            <p
+              className={`text-sm board:text-base text-center ${statusLine.urgent ? "font-bold" : ""}`}
+              style={{ fontFamily: "var(--font-body)", color: statusLine.urgent ? "oklch(0.82 0.16 70)" : "oklch(0.8 0.03 80 / 0.6)" }}
             >
-              {(turnPhase === "resolution" || turnPhase === "round_end" || isShowingResolution)
-                ? "The cathedral tallies the cost."
-                : hasLockedIn
-                  ? "Your fate is sealed. The others still deliberate."
-                  : "Pick your cards, sinner."}
-            </motion.p>
+              {statusLine.text}
+            </p>
+          )}
+
+          {isMyTurn && (
+            <div className="flex justify-center gap-2 board:gap-3">
+              <motion.button
+                data-tutorial="lock-in-btn"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                className="relative px-6 board:px-9 py-2.5 rounded-lg text-base board:text-lg font-black uppercase tracking-wider disabled:opacity-50"
+                style={{
+                  fontFamily: "var(--font-heading)",
+                  background: selectedCards.length > 0
+                    ? "linear-gradient(135deg, oklch(0.75 0.15 85), oklch(0.65 0.18 70))"
+                    : "oklch(0.30 0.04 75)",
+                  color: selectedCards.length > 0 ? "oklch(0.10 0.02 70)" : "oklch(0.60 0.05 70)",
+                }}
+                onClick={handleLockIn}
+                disabled={isLockingIn || selectedCards.length === 0}
+              >
+                {selectedCards.length > 0 && !isLockingIn && (
+                  <GlowPulse shadow="0 0 20px oklch(0.75 0.15 85 / 0.4)" min={0.4} />
+                )}
+                {isLockingIn ? "Sealing…" : "Seal fate"}
+              </motion.button>
+              <motion.button
+                data-tutorial="pass-btn"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                className={`relative px-5 board:px-7 py-2.5 rounded-lg border text-base board:text-lg font-bold uppercase tracking-wide transition-colors ${
+                  !canAffordAnyCard && selectedCards.length === 0
+                    ? "border-candle/60 text-candle"
+                    : "border-white/15 text-muted-foreground hover:text-foreground"
+                }`}
+                style={{ fontFamily: "var(--font-heading)" }}
+                onClick={handlePassLockIn}
+                disabled={isLockingIn}
+              >
+                {!canAffordAnyCard && selectedCards.length === 0 && !isLockingIn && (
+                  // Nothing affordable: Abstain is the only move, so it breathes.
+                  <GlowPulse shadow="0 0 18px oklch(0.75 0.15 85 / 0.5), inset 0 0 0 1px oklch(0.75 0.15 85 / 0.5)" min={0.3} />
+                )}
+                Abstain
+              </motion.button>
+            </div>
           )}
         </div>
 
@@ -1740,12 +1362,6 @@ export default function GameBoard() {
                   <div
                     className="relative"
                     data-card-id={card.id}
-                    ref={(el) => {
-                      const lastSel = selectedCards[selectedCards.length - 1];
-                      if (lastSel && lastSel.cardId === card.id) {
-                        tracerSourceRef.current = el;
-                      }
-                    }}
                     onMouseEnter={(e) => {
                       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
                       const rect = e.currentTarget.getBoundingClientRect();
@@ -1761,7 +1377,6 @@ export default function GameBoard() {
                   >
                     <GameCard
                       card={card}
-                      currentRound={gameState.currentRound}
                       isPlayable={isMyTurn}
                       isSelected={selectedCards.some(s => s.cardId === card.id)}
                       onClick={() => toggleCardSelection(card.id)}
@@ -1772,26 +1387,6 @@ export default function GameBoard() {
                         {selectedCards.findIndex(s => s.cardId === card.id) + 1}
                       </div>
                     )}
-                    {/* Target avatar overlay — bottom-left of selected cards */}
-                    {selectedCards.some(s => s.cardId === card.id) && (() => {
-                      const info = getCardTargetInfo(card.id);
-                      if (!info.needsTarget && !info.isSelf && !info.targetSin && !info.isAoe && !info.isDuo) return null;
-                      return (
-                        <div className="absolute -bottom-3 -left-2 z-20">
-                          <TargetAvatarBadge
-                            targetSin={info.targetSin || undefined}
-                            targetName={info.targetName}
-                            isSelf={info.isSelf}
-                            ownSin={mySin}
-                            needsTarget={info.needsTarget}
-                            isAoe={info.isAoe}
-                            isDuo={info.isDuo}
-                            targets={info.targets}
-                            size="md"
-                          />
-                        </div>
-                      );
-                    })()}
                   </div>
                 </motion.div>
               ))}
@@ -1801,15 +1396,6 @@ export default function GameBoard() {
           {/* Mobile hand — compact thumbnails */}
           <div className="board:hidden">
             <div className="flex items-end gap-1.5 overflow-x-auto pb-1 scrollbar-thin px-2 pr-4" style={{ WebkitOverflowScrolling: 'touch' }}>
-              {myPlayer && (
-                <DeckPile
-                  sin={(myPlayer.chosenSin as SinType) || "wrath"}
-                  deckSize={myPlayer.deckSize}
-                  discardSize={myPlayer.discardSize}
-                  handSize={myCards.length}
-                  isMyTurn={isMyTurn}
-                />
-              )}
               <AnimatePresence>
                 {myCards.map((card, i) => (
                   <motion.div
@@ -1850,26 +1436,6 @@ export default function GameBoard() {
                           {selectedCards.findIndex(s => s.cardId === card.id) + 1}
                         </div>
                       )}
-                      {/* Target avatar overlay — bottom-left of selected mobile cards */}
-                      {selectedCards.some(s => s.cardId === card.id) && (() => {
-                        const info = getCardTargetInfo(card.id);
-                        if (!info.needsTarget && !info.isSelf && !info.targetSin && !info.isAoe && !info.isDuo) return null;
-                        return (
-                          <div className="absolute -bottom-2 -left-1.5 z-20">
-                            <TargetAvatarBadge
-                              targetSin={info.targetSin || undefined}
-                              targetName={info.targetName}
-                              isSelf={info.isSelf}
-                              ownSin={mySin}
-                              needsTarget={info.needsTarget}
-                              isAoe={info.isAoe}
-                              isDuo={info.isDuo}
-                              targets={info.targets}
-                              size="sm"
-                            />
-                          </div>
-                        );
-                      })()}
                     </div>
                   </motion.div>
                 ))}
@@ -1990,318 +1556,3 @@ export default function GameBoard() {
     </>
   );
 }
-
-interface PlayerPanelProps {
-  player: PlayerState;
-  isCurrentTurn: boolean;
-  isTargetable: boolean;
-  isSelected: boolean;
-  onSelect: () => void;
-  activeEffects: any[];
-  currentRound: number;
-  isMe?: boolean;
-  position?: "north" | "south" | "east" | "west";
-  compact?: boolean;
-}
-
-
-const PlayerPanel = memo(function PlayerPanel({
-  player,
-  isCurrentTurn,
-  isTargetable,
-  isSelected,
-  onSelect,
-  activeEffects,
-  currentRound,
-  isMe,
-  position,
-  compact,
-}: PlayerPanelProps) {
-  const sinColor = getSinCssVar(player.chosenSin || "wrath");
-  const hpPercent = player.maxHp > 0 ? (player.currentHp / player.maxHp) * 100 : 0;
-  const playerIsBot = isBot(player.id);
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Feature: HP-reactive avatar (shake + desaturate on damage)
-  const prevHpRef = useRef(player.currentHp);
-  const [hpFlash, setHpFlash] = useState(false);
-  useEffect(() => {
-    if (player.currentHp < prevHpRef.current && player.isAlive) {
-      setHpFlash(true);
-      setTimeout(() => setHpFlash(false), 400);
-    }
-    prevHpRef.current = player.currentHp;
-  }, [player.currentHp, player.isAlive]);
-
-  // Portrait filter: dims + reddens at low HP, glows at high HP
-  const portraitFilter = (() => {
-    if (!player.isAlive) return "grayscale(1) brightness(0.3)";
-    if (hpFlash) return "brightness(2) saturate(3)";
-    if (hpPercent < 20) return "sepia(0.5) saturate(0.6) brightness(0.7) hue-rotate(330deg)";
-    if (hpPercent < 40) return "sepia(0.2) brightness(0.85)";
-    if (hpPercent > 70) return `drop-shadow(0 0 6px ${sinColor})`;
-    return "none";
-  })();
-
-  const shieldValue = activeEffects
-    .filter((e) => e.effectType === "shield_gain")
-    .reduce((sum, e) => sum + Math.round(getCompoundTickValue(e.baseValue, e.compoundPattern || "standard", e.currentTick || 0)), 0);
-
-  const shieldPercent = player.maxHp > 0 ? Math.min((shieldValue / player.maxHp) * 100, 100) : 0;
-
-  // Show all effects, not just 3
-  const allEffects = activeEffects;
-  const collapsedEffects = activeEffects.slice(0, compact ? 2 : 4);
-  const hiddenEffectsCount = Math.max(0, activeEffects.length - (compact ? 2 : 4));
-
-  // Display name: show full name on hover, truncate otherwise
-  const displayName = player.username + (playerIsBot ? " (BOT)" : "");
-
-  return (
-    <motion.div
-      data-player-id={player.id}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      whileHover={isTargetable ? { scale: 1.04 } : { scale: 1.02 }}
-      whileTap={isTargetable ? { scale: 0.97 } : {}}
-      onClick={isTargetable ? onSelect : undefined}
-      animate={{
-        width: isHovered && !compact ? 340 : compact ? 200 : 280,
-      }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className={`
-        rounded-lg relative overflow-visible
-        ${compact ? "p-3" : "p-4"}
-        ${!player.isAlive ? "opacity-30 grayscale" : ""}
-        ${isTargetable && player.isAlive ? "cursor-pointer" : ""}
-        transition-colors duration-300
-      `}
-      style={{
-        background: isMe 
-          ? 'linear-gradient(135deg, oklch(0.14 0.02 70 / 0.9), oklch(0.10 0.01 70 / 0.8))'
-          : 'linear-gradient(135deg, oklch(0.12 0.01 280 / 0.8), oklch(0.08 0.005 280 / 0.7))',
-        border: isTargetable && player.isAlive 
-          ? `2px solid ${sinColor}` 
-          : isCurrentTurn 
-            ? '2px solid oklch(0.75 0.12 70 / 0.4)'
-            : isMe 
-              ? '2px solid oklch(0.75 0.12 70 / 0.25)'
-              : '2px solid oklch(0.3 0.02 280 / 0.3)',
-        boxShadow: isHovered
-          ? `0 8px 24px oklch(0 0 0 / 0.4), inset 0 1px 0 oklch(0.4 0.05 70 / 0.15)${isTargetable && player.isAlive ? `, 0 0 20px ${sinColor}40` : ''}`
-          : isTargetable && player.isAlive 
-            ? `0 0 20px ${sinColor}40, inset 0 1px 0 oklch(0.4 0.05 70 / 0.1)` 
-            : isMe 
-              ? 'inset 0 1px 0 oklch(0.4 0.05 70 / 0.15), 0 4px 12px oklch(0 0 0 / 0.3)'
-              : 'inset 0 1px 0 oklch(0.3 0.02 280 / 0.1), 0 2px 8px oklch(0 0 0 / 0.2)',
-        backdropFilter: 'blur(8px)',
-        zIndex: isHovered ? 30 : 1,
-      }}
-    >
-      {/* Stone texture overlay */}
-      {player.isAlive && (
-        <div className="absolute inset-0 opacity-[0.04] rounded-lg" style={{ 
-          backgroundColor: sinColor,
-          backgroundImage: 'radial-gradient(circle at 30% 20%, oklch(1 0 0 / 0.03), transparent 60%)'
-        }} />
-      )}
-
-      {/* Active turn glow */}
-      {isCurrentTurn && player.isAlive && (
-        <motion.div
-          className="absolute inset-0 rounded-lg"
-          animate={{ opacity: [0.05, 0.2, 0.05] }}
-          transition={{ duration: 2.5, repeat: Infinity }}
-          style={{ boxShadow: 'inset 0 0 25px oklch(0.75 0.12 70 / 0.2)' }}
-        />
-      )}
-
-      <div className="relative z-10">
-        {/* Avatar + Name Row */}
-        <div className="flex items-center gap-2.5 mb-2.5">
-          <div 
-            className={`${compact ? "w-10 h-10" : isHovered ? "w-16 h-16" : "w-14 h-14"} rounded-full overflow-hidden border-2 flex-shrink-0 transition-all duration-200`} 
-            style={{ borderColor: sinColor }}
-          >
-            <motion.img
-              src={FACTION_PORTRAITS[player.chosenSin as SinType]}
-              alt={player.chosenSin || ""}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              animate={hpFlash ? { x: [-2, 2, -2, 0], scale: [1, 1.05, 1] } : {}}
-              transition={{ duration: 0.3 }}
-              style={{ filter: portraitFilter, transition: "filter 0.4s ease" }}
-            />
-          </div>
-          
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`${compact ? "text-sm" : isHovered ? "text-xl" : "text-lg"} font-bold text-foreground transition-all duration-200 ${isHovered ? '' : 'truncate'}`}
-                style={{ 
-                  fontFamily: "var(--font-heading)",
-                  textDecoration: !player.isAlive ? "line-through" : "none",
-                  wordBreak: isHovered ? 'break-word' : undefined,
-                }}
-                title={displayName}
-              >
-                {displayName}
-              </span>
-              {isMe && (
-                <span 
-                  className="text-candle/70 ml-1 text-sm font-bold flex-shrink-0 px-1.5 py-0.5 rounded-full"
-                  style={{ background: 'oklch(0.75 0.12 70 / 0.12)', border: '1px solid oklch(0.75 0.12 70 / 0.2)' }}
-                >
-                  YOU
-                </span>
-              )}
-            </div>
-            
-            {/* Sin name + Passive tooltip */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  className="text-sm font-medium uppercase tracking-wider opacity-60 cursor-help inline-flex items-center gap-1"
-                  style={{ fontFamily: "var(--font-heading)", color: sinColor }}
-                >
-                  {player.chosenSin || "unknown"}
-                  {player.chosenSin && PASSIVE_INFO[player.chosenSin as SinType] && (
-                    <span className="opacity-80 text-[10px]">ⓘ</span>
-                  )}
-                </span>
-              </TooltipTrigger>
-              {player.chosenSin && PASSIVE_INFO[player.chosenSin as SinType] && (
-                <TooltipContent
-                  side="bottom"
-                  sideOffset={4}
-                  className="max-w-[240px] p-3 rounded-lg border border-border/50"
-                  style={{ background: 'oklch(0.12 0.02 280 / 0.95)', backdropFilter: 'blur(12px)' }}
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-sm">{PASSIVE_INFO[player.chosenSin as SinType].icon}</span>
-                    <span className="text-sm font-black uppercase tracking-wider" style={{ color: sinColor, fontFamily: 'var(--font-heading)' }}>
-                      {PASSIVE_INFO[player.chosenSin as SinType].name}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {PASSIVE_INFO[player.chosenSin as SinType].description}
-                  </p>
-                </TooltipContent>
-              )}
-            </Tooltip>
-
-            {player.isAlive && player.hasLockedIn && (
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <div className="w-2 h-2 rounded-full bg-candle/80" />
-                <span className="text-xs text-candle/70 font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
-                  Locked In
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* HP Bar — larger and more readable */}
-          <div className="flex items-center gap-2.5 mb-2">
-          <div className={`relative flex-1 ${compact ? "h-5" : "h-8"} bg-muted/50 rounded-full overflow-hidden`}>
-            <motion.div
-              animate={{ width: `${hpPercent}%` }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className={`absolute inset-y-0 left-0 rounded-full ${
-                hpPercent > 60 ? "bg-green-500" : hpPercent > 30 ? "bg-yellow-500" : "bg-red-500"
-              }`}
-            />
-            {shieldValue > 0 && (
-              <motion.div
-                animate={{ width: `${Math.min(shieldPercent, 100 - hpPercent)}%` }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="absolute inset-y-0 bg-cyan-400/70 rounded-full"
-                style={{ left: `${hpPercent}%` }}
-              />
-            )}
-            {/* HP text inside the bar */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-sm font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" style={{ fontFamily: "var(--font-heading)" }}>
-                {player.currentHp}/{player.maxHp}
-                {shieldValue > 0 && <span className="text-cyan-300 ml-1">+{shieldValue}</span>}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Energy Orbs */}
-        {player.isAlive && (
-          <EnergyOrbs
-            current={player.currentEnergy}
-            max={MAX_ENERGY}
-            sinColor={sinColor}
-            bonusEnergy={player.bonusEnergy}
-          />
-        )}
-
-        {/* Passive Ability Reminder — always visible */}
-        {player.chosenSin && player.isAlive && (
-          <div className="mt-1">
-            <PassiveReminder
-              sin={player.chosenSin as SinType}
-              mode={isTargetable ? "targeting" : "badge"}
-              isSelf={isMe}
-            />
-          </div>
-        )}
-
-        {/* Active Effects Dashboard — net HP change per round */}
-        {player.isAlive && (
-          <div className="mt-1">
-            <ActiveEffectsDashboard
-              player={player}
-              activeEffects={activeEffects}
-              currentRound={currentRound}
-              isCompact={compact}
-            />
-          </div>
-        )}
-
-        {/* Effect Badges — show more on hover */}
-        {allEffects.length > 0 && (
-          <div className="flex gap-1 flex-wrap mt-1">
-            {(isHovered ? allEffects : collapsedEffects).map((effect, i) => (
-              <EffectBadge
-                key={`${effect.cardId}-${effect.effectType}-${i}`}
-                effect={effect}
-                currentRound={currentRound}
-                compact={compact}
-              />
-            ))}
-            {!isHovered && hiddenEffectsCount > 0 && (
-              <div className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-border/30 bg-background/20">
-                <span className="text-sm text-muted-foreground font-bold" style={{ fontFamily: "var(--font-heading)" }}>
-                  +{hiddenEffectsCount}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Target indicator */}
-        {isTargetable && (
-          <motion.div
-            animate={{ opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 1, repeat: Infinity }}
-            className="mt-2 text-center"
-          >
-            <span 
-              className={`${compact ? "text-xs" : "text-sm"} font-bold uppercase tracking-wider`} 
-              style={{ 
-                fontFamily: "var(--font-heading)",
-                color: sinColor 
-              }}
-            >
-        TARGET
-          </span>
-          </motion.div>
-        )}
-      </div>
-    </motion.div>
-  );
-});
