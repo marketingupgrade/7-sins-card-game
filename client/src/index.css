@@ -1044,46 +1044,37 @@ textarea:focus-visible {
   margin: 2rem 0;
 }
 
+/* ── Sin bars: motion for the painted compound bars (SinBar.tsx) ──
+   Off by default. A chart moves only while it is live (selected, revealed,
+   opened) or its card is hovered with a mouse, so a hand never animates as
+   a whole. Only opacity and transform move: the paintings are not redrawn. */
+.sb-burn { opacity: 0.25; }
+.sb-halo { opacity: 0.2; }
+.sb-embers { display: none; }
+.sb-embers i { position: absolute; top: 12%; width: 2px; height: 2px; border-radius: 50%; background: currentColor; box-shadow: 0 0 4px 1px currentColor; opacity: 0; }
+.sb-embers i:nth-child(1) { left: 28%; --drift: -5px; }
+.sb-embers i:nth-child(2) { left: 52%; --drift: 4px; animation-delay: -0.9s; }
+.sb-embers i:nth-child(3) { left: 70%; --drift: 7px; animation-delay: -1.7s; }
+@keyframes sb-ember { 0% { transform: translate(0, 6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--drift), -20px); opacity: 0; } }
+/* Each sin burns at its own pace: fire flickers, a heart beats, a candle sleeps. */
+@keyframes sb-flicker { 0%, 100% { opacity: 0.3; } 18% { opacity: 0.85; } 34% { opacity: 0.45; } 55% { opacity: 1; } 72% { opacity: 0.5; } }
+@keyframes sb-beat { 0%, 45%, 100% { opacity: 0.2; } 12%, 32% { opacity: 1; } 22% { opacity: 0.5; } }
+@keyframes sb-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes sb-land { 0% { transform: scale(1.25, 0.2); } 55% { transform: scale(0.9, 1.14); } 100% { transform: scale(1, 1); } }
+.sb-land { transform-origin: 50% 100%; animation: sb-land 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.sin-bars[data-live] .sb-burn { animation: sb-pulse 2.6s ease-in-out infinite; }
+.sin-bars[data-live] [data-sin-bar="wrath"] .sb-burn { animation: sb-flicker 1.1s linear infinite; }
+.sin-bars[data-live] [data-sin-bar="gluttony"] .sb-burn { animation: sb-flicker 1.9s linear infinite; }
+.sin-bars[data-live] [data-sin-bar="lust"] .sb-burn { animation: sb-beat 1.3s ease-in-out infinite; }
+.sin-bars[data-live] [data-sin-bar="sloth"] .sb-burn { animation-duration: 4.4s; }
+.sin-bars[data-live] .sb-embers { display: block; }
+.sin-bars[data-live] .sb-embers i { animation-name: sb-ember; animation-duration: 2.6s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+
 /* ─── Reduced motion ─────────────────────────────────────────────────
    Honour the OS setting for every CSS keyframe/transition (ember drift,
    shimmer, glow-breathe, damage-shake…). Framer-driven motion
    is handled by lib/reducedMotion.ts. Loops stop on their first frame's
    end state rather than disappearing. */
-/* ── Sin bars: motion for the drawn compound bars (SinBar.tsx) ──
-   Off by default. A chart moves only while it is live (selected, revealed,
-   opened) or its card is hovered with a mouse, so a hand never animates as
-   a whole. */
-.sin-bars svg * { transform-box: fill-box; }
-.sb-flick, .sb-breathe, .sb-sway { transform-origin: 50% 100%; }
-.sb-glint, .sb-beat, .sb-chomp, .sb-ember { transform-origin: 50% 50%; }
-.sb-drip { transform-origin: 50% 0; }
-@keyframes sb-flick {
-  0%, 100% { transform: scale(1, 1) skewX(0deg); }
-  25% { transform: scale(0.96, 1.05) skewX(-3deg); }
-  50% { transform: scale(1.03, 0.94) skewX(2deg); }
-  75% { transform: scale(0.98, 1.03) skewX(4deg); }
-}
-@keyframes sb-glint { 0%, 62%, 100% { transform: scale(0.35) rotate(0deg); opacity: 0.25; } 78% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
-@keyframes sb-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes sb-beat { 0%, 45%, 100% { transform: scale(1); } 12%, 32% { transform: scale(1.18); } 22% { transform: scale(1.02); } }
-@keyframes sb-chomp { 0%, 55%, 100% { transform: scaleY(1); } 70% { transform: scaleY(0.4); } 80% { transform: scaleY(1.06); } 90% { transform: scaleY(0.55); } }
-@keyframes sb-drip { 0%, 100% { transform: scaleY(0.75); } 60% { transform: scaleY(1.2); } }
-@keyframes sb-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, 0.965); } }
-@keyframes sb-rise { 0% { transform: translateY(3px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
-@keyframes sb-ember { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-@keyframes sb-land { 0% { transform: scale(1.25, 0.2); } 55% { transform: scale(0.9, 1.14); } 100% { transform: scale(1, 1); } }
-.sb-land { transform-origin: 50% 100%; animation: sb-land 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.sin-bars[data-live] :is(.sb-flick) { animation: sb-flick 0.9s ease-in-out infinite; }
-.sin-bars[data-live] .sb-late { animation-duration: 0.7s; animation-delay: -0.3s; }
-.sin-bars[data-live] .sb-glint { animation: sb-glint 2.2s ease-in-out infinite; }
-.sin-bars[data-live] .sb-sway { animation: sb-sway 2.6s ease-in-out infinite; }
-.sin-bars[data-live] .sb-beat { animation: sb-beat 1.3s ease-in-out infinite; }
-.sin-bars[data-live] .sb-chomp { animation: sb-chomp 1.9s ease-in-out infinite; }
-.sin-bars[data-live] .sb-drip { animation: sb-drip 2.4s ease-in-out infinite; }
-.sin-bars[data-live] .sb-breathe { animation: sb-breathe 3.6s ease-in-out infinite; }
-.sin-bars[data-live] .sb-rise { animation: sb-rise 2.4s ease-out infinite; }
-.sin-bars[data-live] .sb-ember { animation: sb-ember 1.6s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

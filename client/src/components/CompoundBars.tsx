@@ -12,13 +12,13 @@
  * Bars animate their height: they are a few px wide and only change when
  * the game state or the selection does, so the layout cost is nil.
  *
- * On a card, `sin` draws the bars as that sin (flames for Wrath, coin
- * stacks for Greed...): see SinBar. Those move only while `live`, which is
+ * On a card, `sin` paints the bars as that sin (burning obsidian for
+ * Wrath, a clawed-at hoard for Greed...): see SinBar. Those move only while `live`, which is
  * for the one card in focus, never for a whole hand.
  */
-import { memo, useId } from "react";
+import { memo } from "react";
 import type { SinName } from "@/lib/sinColors";
-import SinBar, { SinBarDefs, SIN_BAR_GLOW, SIN_BAR_TEXT } from "./SinBar";
+import SinBar, { SIN_BAR_GLOW, SIN_BAR_TEXT } from "./SinBar";
 
 export type BarTone = "harm" | "help" | "ward" | "neutral";
 
@@ -61,9 +61,9 @@ interface CompoundBarsProps {
   barWidth?: number;
   /** How many leading bars have landed; the rest are drawn faint. Default: all. */
   lit?: number;
-  /** Draw the bars as this sin (cards; `pending` does not apply). Without it they take the tone's plain colour. */
+  /** Paint the bars as this sin (cards; `pending` does not apply). Without it they take the tone's plain colour. */
   sin?: SinName;
-  /** Let the sin's drawing move. One chart at a time. */
+  /** Let the sin's painting burn. One chart at a time. */
   live?: boolean;
   /** Room for the whole chart in px: columns narrow to fit it. */
   fit?: number;
@@ -88,7 +88,6 @@ const CompoundBars = memo(function CompoundBars({
   className = "",
 }: CompoundBarsProps) {
   const sz = SIZES[size];
-  const uid = `sb${useId().replace(/\W/g, "")}`;
   const n = Math.max(1, values.length);
   const colWidth = wantedCol && fit ? Math.min(wantedCol, Math.floor((fit - sz.gap * (n - 1)) / n)) : wantedCol;
   const barWidth = colWidth ? Math.min(wantedBar, colWidth) : wantedBar;
@@ -105,7 +104,6 @@ const CompoundBars = memo(function CompoundBars({
         ...(sin ? { backgroundImage: `radial-gradient(ellipse 50% 80% at 50% 100%, ${SIN_BAR_GLOW[sin]}, transparent)` } : null),
       }}
     >
-      {sin && <SinBarDefs sin={sin} uid={uid} height={height} />}
       {totals.map((total, i) => {
         const base = values[i];
         const add = pending?.[i] ?? 0;
@@ -146,7 +144,7 @@ const CompoundBars = memo(function CompoundBars({
               {sin ? (
                 h > 0 && (
                   <div className={lit !== undefined && i < lit ? "sb-land" : undefined}>
-                    <SinBar sin={sin} uid={uid} w={barWidth} h={h} seed={i} peak={i === totals.length - 1 && mag === max} />
+                    <SinBar sin={sin} w={barWidth} h={h} seed={i} peak={i === totals.length - 1 && mag === max} />
                   </div>
                 )
               ) : (
