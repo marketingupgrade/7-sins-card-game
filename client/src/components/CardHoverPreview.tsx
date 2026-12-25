@@ -11,8 +11,8 @@ import type { CardDefinition, CompoundPattern } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { getCardTargetMode } from "@/lib/targetModeUtils";
 import { effectTicks } from "@/lib/compound";
-import { EFFECT_META } from "@/lib/effectMeta";
-import CompoundBars from "./CompoundBars";
+import { TARGET_NOTE } from "@/lib/effectMeta";
+import EffectTicks from "./EffectTicks";
 
 interface CardHoverPreviewProps {
   card: CardDefinition | null;
@@ -21,42 +21,10 @@ interface CardHoverPreviewProps {
   canAfford: boolean;
 }
 
-const EFFECT_NAMES: Record<string, string> = {
-  damage: "Hurt", self_damage: "Backlash", heal_gain: "Mend", heal_steal: "Siphon Life",
-  shield_gain: "Ward", shield_steal: "Crack Ward", energy_gain: "Recharge", energy_steal: "Drain",
-  heal_block: "Cursed", shield_block: "Shatter", energy_block: "Exhaust",
-  affliction_amplify: "Intensify", affliction_transfer: "Redirect", discard_burn: "Devour",
-  energy_regen: "Sustain", draw_boost: "Insight", draw_reduction: "Fog",
-};
-
-const EFFECT_DESCS: Record<string, string> = {
-  damage: "Deals direct damage to target HP",
-  self_damage: "Deals damage to yourself as a cost",
-  heal_gain: "Restores your HP",
-  heal_steal: "Steals HP from target, healing you",
-  shield_gain: "Adds protective shield to yourself",
-  shield_steal: "Steals shield from the target",
-  energy_gain: "Restores your corruption energy",
-  energy_steal: "Steals energy from the target",
-  heal_block: "Prevents target from healing",
-  shield_block: "Prevents target from gaining shield",
-  energy_block: "Prevents target from gaining energy",
-  affliction_amplify: "Amplifies all active afflictions",
-  affliction_transfer: "Transfers your afflictions to target",
-  discard_burn: "Forces target to discard cards",
-  energy_regen: "Regenerates energy over multiple rounds",
-  draw_boost: "Draw extra cards next round",
-  draw_reduction: "Target draws fewer cards next round",
-};
-
 const PATTERN_LABELS: Record<string, { label: string; desc: string }> = {
   standard: { label: "Steady", desc: "Fibonacci growth: 1x, 1x, 2x" },
   aggressive: { label: "Volatile", desc: "Powers of 2: 1x, 2x, 4x" },
   slowburn: { label: "Patient", desc: "Slow ramp: 1x, 1x, 1x, 1x, 2x" },
-};
-
-const TARGET_LABELS: Record<string, string> = {
-  self: "Self", aoe: "All enemies", duo: "2 targets", single: "Single target",
 };
 
 const SIN_COLORS: Record<string, string> = {
@@ -191,36 +159,16 @@ export const CardHoverPreview = memo(function CardHoverPreview({
 
               {/* Effects */}
               <div className="space-y-1.5">
-                {card.effects.map((eff, i) => {
-                  return (
-                    <div key={i}>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold" style={{ color: sinColor }}>
-                            {EFFECT_NAMES[eff.type] || eff.type.replace(/_/g, " ")}
-                          </span>
-                          {eff.targetMode && (
-                            <span className="text-[10px] uppercase font-medium" style={{ color: "oklch(0.75 0.15 85 / 0.35)" }}>
-                              {TARGET_LABELS[eff.targetMode] || eff.targetMode}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] leading-snug" style={{ color: "oklch(0.75 0.15 85 / 0.45)", marginTop: 1 }}>
-                          {EFFECT_DESCS[eff.type] || ""}
-                        </p>
-                        <CompoundBars
-                          values={effectTicks(eff, pattern as CompoundPattern)}
-                          tone={EFFECT_META[eff.type].tone}
-                          size="md"
-                          height={22}
-                          colWidth={34}
-                          barWidth={24}
-                          className="mt-1"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                {card.effects.map((eff, i) => (
+                  <EffectTicks
+                    key={i}
+                    type={eff.type}
+                    values={effectTicks(eff, pattern as CompoundPattern)}
+                    note={TARGET_NOTE[eff.targetMode]}
+                    showHint
+                    columns={Math.max(...card.effects.map((e) => e.duration))}
+                  />
+                ))}
               </div>
 
               {/* Flavor text */}

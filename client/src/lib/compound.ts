@@ -67,6 +67,14 @@ export function effectTicks(effect: CardEffect, pattern: CompoundPattern): numbe
   );
 }
 
+/** The ticks of a stored effect that have yet to land, in order. */
+export function remainingTicks(effect: ActiveEffect): number[] {
+  const start = effect.currentTick ?? 0;
+  return Array.from({ length: Math.max(0, effect.durationRounds - start) }, (_, k) =>
+    getCompoundTickValue(effect.baseValue, effect.compoundPattern ?? "standard", start + k)
+  );
+}
+
 /**
  * HP changes already locked in for one player over the next `steps` rites.
  * Index 0 lands at the end of the current rite.
@@ -82,13 +90,9 @@ export function forecastActive(
     const isSource = e.sourcePlayerId === gamePlayerId && !isTarget;
     if (!isTarget && !(isSource && e.effectType === "heal_steal")) continue;
     if (!movesHp(e.effectType)) continue;
-    const pattern = e.compoundPattern ?? "standard";
-    const start = e.currentTick ?? 0;
-    for (let k = 0; k < steps; k++) {
-      const tick = start + k;
-      if (tick >= e.durationRounds) break;
-      add(out[k], e.effectType, getCompoundTickValue(e.baseValue, pattern, tick), !isTarget);
-    }
+    remainingTicks(e)
+      .slice(0, steps)
+      .forEach((value, k) => add(out[k], e.effectType, value, !isTarget));
   }
   return out;
 }

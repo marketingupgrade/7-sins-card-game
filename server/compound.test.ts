@@ -11,6 +11,7 @@ import {
   forecastPending,
   leadEffect,
   mergeForecast,
+  remainingTicks,
 } from "../client/src/lib/compound";
 
 const player = (id: string, hp = 333, alive = true): PlayerState =>
@@ -162,5 +163,17 @@ describe("mergeForecast / leadEffect", () => {
     expect(leadEffect(immolation)?.type).toBe("damage");
     const mend = card({ effects: [{ type: "heal_gain", baseValue: 5, duration: 2, targetMode: "self" }] });
     expect(leadEffect(mend)?.type).toBe("heal_gain");
+  });
+});
+
+describe("remainingTicks", () => {
+  it("lists only the ticks that have yet to land", () => {
+    expect(remainingTicks(effect({ currentTick: 1 }))).toEqual([10, 20, 40]);
+    expect(remainingTicks(effect({ currentTick: 0 }))).toEqual([5, 10, 20, 40]);
+  });
+
+  it("is empty once the effect has run out", () => {
+    expect(remainingTicks(effect({ currentTick: 4 }))).toEqual([]);
+    expect(remainingTicks(effect({ currentTick: 6 }))).toEqual([]);
   });
 });

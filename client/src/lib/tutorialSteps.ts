@@ -193,12 +193,12 @@ const GAME_STEPS: TutorialStep[] = [
     quip: "Point at someone. Preferably not yourself. Unless you're Wrath.",
   },
   {
-    id: "game-balance-sheet",
+    id: "game-forecast",
     page: "game",
-    targetSelector: "[data-tutorial='balance-sheet-btn']",
+    targetSelector: "[data-tutorial='player-panel']",
     position: "left",
-    title: "Effects Ledger",
-    body: "Click this to see all active compounding effects \u2014 who's being hit, for how much, and which tick they're on. Essential for planning your next move.",
+    title: "What's Compounding",
+    body: "Every player carries a row of bars: the HP change already locked in for the next four rites. Taller bars mean it's growing. Pick a card and its damage stacks on top, hatched, before you seal.",
     quip: "The spreadsheet of suffering. Every accountant's dream.",
   },
   {

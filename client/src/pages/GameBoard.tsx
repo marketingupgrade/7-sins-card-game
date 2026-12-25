@@ -17,7 +17,6 @@
  */
 
 import GameCard from "@/components/GameCard";
-import CompoundBalanceSheet from "@/components/CompoundBalanceSheet";
 import PlayerHud, { FORECAST_STEPS } from "@/components/PlayerHud";
 import { forecastActive, forecastPending, mergeForecast } from "@/lib/compound";
 import FitToBox from "@/components/FitToBox";
@@ -104,7 +103,6 @@ export default function GameBoard() {
   const [isLockingIn, setIsLockingIn] = useState(false);
   const [hasLockedIn, setHasLockedIn] = useState(false);
   const [hasConsumedThisRound, setHasConsumedThisRound] = useState(false);
-  const [showBalanceSheet, setShowBalanceSheet] = useState(false);
   const { setCurrentPage } = useTutorial();
 
   // The latest thing that happened (who sealed, narrator lines). Shown as
@@ -175,6 +173,9 @@ export default function GameBoard() {
   const [cachedResolutionPlayers, setCachedResolutionPlayers] = useState<PlayerState[]>([]);
   const [preResolutionPlayers, setPreResolutionPlayers] = useState<PlayerState[]>([]);
   const [isShowingResolution, setIsShowingResolution] = useState(false);
+  // The rite being revealed. The engine moves the game to the next rite before
+  // the reveal ends, so currentRound is already one ahead by then.
+  const [resolvedRound, setResolvedRound] = useState(1);
   const resolutionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // End-of-round prompt state
@@ -248,6 +249,7 @@ export default function GameBoard() {
   // player dismisses the prompt — which re-cached them and replayed the
   // round they had just watched. Keeps the last few keys only.
   const revealedPlaysRef = useRef<string[]>([]);
+  const roundNow = gameState?.currentRound ?? 1;
   const claimReveal = useCallback((plays: LockedPlay[]) => {
     const key = plays
       .map(p => `${p.playerId}:${p.cardId ?? "pass"}:${p.targetPlayerId ?? ""}`)
@@ -255,8 +257,9 @@ export default function GameBoard() {
       .join("|");
     if (revealedPlaysRef.current.includes(key)) return false;
     revealedPlaysRef.current = [...revealedPlaysRef.current.slice(-4), key];
+    setResolvedRound(roundNow);
     return true;
-  }, []);
+  }, [roundNow]);
 
   useEffect(() => {
     if (!gameState) return;
@@ -819,7 +822,7 @@ export default function GameBoard() {
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, selectedCards, addMessage, addToActionFeed, myPlayer, refetch]);
+  }, [gameId, playerId, selectedCards, addMessage, addToActionFeed, myPlayer, refetch, claimReveal]);
 
   const handlePassLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -862,7 +865,7 @@ export default function GameBoard() {
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer, refetch]);
+  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer, refetch, claimReveal]);
 
   // Keep refs in sync for turn timer auto-lock
   useEffect(() => {
@@ -1170,13 +1173,12 @@ export default function GameBoard() {
         <Suspense fallback={null}>
           <RoundEndPrompt
             isOpen={showRoundEndPrompt}
-            currentRound={gameState.currentRound}
+            resolvedRound={resolvedRound}
             onViewBattleLog={viewBattleLogFromPrompt}
             onContinue={dismissRoundEndPrompt}
-            isMobile={isMobile}
-            resolvedPlays={cachedLockedPlays}
             preResolutionPlayers={preResolutionPlayers}
-            postResolutionPlayers={gameState?.players}
+            players={gameState.players}
+            effects={gameState.activeEffects}
             currentPlayerId={playerId}
           />
         </Suspense>
@@ -1199,7 +1201,6 @@ export default function GameBoard() {
                 allEffects={gameState.activeEffects}
                 pending={pendingByPlayer[opp!.id]}
                 scaleMax={forecastScale}
-                currentRound={gameState.currentRound}
               />
             ))}
           </div>
@@ -1215,7 +1216,6 @@ export default function GameBoard() {
                 allEffects={gameState.activeEffects}
                 pending={pendingByPlayer[myPlayer.id]}
                 scaleMax={forecastScale}
-                currentRound={gameState.currentRound}
                 isMe
               />
             </div>
@@ -1395,7 +1395,7 @@ export default function GameBoard() {
 
           {/* Mobile hand — compact thumbnails */}
           <div className="board:hidden">
-            <div className="flex items-end gap-1.5 overflow-x-auto pb-1 scrollbar-thin px-2 pr-4" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex items-end gap-1.5 overflow-x-auto pt-4 pb-1 scrollbar-thin px-2 pr-4" style={{ WebkitOverflowScrolling: 'touch' }}>
               <AnimatePresence>
                 {myCards.map((card, i) => (
                   <motion.div
@@ -1450,7 +1450,8 @@ export default function GameBoard() {
         {isMobile && mobileZoomCard && (
           <MobileCardZoom
             card={CARD_MAP[mobileZoomCard]}
-            isPlayable={isMyTurn && energyRemaining >= (CARD_MAP[mobileZoomCard]?.cost ?? 0)}
+            isPlayable={isMyTurn}
+            isSelected={selectedCards.some((s) => s.cardId === mobileZoomCard)}
             canAfford={energyRemaining >= (CARD_MAP[mobileZoomCard]?.cost ?? 0)}
             onPlay={() => {
               toggleCardSelection(mobileZoomCard);
@@ -1534,15 +1535,7 @@ export default function GameBoard() {
       volume={0.12}
     />
 
-    <CompoundBalanceSheet
-        activeEffects={gameState.activeEffects}
-        players={gameState.players}
-        currentRound={gameState.currentRound}
-        isOpen={showBalanceSheet}
-        onClose={() => setShowBalanceSheet(false)}
-      />
-
-    {/* Battle Log Panel */}
+{/* Battle Log Panel */}
     <Suspense fallback={null}>
       <BattleLog
         isOpen={showLog}
