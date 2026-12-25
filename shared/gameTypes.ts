@@ -408,6 +408,10 @@ export interface PlayerState {
   hasLockedIn: boolean;
   /** Whether this player has consumed (banished) a card this round */
   consumedThisRound: boolean;
+  /** Debt, vows and pacts on this seat (shared/riteRules.ts). */
+  extras?: import("./riteRules").SeatExtras;
+  /** The offering this player sealed this rite, if any (shared/offering.ts). */
+  sealedOffering?: import("./offering").SealedOffering | null;
 }
 
 export interface ActiveEffect {

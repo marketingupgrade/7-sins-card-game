@@ -1,0 +1,291 @@
+/**
+ * The OFFERING, DEBT, VOWS and PACTS, played through the real server engine
+ * against an in-memory database.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemorySupabase } from "./testing/memorySupabase";
+
+const mem = vi.hoisted(() => ({ db: null as unknown as MemorySupabase }));
+vi.mock("./supabaseServer", () => ({ getServerSupabase: () => mem.db }));
+vi.mock("./chronicleEngine", () => ({
+  generateAndSaveRoundNarrative: async () => undefined,
+  assembleAndSaveChronicle: async () => undefined,
+}));
+
+import { getGameState, lockInCards, startGame, swearVow } from "./gameEngine";
+import { ALL_CARDS } from "../shared/cardData";
+import type { CardDefinition } from "../shared/gameTypes";
+import { curseRemaining, severSaves, severTarget, stokeAdds, stokeTarget, type Curse } from "../shared/offering";
+import {
+  BETRAYAL_MULT,
+  DEBT_BLEED,
+  DEBT_LIMIT,
+  DEBT_MARK,
+  OATHBREAKER_MARK,
+  PACT_MARK,
+  PACT_OFFER_MARK,
+  VOW_IRON_HP,
+  debtBleed,
+  seatExtrasFromRows,
+  vowOptions,
+  vowSlotsOpen,
+} from "../shared/riteRules";
+import { openVowChoices } from "../shared/riteEngine";
+
+const GAME = "game-1";
+const SEATS = ["a", "b", "c", "d"] as const;
+type Seat = (typeof SEATS)[number];
+const pid = (s: Seat) => `player-${s}`;
+const row = (s: Seat) => mem.db.table("game_players").find((p) => p.player_id === pid(s))!;
+const effects = () => mem.db.table("active_effects");
+const marker = (cardId: string, s: Seat) => effects().find((e) => e.card_id === cardId && e.target_player_id === row(s).id);
+
+/** A card whose only effect is plain damage on one rival. */
+const strike = (cost: number): CardDefinition =>
+  ALL_CARDS.find((c) => c.cost === cost && c.effects.length === 1 && c.effects[0].type === "damage" && c.effects[0].targetMode === "single" && c.effects[0].duration >= 3 && !c.skipQueue)!;
+/** A card of this cost that does nothing to its own caster. */
+const costing = (cost: number): CardDefinition =>
+  ALL_CARDS.find((c) => c.cost === cost && !c.skipQueue && c.effects.every((e) => e.targetMode !== "self" && !/steal|transfer|burn/.test(e.type)))!;
+const blast: CardDefinition = ALL_CARDS.find((c) => c.effects.length === 1 && c.effects[0].type === "damage" && c.effects[0].targetMode === "aoe")!;
+const filler: CardDefinition = ALL_CARDS.find((c) => c.cost === 0)!;
+
+async function newGame(): Promise<void> {
+  mem.db = new MemorySupabase();
+  mem.db.table("games").push({ id: GAME, status: "lobby", turn_timer_seconds: 15 });
+  SEATS.forEach((s, i) =>
+    mem.db.table("game_players").push({ id: `seat-${s}`, game_id: GAME, player_id: pid(s), seat_index: i, chosen_sin: "greed", locked_cards: [] })
+  );
+  await startGame(GAME);
+}
+
+/** Everyone seals; seats not named pass. Returns once the rite has resolved. */
+async function rite(seals: Partial<Record<Seat, Parameters<typeof lockInCards>[2] | { cards: Parameters<typeof lockInCards>[2]; extras: Parameters<typeof lockInCards>[3] }>> = {}): Promise<void> {
+  for (const s of SEATS) {
+    if (!row(s).is_alive || mem.db.table("games")[0].status !== "active") continue;
+    const seal = seals[s];
+    if (Array.isArray(seal) || !seal) await lockInCards(GAME, pid(s), seal ?? []);
+    else await lockInCards(GAME, pid(s), seal.cards, seal.extras);
+  }
+}
+
+function curseOn(target: Seat, source: Seat, more: Record<string, unknown> = {}) {
+  const added = { id: mem.db.newId(), game_id: GAME, target_player_id: row(target).id, source_player_id: row(source).id, effect_type: "damage", base_value: 20, applied_at_round: 1, duration_rounds: 4, card_id: strike(2).id, current_tick: 1, compound_pattern: "standard", ...more };
+  effects().push(added);
+  return added;
+}
+
+beforeEach(newGame);
+
+describe("the offering", () => {
+  it("fuel gives corruption that can be spent in the same rite, and the card is gone for good", async () => {
+    const card = strike(3);
+    Object.assign(row("a"), { hand: [card.id, filler.id], current_energy: 2 });
+    await rite({ a: { cards: [{ cardId: card.id, targetPlayerId: pid("b") }], extras: { offering: { cardId: filler.id, mode: "fuel" } } } });
+    expect(row("a").hand).not.toContain(filler.id);
+    expect(row("a").discard_pile).not.toContain(filler.id);
+    expect(row("a").discard_pile).toContain(card.id);
+    expect(marker(DEBT_MARK, "a")).toBeUndefined();
+  });
+
+  it("sever halves the worst curse on you", async () => {
+    const small = curseOn("a", "b", { base_value: 6 });
+    const big = curseOn("a", "c", { base_value: 20 });
+    Object.assign(row("a"), { hand: [filler.id], current_energy: 0 });
+    await lockInCards(GAME, pid("a"), [], { offering: { cardId: filler.id, mode: "sever" } });
+    expect(row("a").locked_cards[0]).toMatchObject({ offer: "sever", offerCardId: filler.id });
+    for (const seat of ["b", "c", "d"] as const) await lockInCards(GAME, pid(seat), []);
+    expect(effects().find((e) => e.id === big.id)?.base_value).toBe(10);
+    expect(effects().find((e) => e.id === small.id)?.base_value).toBe(6);
+  });
+
+  it("stoke makes your strongest curse on a rival run one rite longer", async () => {
+    const mine = curseOn("b", "a", { base_value: 12, duration_rounds: 4, current_tick: 1 });
+    Object.assign(row("a"), { hand: [filler.id] });
+    await rite({ a: { cards: [], extras: { offering: { cardId: filler.id, mode: "stoke" } } } });
+    expect(effects().find((e) => e.id === mine.id)?.duration_rounds).toBe(5);
+  });
+
+  it("refuses a sever with nothing to cut, and a card both played and offered", async () => {
+    const card = strike(1);
+    Object.assign(row("a"), { hand: [card.id, filler.id], current_energy: 3 });
+    await expect(lockInCards(GAME, pid("a"), [], { offering: { cardId: filler.id, mode: "sever" } })).rejects.toThrow(/no curse on you/i);
+    await expect(lockInCards(GAME, pid("a"), [{ cardId: card.id }], { offering: { cardId: card.id, mode: "fuel" } })).rejects.toThrow(/play and offer/i);
+  });
+
+  it("picks the curse with the most still to come, and values the cut and the extra tick", () => {
+    const c = (id: string, more: Partial<Curse>): Curse => ({ id, targetId: "me", sourceId: "foe", effectType: "damage", baseValue: 10, tick: 1, duration: 3, pattern: "standard", ...more });
+    const nearlyDone = c("x", { baseValue: 30, tick: 2 }); // 60 left
+    const long = c("y", { baseValue: 20, tick: 1, duration: 5 }); // 20+40+60+100 left
+    expect(curseRemaining(nearlyDone)).toBe(60);
+    expect(severTarget([nearlyDone, long], "me")?.id).toBe("y");
+    expect(severSaves(nearlyDone)).toBe(30);
+    expect(stokeAdds(c("z", { baseValue: 10, duration: 3 }))).toBe(30);
+    expect(stokeTarget([c("z", { sourceId: "me", targetId: "foe" })], "me", new Set(["foe"]))?.id).toBe("z");
+    expect(stokeTarget([c("z", { sourceId: "me", targetId: "foe" })], "me", new Set())).toBeNull();
+  });
+});
+
+describe("debt", () => {
+  it(`lets a player seal up to ${DEBT_LIMIT} over their corruption, then bleeds them at the rite's end`, async () => {
+    const card = costing(4);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 2 });
+    const hpBefore = row("a").current_hp;
+    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
+    const debt = marker(DEBT_MARK, "a")!;
+    expect(debt.base_value).toBe(2);
+    expect(debt.current_tick).toBe(1);
+    expect(hpBefore - row("a").current_hp).toBe(debtBleed(2, 0));
+    expect(debtBleed(2, 0)).toBe(2 * DEBT_BLEED);
+  });
+
+  it("refuses to lend past the limit", async () => {
+    const card = costing(5);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 2 });
+    await expect(lockInCards(GAME, pid("a"), [{ cardId: card.id }])).rejects.toThrow(/borrow/i);
+  });
+
+  it("is paid first from unspent corruption, and is gone when paid in full", async () => {
+    const card = costing(4);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 2 });
+    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
+    // New rite: 0 left + 1 income. Passing pays 1 of the 2 owed.
+    expect(row("a").current_energy).toBe(1);
+    await rite();
+    expect(marker(DEBT_MARK, "a")!.base_value).toBe(1);
+    await rite();
+    expect(marker(DEBT_MARK, "a")).toBeUndefined();
+  });
+
+  it("climbs the compound curve the longer it stays open", () => {
+    expect([0, 1, 2, 3, 4].map((rites) => debtBleed(1, rites))).toEqual([8, 8, 16, 24, 40]);
+    expect(debtBleed(2, 3, true)).toBe(24);
+  });
+});
+
+describe("vows", () => {
+  it("opens one slot at rites 1, 7 and 13", () => {
+    expect([1, 6, 7, 12, 13, 20].map(vowSlotsOpen)).toEqual([1, 1, 2, 2, 3, 3]);
+  });
+
+  it("offers three vows, the same every time for the same seat, never one already sworn", () => {
+    const first = vowOptions("g:seat", 0, []);
+    expect(first).toHaveLength(3);
+    expect(vowOptions("g:seat", 0, [])).toEqual(first);
+    expect(vowOptions("g:seat", 1, [first[0]])).not.toContain(first[0]);
+  });
+
+  it("swears one vow per open slot and only from the three on offer", async () => {
+    const choices = openVowChoices(GAME, row("a").id, 1, []);
+    const notOffered = (["kindling", "clean_cut", "long_burn", "forgiven", "hoard", "iron", "malice"] as const).find((v) => !choices.includes(v))!;
+    expect((await swearVow(GAME, pid("a"), notOffered)).success).toBe(false);
+    expect((await swearVow(GAME, pid("a"), choices[0])).success).toBe(true);
+    expect((await swearVow(GAME, pid("a"), choices[1])).success).toBe(false);
+    const state = await getGameState(GAME);
+    expect(state.players.find((p) => p.id === pid("a"))?.extras?.vows).toEqual([choices[0]]);
+    expect(state.activeEffects).toHaveLength(0);
+  });
+
+  it("the Vow of Iron raises HP, now and to the limit", async () => {
+    mem.db.table("games")[0].current_round = 13;
+    const before = { hp: row("a").current_hp, max: row("a").max_hp };
+    const held: any[] = [];
+    for (let slot = 0; slot < 3; slot++) {
+      const choices = openVowChoices(GAME, row("a").id, 13, held);
+      const pick = choices.includes("iron") ? "iron" : choices[0];
+      await swearVow(GAME, pid("a"), pick);
+      held.push(pick);
+    }
+    const iron = held.includes("iron") ? VOW_IRON_HP : 0;
+    expect(row("a").current_hp).toBe(before.hp + iron);
+    expect(row("a").max_hp).toBe(before.max + iron);
+  });
+});
+
+describe("pacts", () => {
+  const sealPact = (from: Seat, to: Seat) => ({ cards: [], extras: { pactWith: pid(to) } });
+
+  it("are struck when both sides ask in the same rite, and pay corruption each rite", async () => {
+    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+    expect(marker(PACT_MARK, "a")?.source_player_id).toBe(row("b").id);
+    expect(marker(PACT_MARK, "b")?.source_player_id).toBe(row("a").id);
+    // 2 to start, +1 for the rite, +1 from the pact.
+    expect(row("a").current_energy).toBe(4);
+    expect(row("c").current_energy).toBe(3);
+  });
+
+  it("can be answered a rite later", async () => {
+    await rite({ a: sealPact("a", "b") });
+    expect(marker(PACT_OFFER_MARK, "b")?.source_player_id).toBe(row("a").id);
+    expect(marker(PACT_MARK, "a")).toBeUndefined();
+    await rite({ b: sealPact("b", "a") });
+    expect(marker(PACT_MARK, "a")).toBeDefined();
+    expect(marker(PACT_OFFER_MARK, "b")).toBeUndefined();
+  });
+
+  it("an unanswered offer lapses", async () => {
+    await rite({ a: sealPact("a", "b") });
+    await rite();
+    expect(marker(PACT_OFFER_MARK, "b")).toBeUndefined();
+  });
+
+  it("area cards pass over a partner", async () => {
+    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+    Object.assign(row("a"), { hand: [blast.id], current_energy: 7 });
+    const hp = { b: row("b").current_hp, c: row("c").current_hp };
+    await rite({ a: [{ cardId: blast.id }] });
+    expect(row("b").current_hp).toBe(hp.b);
+    expect(row("c").current_hp).toBeLessThan(hp.c);
+  });
+
+  it("a card aimed at your partner is a betrayal: it hits harder, ends the pact and marks you", async () => {
+    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+    const card = strike(2);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 7 });
+    const hp = row("b").current_hp;
+    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
+    const stored = effects().find((e) => e.card_id === card.id && e.target_player_id === row("b").id);
+    expect(stored?.base_value).toBe(Math.round(card.effects[0].baseValue * BETRAYAL_MULT));
+    expect(row("b").current_hp).toBeLessThan(hp);
+    expect(marker(PACT_MARK, "a")).toBeUndefined();
+    expect(marker(PACT_MARK, "b")).toBeUndefined();
+    expect(marker(OATHBREAKER_MARK, "a")).toBeDefined();
+    await expect(lockInCards(GAME, pid("a"), [], { pactWith: pid("c") })).rejects.toThrow(/pact is not possible/i);
+  });
+
+  it("runs out after its rites", async () => {
+    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+    await rite();
+    await rite();
+    expect(marker(PACT_MARK, "a")).toBeDefined();
+    await rite();
+    expect(marker(PACT_MARK, "a")).toBeUndefined();
+  });
+});
+
+describe("markers are not curses", () => {
+  it("a debt is never ticked as damage, and the board never lists it as an effect", async () => {
+    const card = costing(4);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 2 });
+    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
+    const state = await getGameState(GAME);
+    expect(state.activeEffects.every((e) => !e.cardId.startsWith("~"))).toBe(true);
+    expect(state.players.find((p) => p.id === pid("a"))?.extras?.debt).toEqual({ points: 2, rites: 1 });
+    expect(seatExtrasFromRows(effects(), [row("a").id])[row("a").id].debt?.points).toBe(2);
+  });
+});
+
+describe("the last sinner standing", () => {
+  it("wins at once: a curse still running on them does not take the game back", async () => {
+    for (const s of ["c", "d"] as const) Object.assign(row(s), { is_alive: false, current_hp: 0 });
+    Object.assign(row("b"), { current_hp: 5 });
+    Object.assign(row("a"), { current_hp: 5 });
+    // Seat order makes b's curse tick first; a's would follow and kill a too.
+    curseOn("b", "a", { base_value: 50 });
+    curseOn("a", "b", { base_value: 50 });
+    await rite();
+    await rite();
+    const game = mem.db.table("games")[0];
+    expect(game.status).toBe("finished");
+    expect(game.winner_id).toBe(pid("a"));
+  });
+});

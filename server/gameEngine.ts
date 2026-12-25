@@ -45,6 +45,18 @@ import {
   SERVER_TURN_TIMER_SECONDS,
   getCompoundTickValue,
 } from "../shared/gameTypes";
+import { isMarkerRow, seatExtrasFromRows, type VowId } from "../shared/riteRules";
+import { sealedOfferingOf } from "../shared/offering";
+import {
+  beginRite,
+  closeRite,
+  openReveal,
+  revealBase,
+  sparedBy,
+  swearVow as swearVowRule,
+  validateSeal,
+  type SealExtras,
+} from "../shared/riteEngine";
 import { getServerSupabase } from "./supabaseServer";
 import { generateAndSaveRoundNarrative, assembleAndSaveChronicle } from "./chronicleEngine";
 
@@ -243,7 +255,8 @@ export async function startGame(gameId: string): Promise<void> {
 export async function lockInCards(
   gameId: string,
   playerId: string,
-  selections: Array<{ cardId: string; targetPlayerId?: string }>
+  selections: Array<{ cardId: string; targetPlayerId?: string }>,
+  extras?: SealExtras
 ): Promise<{ success: boolean; narratorQuip: string; resolvedPlays?: LockedPlay[]; resolutionPlayers?: PlayerState[] }> {
   const sb = getServerSupabase();
 
@@ -261,28 +274,30 @@ export async function lockInCards(
   if (!player) throw new Error("Player not in game");
   if (!player.is_alive) throw new Error("Player is eliminated");
 
-  const hand: string[] = player.hand || [];
-  let energyBudget = player.current_energy ?? 0;
-  const lockedPlays: LockedPlay[] = [];
-
-  for (const sel of selections) {
-    if (!hand.includes(sel.cardId)) throw new Error(`Card ${sel.cardId} not in hand`);
-    const card = getCardById(sel.cardId);
-    if (!card) throw new Error(`Invalid card ${sel.cardId}`);
-    if (card.cost > energyBudget) throw new Error(`Not enough energy for ${card.name}`);
-    energyBudget -= card.cost;
-
-    lockedPlays.push({
-      playerId: player.player_id,
-      gamePlayerId: player.id,
-      cardId: sel.cardId,
-      targetPlayerId: sel.targetPlayerId,
-      skipQueue: card.skipQueue || false,
-    });
-  }
+  // Validate the whole seal: the cards, the offering, the pact, and the
+  // cost against corruption plus what may still be borrowed.
+  const [{ data: sealPlayers }, { data: sealRows }] = await Promise.all([
+    sb.from("game_players").select("*").eq("game_id", gameId),
+    sb.from("active_effects").select("*").eq("game_id", gameId),
+  ]);
+  const seal = validateSeal({
+    player,
+    players: sealPlayers || [player],
+    rows: sealRows || [],
+    cardIds: selections.map((sel) => sel.cardId),
+    extras,
+  });
+  const energyBudget = seal.energyLeft;
+  const lockedPlays: LockedPlay[] = selections.map((sel) => ({
+    playerId: player.player_id,
+    gamePlayerId: player.id,
+    cardId: sel.cardId,
+    targetPlayerId: sel.targetPlayerId,
+    skipQueue: getCardById(sel.cardId)?.skipQueue || false,
+  }));
 
   // Store locked cards on the player (use sentinel for pass)
-  const storedLocked = lockedPlays.length > 0 ? lockedPlays : [{ pass: true }];
+  const storedLocked = lockedPlays.length + seal.entries.length > 0 ? [...lockedPlays, ...seal.entries] : [{ pass: true }];
   await sb.from("game_players").update({ locked_cards: storedLocked }).eq("id", player.id);
 
   const existingLocked: LockedPlay[] = (Array.isArray(game.locked_plays) ? game.locked_plays : []).filter(
@@ -457,6 +472,11 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     (playerId) => allPlayers.find((p) => p.player_id === playerId)?.chosen_sin
   );
 
+  // Offerings land, pacts are struck or broken, corruption is borrowed:
+  // all of it before the first card.
+  const reveal = await openReveal(sb, gameId, game.current_round, allPlayers, lockedPlays);
+
+  // Resolve each play in order
   for (const play of sortedPlays) {
     const { data: freshPlayer } = await sb
       .from("game_players")
@@ -476,6 +496,8 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
       .eq("game_id", gameId)
       .order("seat_index");
     if (!currentPlayers) continue;
+    // The last sinner standing has won: nothing more needs to land.
+    if (currentPlayers.filter((p: any) => p.is_alive).length <= 1) break;
 
     const currentEnergy = freshPlayer.current_energy ?? 0;
     let newEnergy = Math.max(0, currentEnergy - card.cost);
@@ -497,11 +519,13 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     const effectDescriptions: string[] = [];
 
     for (const effect of card.effects) {
-      const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId);
-      const baseValue = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
-      const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
+      const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId, sparedBy(reveal, play.playerId));
+      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
 
       for (const target of targets) {
+        // Vow of Malice and a betrayal raise damage on a rival.
+        const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);
+        const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
         await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id);
 
         // ENVY JEALOUSY (v5): When dealing damage, amplify target's worst affliction by 10.6%
@@ -600,6 +624,8 @@ export async function getGameState(gameId: string): Promise<GameState> {
   const rawLocked = game.locked_plays;
   const allLockedPlays: LockedPlay[] = Array.isArray(rawLocked) ? rawLocked : [];
 
+  const seatExtras = seatExtrasFromRows(effects || [], (gamePlayers || []).map((gp: any) => gp.id));
+
   const players: PlayerState[] = (gamePlayers || []).map((gp: any) => {
     const playerLocked = allLockedPlays.filter((lp: LockedPlay) => lp.playerId === gp.player_id);
     const gpLockedCards = Array.isArray(gp.locked_cards) ? gp.locked_cards : [];
@@ -621,10 +647,12 @@ export async function getGameState(gameId: string): Promise<GameState> {
       lockedCards: playerLocked.length > 0 ? playerLocked : gpLockedCards,
       hasLockedIn: gpLockedCards.length > 0 || playerLocked.length > 0,
       consumedThisRound: gp.consumed_this_round ?? false,
+      extras: seatExtras[gp.id],
+      sealedOffering: sealedOfferingOf(gp.locked_cards),
     };
   });
 
-  const activeEffects: ActiveEffect[] = (effects || []).map((e: any) => ({
+  const activeEffects: ActiveEffect[] = (effects || []).filter((e: any) => !isMarkerRow(e)).map((e: any) => ({
     id: e.id,
     targetPlayerId: e.target_player_id,
     sourcePlayerId: e.source_player_id,
@@ -742,7 +770,9 @@ function resolveTargets(
   effect: CardEffect,
   source: any,
   allPlayers: any[],
-  targetPlayerId?: string
+  targetPlayerId?: string,
+  /** A pact partner: passed over unless named as the target. */
+  sparedPlayerId?: string
 ): any[] {
   const alive = allPlayers.filter((p) => p.is_alive);
 
@@ -754,15 +784,15 @@ function resolveTargets(
         const target = alive.find((p) => p.player_id === targetPlayerId);
         return target ? [target] : [];
       }
-      const enemies = alive.filter((p) => p.player_id !== source.player_id);
+      const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
       return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 1);
     }
     case "duo": {
-      const enemies = alive.filter((p) => p.player_id !== source.player_id);
+      const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
       return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 2);
     }
     case "aoe":
-      return alive.filter((p) => p.player_id !== source.player_id);
+      return alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
     default:
       return [];
   }
@@ -1007,8 +1037,9 @@ async function applyInstantEffect(
           .eq("target_player_id", afflicted.id)
           .in("effect_type", ["damage", "self_damage"]);
 
-        if (sourceEffects && sourceEffects.length > 0) {
-          const worst = sourceEffects.sort((a, b) => b.base_value - a.base_value)[0];
+        const sourceEffectsCurses = (sourceEffects || []).filter((e: any) => !isMarkerRow(e));
+        if (sourceEffectsCurses.length > 0) {
+          const worst = sourceEffectsCurses.sort((a: any, b: any) => b.base_value - a.base_value)[0];
           await sb.from("active_effects")
             .update({ target_player_id: target.id })
             .eq("id", worst.id);
@@ -1079,8 +1110,9 @@ async function amplifyWorstAffliction(gameId: string, targetId: string, amount: 
     .eq("target_player_id", targetId)
     .in("effect_type", ["damage", "self_damage"]);
 
-  if (effects && effects.length > 0) {
-    const worst = effects.sort((a, b) => b.base_value - a.base_value)[0];
+  const effectsCurses = (effects || []).filter((e: any) => !isMarkerRow(e));
+  if (effectsCurses.length > 0) {
+    const worst = effectsCurses.sort((a: any, b: any) => b.base_value - a.base_value)[0];
     await sb.from("active_effects")
       .update({ base_value: worst.base_value + amount })
       .eq("id", worst.id);
@@ -1097,8 +1129,9 @@ async function amplifyWorstAfflictionPct(gameId: string, targetId: string, pct: 
     .eq("target_player_id", targetId)
     .in("effect_type", ["damage", "self_damage"]);
 
-  if (effects && effects.length > 0) {
-    const worst = effects.sort((a, b) => b.base_value - a.base_value)[0];
+  const effectsCurses = (effects || []).filter((e: any) => !isMarkerRow(e));
+  if (effectsCurses.length > 0) {
+    const worst = effectsCurses.sort((a: any, b: any) => b.base_value - a.base_value)[0];
     const newValue = Math.round(worst.base_value * (1 + pct));
     await sb.from("active_effects")
       .update({ base_value: newValue })
@@ -1252,6 +1285,9 @@ async function advanceRound(gameId: string): Promise<void> {
 
   await resolveActiveEffects(gameId, newRound);
 
+  // Debts are paid or bleed; pacts and offers past their time end.
+  await closeRite(sb, gameId, newRound);
+
   const { data: postEffectPlayers } = await sb
     .from("game_players")
     .select("*")
@@ -1323,6 +1359,12 @@ async function advanceRound(gameId: string): Promise<void> {
     }
   }
 
+  // Pact income and extra draws for the new rite.
+  await beginRite(sb, gameId, async (rowId) => {
+    const { data: seat } = await sb.from("game_players").select("*").eq("id", rowId).single();
+    if (seat && seat.is_alive) await drawCard(seat);
+  });
+
   for (const p of allPlayers) {
     await sb.from("game_players").update({ consumed_this_round: false }).eq("id", p.id);
   }
@@ -1374,6 +1416,7 @@ async function doubleAllAfflictions(gameId: string): Promise<void> {
   for (const effect of effects) {
     if (
       ["damage", "self_damage"].includes(effect.effect_type) &&
+      !isMarkerRow(effect) &&
       !effect.doubled
     ) {
       await sb.from("active_effects")
@@ -1383,9 +1426,16 @@ async function doubleAllAfflictions(gameId: string): Promise<void> {
   }
 }
 
+// ─── Helper: how many sinners still stand ───────────────────
+async function countStanding(gameId: string): Promise<number> {
+  const { data } = await getServerSupabase().from("game_players").select("id, is_alive").eq("game_id", gameId);
+  return (data || []).filter((p: any) => p.is_alive).length;
+}
+
 // ─── Helper: Resolve Active Effects (v4 Compound Ticks) ─────
 async function resolveActiveEffects(gameId: string, currentRound: number): Promise<void> {
   const sb = getServerSupabase();
+  let standing = await countStanding(gameId);
 
   const { data: effects } = await sb
     .from("active_effects")
@@ -1395,6 +1445,12 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
   if (!effects) return;
 
   for (const effect of effects) {
+    // Debts, vows and pacts are kept as marker rows: they are not curses.
+    if (isMarkerRow(effect)) continue;
+
+    // The last sinner standing has won: no curse outlives the rivals who cast it.
+    if (standing <= 1) break;
+
     if (["shield_gain", "heal_block", "shield_block", "energy_block"].includes(effect.effect_type)) {
       if (effect.effect_type.endsWith("_block")) {
         const roundsActive = currentRound - effect.applied_at_round;
@@ -1433,6 +1489,7 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
       ? await sb.from("game_players").select("player_id").eq("id", effect.source_player_id).single()
       : { data: null };
     await applyInstantEffect(effect.effect_type, tickValue, target, gameId, caster?.player_id);
+    if (!target.is_alive || target.current_hp <= 0 || target.chosen_sin === "wrath") standing = await countStanding(gameId);
 
     // LUST TEMPTATION (v5): On compound tick damage dealt, heal source 25% of damage
     if (["damage"].includes(effect.effect_type) && effect.source_player_id) {
@@ -1612,4 +1669,10 @@ export async function enforceSelectionDeadline(
     resolutionPlayers,
     autoPassedPlayerNames,
   };
+}
+
+// ─── Swear a Vow ─────────────────────────────────────────────
+/** Take one of the vows on offer to this player. Lasts the whole game. */
+export async function swearVow(gameId: string, playerId: string, vowId: VowId): Promise<{ success: boolean; message: string }> {
+  return swearVowRule(getServerSupabase(), gameId, playerId, vowId);
 }
