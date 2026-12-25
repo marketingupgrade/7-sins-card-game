@@ -10,7 +10,7 @@ import { memo } from "react";
 import type { CardDefinition, CompoundPattern } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { getCardTargetMode } from "@/lib/targetModeUtils";
-import { effectTicks } from "@/lib/compound";
+import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import CompoundBars from "./CompoundBars";
 
@@ -213,9 +213,10 @@ export const CardHoverPreview = memo(function CardHoverPreview({
                           tone={EFFECT_META[eff.type].tone}
                           sin={card.sin}
                           size="md"
-                          height={22}
-                          colWidth={34}
-                          barWidth={24}
+                          live={eff === leadEffect(card)}
+                          height={eff === leadEffect(card) ? 48 : 28}
+                          colWidth={eff === leadEffect(card) ? 42 : 34}
+                          barWidth={eff === leadEffect(card) ? 32 : 24}
                           className="mt-1"
                         />
                       </div>

@@ -144,7 +144,8 @@ function StepCompound() {
             tone="harm"
             sin={DEMO_CARD?.sin}
             size="md"
-            height={30}
+            live
+            height={40}
             colWidth={44}
             barWidth={28}
             lit={landed}

@@ -374,7 +374,7 @@ function RevealBars({ story, round, landed, amplified }: { story: PlayStory; rou
       <span className="text-[11px] font-black uppercase tracking-[0.12em] pb-[15px]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
         {meta.name}
       </span>
-      <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} size="md" height={24} colWidth={34} barWidth={24} lit={landed ? 2 : 0} />
+      <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} live={landed} size="md" height={36} colWidth={36} barWidth={28} lit={landed ? 2 : 0} />
       {amplified && (
         <span
           className="mb-[15px] px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.1em] whitespace-nowrap"

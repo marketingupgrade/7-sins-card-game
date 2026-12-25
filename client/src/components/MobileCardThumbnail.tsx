@@ -95,9 +95,11 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
               tone={EFFECT_META[lead.type].tone}
               sin={card.sin}
               size="sm"
-              height={22}
-              colWidth={Math.min(22, Math.floor(84 / Math.max(1, ticks.length)))}
-              barWidth={14}
+              live={isSelected}
+              height={32}
+              fit={85}
+              colWidth={24}
+              barWidth={18}
               className="mt-auto"
             />
           </>

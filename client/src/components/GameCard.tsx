@@ -35,11 +35,15 @@ const TIER_FRAME: Record<string, string> = {
   epic: "border-greed-glow/70 shadow-[0_0_16px_oklch(0.8_0.18_80/0.3)]",
 };
 
+/** The bars take whatever the card's other effects leave free. */
+const BAR_HEIGHT = [84, 72, 56, 44] as const;
+
 const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick, playerEnergy }: GameCardProps) {
   const canAfford = playerEnergy === undefined || card.cost <= playerEnergy;
   const actuallyPlayable = isPlayable && canAfford;
   const sinVar = `var(--color-${card.sin})`;
   const [artFailed, setArtFailed] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const art = artFailed ? undefined : CARD_ART_URLS[card.id];
 
   const lead = leadEffect(card);
@@ -51,7 +55,9 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
   return (
     <motion.div
       whileTap={actuallyPlayable ? { scale: 0.97 } : {}}
+      onMouseLeave={() => setHovered(false)}
       onMouseEnter={() => {
+        setHovered(true);
         if (actuallyPlayable) {
           try { soundEngine.play("ui_hover"); } catch {}
         }
@@ -130,7 +136,7 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
                 </span>
               )}
             </div>
-            <CompoundBars values={leadTicks} tone={leadMeta.tone} sin={card.sin} size="lg" height={44} colWidth={36} barWidth={28} className="mt-2" />
+            <CompoundBars values={leadTicks} tone={leadMeta.tone} sin={card.sin} live={isSelected || hovered} size="lg" height={BAR_HEIGHT[Math.min(others.length, 3)]} fit={170} colWidth={44} barWidth={36} className="mt-1" />
           </>
         )}
 

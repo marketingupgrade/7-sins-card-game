@@ -14,7 +14,7 @@ import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
-import { effectTicks } from "@/lib/compound";
+import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META, TARGET_NOTE } from "@/lib/effectMeta";
 import CompoundBars, { toneColor } from "./CompoundBars";
 
@@ -158,9 +158,10 @@ export const MobileCardZoom = memo(function MobileCardZoom({
                     tone={meta.tone}
                     sin={card.sin}
                     size="md"
-                    height={24}
-                    colWidth={34}
-                    barWidth={24}
+                    live={effect === leadEffect(card)}
+                    height={effect === leadEffect(card) ? 60 : 30}
+                    colWidth={effect === leadEffect(card) ? 44 : 34}
+                    barWidth={effect === leadEffect(card) ? 34 : 24}
                     className="mt-1.5"
                   />
                 </div>
