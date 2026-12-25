@@ -48,6 +48,8 @@ interface CompoundBarsProps {
   colWidth?: number;
   /** Widest a bar may get, in px. */
   barWidth?: number;
+  /** How many leading bars have landed; the rest are drawn faint. Default: all. */
+  lit?: number;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ const CompoundBars = memo(function CompoundBars({
   scaleMax,
   colWidth,
   barWidth = 26,
+  lit,
   className = "",
 }: CompoundBarsProps) {
   const sz = SIZES[size];
@@ -88,7 +91,11 @@ const CompoundBars = memo(function CompoundBars({
           <div
             key={i}
             className={`flex flex-col items-center ${colWidth ? "shrink-0" : "flex-1"}`}
-            style={colWidth ? { width: colWidth } : { minWidth: sz.minCol }}
+            style={{
+              ...(colWidth ? { width: colWidth } : { minWidth: sz.minCol }),
+              opacity: lit !== undefined && i >= lit ? 0.3 : 1,
+              transition: "opacity 250ms",
+            }}
           >
             {/* Number sits on top of its bar; both stand on the baseline. */}
             <div className="w-full flex flex-col items-center justify-end" style={{ height: height + sz.num + 4 }}>

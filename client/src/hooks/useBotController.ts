@@ -20,11 +20,18 @@ interface BotControllerOptions {
     cardsPlayed?: number;
   }) => void;
   onAllBotsLocked?: (summary: { totalBots: number; totalCards: number }) => void;
-  onResolutionTriggered?: (plays: LockedPlay[], players: PlayerState[]) => void;
+  /** `round` is the rite the plays were sealed in (the game has moved on by the time this fires). */
+  onResolutionTriggered?: (plays: LockedPlay[], players: PlayerState[], round: number) => void;
   onRefetch: () => void;
+  /**
+   * Hold the bots back. Set while this player is still watching the last
+   * rite: the first seal of a rite starts everyone's turn timer, so bots
+   * sealing during the reveal left the player a few seconds, or none.
+   */
+  paused?: boolean;
 }
 
-export function useBotController({ gameState, onBotAction, onAllBotsLocked, onResolutionTriggered, onRefetch }: BotControllerOptions) {
+export function useBotController({ gameState, onBotAction, onAllBotsLocked, onResolutionTriggered, onRefetch, paused = false }: BotControllerOptions) {
   const isProcessingRef = useRef(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastProcessedRoundRef = useRef<number>(-1);
@@ -45,6 +52,7 @@ export function useBotController({ gameState, onBotAction, onAllBotsLocked, onRe
 
     isProcessingRef.current = true;
     lastProcessedRoundRef.current = gameState.currentRound;
+    const sealedRound = gameState.currentRound;
 
     let totalCardsPlayed = 0;
     let botsLocked = 0;
@@ -71,8 +79,8 @@ export function useBotController({ gameState, onBotAction, onAllBotsLocked, onRe
           }
 
           // If this bot's lock-in triggered resolution, pass the data up
-          if (result.resolvedPlays && result.resolvedPlays.length > 0 && result.resolutionPlayers && onResolutionTriggered) {
-            onResolutionTriggered(result.resolvedPlays, result.resolutionPlayers);
+          if (result.resolvedPlays && result.resolutionPlayers && onResolutionTriggered) {
+            onResolutionTriggered(result.resolvedPlays, result.resolutionPlayers, sealedRound);
           }
         } catch (err) {
           console.error(`Bot ${bot.id} lock-in failed:`, err);
@@ -98,6 +106,7 @@ export function useBotController({ gameState, onBotAction, onAllBotsLocked, onRe
   useEffect(() => {
     if (!gameState || gameState.status !== "active") return;
     if (gameState.turnPhase !== "selection") return;
+    if (paused) return;
 
     const botPlayers = gameState.players.filter((p) => p.isAlive && isBot(p.id));
     if (botPlayers.length === 0) return;
@@ -114,7 +123,7 @@ export function useBotController({ gameState, onBotAction, onAllBotsLocked, onRe
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [gameState?.turnPhase, gameState?.currentRound, gameState?.status, executeAllBotLockIns]);
+  }, [gameState?.turnPhase, gameState?.currentRound, gameState?.status, executeAllBotLockIns, paused]);
 
   // Reset round tracking when game changes
   useEffect(() => {

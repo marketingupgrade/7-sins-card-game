@@ -45,6 +45,9 @@ client/src/
     GameBoard.tsx        ← Main game UI (938 lines)
   lib/
     gameEngine.ts        ← Client-side Supabase game operations (1054 lines)
+    riteFlow.ts          ← Rite phase, prompt copy, guide tips, reveal order, tally (pure, tested)
+    guideStore.ts        ← localStorage flags for the intro and guide tips
+    botNames.ts          ← Random phantom names
     botEngine.ts         ← Bot AI with personality-driven decision making (805 lines)
     soundEngine.ts       ← Procedural SFX via Web Audio API
     musicEngine.ts       ← Dynamic background music system
@@ -60,10 +63,13 @@ client/src/
     GameCard.tsx          ← Card rendering with art, effects, tier borders
     GameOverScreen.tsx    ← Victory/defeat screen with stats + shareable battle card
     FloatingNumbers.tsx   ← Damage/heal number animations
-    YourTurnBanner.tsx    ← Full-screen turn announcement
+    PhaseRail.tsx         ← Where the rite is: Pick → Reveal → Compound
+    PromptBar.tsx         ← The one instruction, Seal/Abstain, timer, guide tip
+    RiteStage.tsx         ← In-place reveal of sealed cards, then the rite's tally
+    RiteIntro.tsx         ← Four-step interactive intro (lobby, practice, "?" in game)
     ScreenShake.tsx       ← Board shake on heavy hits
     HpCriticalOverlay.tsx ← Red vignette at low HP
-    RoundTransitionWipe.tsx ← Cinematic round transitions
+    CathedralTransition.tsx ← Narrator banner at the start of each rite
     SinDrone.tsx          ← Procedural ambient audio per faction
     SinReactiveBackground.tsx ← Dynamic background color shifts
     DeathSequence.tsx     ← Player elimination animation
@@ -74,7 +80,6 @@ client/src/
     SinCursor.tsx         ← Particle trail cursor
     CardPlayArc.tsx       ← Card flight animation
     FactionUnlockCelebration.tsx ← Unlock cinematic overlay
-    TutorialOverlay.tsx   ← Interactive tutorial system
     EmberField.tsx        ← Floating particle background
     MusicToggle.tsx       ← Music on/off control
     SoundToggle.tsx       ← SFX on/off control
@@ -171,7 +176,7 @@ All audio is **procedurally generated** using the Web Audio API — there are ze
 
 ## 5. Bot System
 
-`botEngine.ts` implements AI opponents with personality-driven decision making. Bots have names, personality traits, and weighted decision matrices that vary by faction. The bot controller (`useBotController.ts`) runs on a timer, executing bot turns with realistic delays.
+`botEngine.ts` implements AI opponents with personality-driven decision making. Bots have names, personality traits, and weighted decision matrices that vary by faction. The bot controller (`useBotController.ts`) runs on a timer, executing bot turns with realistic delays; it is paused while the player is still watching the previous rite, because the first seal of a rite starts everyone's turn timer. Bot names come from `botNames.ts` (1,600 combinations, unique per table).
 
 Bot names are sarcastic (e.g., "Definitely Not A Bot", "Your Replacement"). Each bot evaluates available cards based on game state, target selection, and personality weights.
 
@@ -184,10 +189,10 @@ All 15 multimedia features are implemented as standalone React components that c
 | Component | Trigger | Technology |
 |---|---|---|
 | FloatingNumbers | Damage/heal events | CSS animation + React portal |
-| YourTurnBanner | Turn start | Framer Motion |
+| RiteStage | Every rite, once all are sealed | Framer Motion; pure logic in `lib/riteFlow.ts` |
 | ScreenShake | Damage >= 15 | CSS transform + Vibration API |
 | HpCriticalOverlay | HP < 20% | CSS vignette + Web Audio |
-| RoundTransitionWipe | Round change | Framer Motion |
+| CathedralTransition | New rite, after the tally closes | Framer Motion |
 | SinDrone | Active game | Web Audio API oscillators |
 | SinReactiveBackground | Leading player change | CSS gradient transition |
 | DeathSequence | Player elimination | Framer Motion keyframes |

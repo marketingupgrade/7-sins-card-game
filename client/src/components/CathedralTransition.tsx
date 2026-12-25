@@ -157,11 +157,13 @@ export default function CathedralTransition({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4 }}
-          className="fixed inset-x-0 top-1/3 z-[55] flex items-center justify-center pointer-events-none"
+          // Phones: just under the header, over the fighters. A third of the way
+          // down it covered the prompt and the Seal button on short screens.
+          className="fixed inset-x-0 top-[84px] board:top-1/3 z-[55] flex items-center justify-center pointer-events-none px-3"
           onClick={dismiss}
         >
           <div
-            className="relative text-center px-8 py-6 max-w-lg mx-auto rounded-lg pointer-events-auto cursor-pointer"
+            className="relative text-center px-5 py-3 board:px-8 board:py-6 max-w-lg mx-auto rounded-lg pointer-events-auto cursor-pointer"
             style={{
               background: "radial-gradient(ellipse at center, oklch(0.08 0.02 280 / 0.92), oklch(0.05 0.01 280 / 0.88))",
               boxShadow: "0 0 40px oklch(0.75 0.12 85 / 0.08), 0 0 80px oklch(0.05 0.01 280 / 0.3)",
@@ -182,7 +184,7 @@ export default function CathedralTransition({
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.4, delay: 0.1 }}
-                className="h-px w-24 mx-auto mb-4"
+                className="h-px w-24 mx-auto mb-2 board:mb-4"
                 style={{ background: "linear-gradient(90deg, transparent, oklch(0.75 0.12 85 / 0.4), transparent)" }}
               />
 
@@ -191,10 +193,10 @@ export default function CathedralTransition({
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 }}
-                className="text-xs tracking-[0.4em] uppercase mb-3"
+                className="text-xs tracking-[0.4em] uppercase mb-1.5 board:mb-3"
                 style={{
                   fontFamily: "var(--font-heading)",
-                  color: type === "elimination" ? "oklch(0.65 0.25 25 / 0.7)" : "oklch(0.75 0.12 85 / 0.5)",
+                  color: type === "elimination" ? "oklch(0.68 0.25 25 / 0.9)" : "oklch(0.78 0.12 85 / 0.8)",
                 }}
               >
                 {type === "elimination"
@@ -209,10 +211,10 @@ export default function CathedralTransition({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25, duration: 0.4 }}
-                className="text-base sm:text-lg italic leading-relaxed"
+                className="text-[15px] board:text-lg italic leading-snug board:leading-relaxed"
                 style={{
                   fontFamily: "var(--font-narrator)",
-                  color: "oklch(0.85 0.08 85 / 0.5)",
+                  color: "oklch(0.88 0.08 85 / 0.9)",
                 }}
               >
                 "{quote}"
@@ -223,7 +225,7 @@ export default function CathedralTransition({
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.4, delay: 0.35 }}
-                className="h-px w-24 mx-auto mt-4"
+                className="h-px w-24 mx-auto mt-2 board:mt-4"
                 style={{ background: "linear-gradient(90deg, transparent, oklch(0.75 0.12 85 / 0.4), transparent)" }}
               />
 
@@ -232,7 +234,7 @@ export default function CathedralTransition({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.3 }}
                 transition={{ delay: 1.5 }}
-                className="text-[10px] tracking-widest uppercase mt-3"
+                className="text-[10px] tracking-widest uppercase mt-1.5 board:mt-3"
                 style={{ color: "oklch(0.75 0.12 85 / 0.3)" }}
               >
                 tap to dismiss

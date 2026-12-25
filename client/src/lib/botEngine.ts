@@ -20,29 +20,7 @@ import {
   type PlayerState,
 } from "../../../shared/gameTypes";
 import { lockInCards } from "./gameEngine";
-
-// ─── Bot Names (sassy and cynical) ──────────────────────────
-const BOT_NAMES = [
-  "NotAHuman_420",
-  "DefinitelyReal",
-  "BeepBoop_lol",
-  "SkynetJr",
-  "NPC_Energy",
-  "CtrlAltDefeat",
-  "Error404Soul",
-  "BotOfDuty",
-  "SiliconSinner",
-  "RageQuitBot",
-  "LazyAlgorithm",
-  "ChaosModule",
-  "GlitchDemon",
-  "PixelPeasant",
-  "BufferOverlord",
-];
-
-function getRandomBotName(): string {
-  return BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
-}
+import { randomBotName } from "./botNames";
 
 // ─── Bot ID Generation ──────────────────────────────────────
 function generateBotUUID(): string {
@@ -214,15 +192,21 @@ function selectTargetWithFairness(
 export async function addBot(gameId: string): Promise<{ botId: string; botName: string }> {
   const sb = getClientSupabase();
   const botId = generateBotUUID();
-  const botName = getRandomBotName();
-
-  await sb.from("players").upsert({ id: botId, username: botName }, { onConflict: "id" });
 
   const { data: players } = await sb
     .from("game_players")
-    .select("seat_index")
+    .select("seat_index, player_id")
     .eq("game_id", gameId)
     .order("seat_index");
+
+  // Names already at this table, so two phantoms never share one.
+  const ids = (players || []).map((p) => p.player_id);
+  const { data: seated } = ids.length
+    ? await sb.from("players").select("username").in("id", ids)
+    : { data: [] as { username: string }[] };
+  const botName = randomBotName((seated || []).map((p) => p.username));
+
+  await sb.from("players").upsert({ id: botId, username: botName }, { onConflict: "id" });
 
   const takenSeats = new Set((players || []).map((p) => p.seat_index));
   let seatIndex = 0;

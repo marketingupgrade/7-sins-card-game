@@ -75,15 +75,13 @@ describe("How to Play — Brand Voice", () => {
   });
 });
 
-// ─── QuickStart Modal ──────────────────────────────────────────
+// ─── Rite intro (the first-game walkthrough) ───────────────────
 
-describe("QuickStart Modal — Brand Voice", () => {
-  const content = readComponent("components/QuickStartModal.tsx");
+describe("Rite intro — Brand Voice", () => {
+  const content = readComponent("components/RiteIntro.tsx");
 
   it("uses narrator voice markers", () => {
-    const found = NARRATOR_MARKERS.filter((m) =>
-      content.toLowerCase().includes(m)
-    );
+    const found = NARRATOR_MARKERS.filter((m) => content.toLowerCase().includes(m));
     expect(found.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -93,85 +91,36 @@ describe("QuickStart Modal — Brand Voice", () => {
     }
   });
 
-  it("uses brand font variables", () => {
-    expect(content).toContain("font-heading");
-  });
-
-  it("includes narrator quotes", () => {
-    // Should have narrator flavor text
-    expect(content.toLowerCase()).toContain("narrator");
-  });
-
-  it("uses branded CTA language", () => {
-    // Should use dramatic CTAs, not generic "Next" / "Start"
-    const hasBrandedCTA =
-      content.includes("EMBRACE YOUR SIN") ||
-      content.includes("ENTER") ||
-      content.includes("BEGIN") ||
-      content.includes("DESCEND") ||
-      content.includes("CATHEDRAL") ||
-      content.includes("ARENA");
-    expect(hasBrandedCTA).toBe(true);
-  });
-});
-
-// ─── GameCoach ─────────────────────────────────────────────────
-
-describe("GameCoach — Brand Voice", () => {
-  const content = readComponent("components/GameCoach.tsx");
-
-  it("uses narrator voice markers", () => {
-    const found = NARRATOR_MARKERS.filter((m) =>
-      content.toLowerCase().includes(m)
-    );
-    expect(found.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("avoids generic tutorial language", () => {
-    for (const phrase of GENERIC_TERMS_TO_AVOID) {
-      expect(content).not.toContain(phrase);
-    }
-  });
-
-  it("uses brand font variables", () => {
-    expect(content).toContain("font-heading");
-  });
-
-  it("includes narrator flavor text", () => {
-    expect(content.toLowerCase()).toContain("narrator");
-  });
-});
-
-// ─── PracticeAnnotations ───────────────────────────────────────
-
-describe("PracticeAnnotations — Brand Voice", () => {
-  const content = readComponent("components/PracticeAnnotations.tsx");
-
-  it("uses narrator voice markers", () => {
-    const found = NARRATOR_MARKERS.filter((m) =>
-      content.toLowerCase().includes(m)
-    );
-    expect(found.length).toBeGreaterThanOrEqual(3);
-  });
-
-  it("avoids generic tutorial language", () => {
-    for (const phrase of GENERIC_TERMS_TO_AVOID) {
-      expect(content).not.toContain(phrase);
-    }
-  });
-
-  it("includes narrator flavor quotes", () => {
-    // Should have sardonic narrator quotes
-    expect(content).toContain("narratorFlavor");
-  });
-
-  it("uses corruption instead of energy in teaching text", () => {
-    expect(content.toLowerCase()).toContain("corruption");
-  });
-
-  it("uses brand font variables", () => {
-    expect(content).toContain("font-heading");
+  it("gives the narrator a line in the narrator's face", () => {
     expect(content).toContain("font-narrator");
+    expect(content).toContain("italic");
+  });
+
+  it("ends on a branded call to action", () => {
+    expect(content).toContain("Enter the cathedral");
+  });
+
+  it("teaches corruption and compounding by name", () => {
+    expect(content.toLowerCase()).toContain("corruption");
+    expect(content.toLowerCase()).toContain("compound");
+  });
+});
+
+// ─── The in-game guide line ────────────────────────────────────
+
+describe("Guide tips — Brand Voice", () => {
+  const content = readComponent("lib/riteFlow.ts");
+
+  it("avoids generic tutorial language", () => {
+    for (const phrase of GENERIC_TERMS_TO_AVOID) {
+      expect(content).not.toContain(phrase);
+    }
+  });
+
+  it("says corruption, rite and sin", () => {
+    expect(content).toContain("corruption");
+    expect(content).toContain("rite");
+    expect(content).toContain("Pick your sins");
   });
 });
 
@@ -184,17 +133,13 @@ describe("PracticeMode — Brand Voice", () => {
     const found = NARRATOR_MARKERS.filter((m) =>
       content.toLowerCase().includes(m)
     );
-    expect(found.length).toBeGreaterThanOrEqual(4);
+    expect(found.length).toBeGreaterThanOrEqual(3);
   });
 
   it("avoids generic tutorial language", () => {
     for (const phrase of GENERIC_TERMS_TO_AVOID) {
       expect(content).not.toContain(phrase);
     }
-  });
-
-  it("includes narratorQuote field in briefing steps", () => {
-    expect(content).toContain("narratorQuote");
   });
 
   it("uses branded sin descriptions", () => {
@@ -208,8 +153,9 @@ describe("PracticeMode — Brand Voice", () => {
     expect(content).toContain("TRAINING GROUNDS");
   });
 
-  it("uses corruption instead of energy in briefing", () => {
-    expect(content).toContain("corruption");
+  it("hands the briefing to the interactive intro", () => {
+    // The rules (corruption, compounding) are taught by RiteIntro, tested above.
+    expect(content).toContain("RiteIntro");
   });
 });
 
@@ -250,9 +196,9 @@ describe("PostGameAnalysis — Brand Voice", () => {
 describe("Cross-Component Brand Consistency", () => {
   const components = [
     readComponent("pages/HowToPlay.tsx"),
-    readComponent("components/QuickStartModal.tsx"),
-    readComponent("components/GameCoach.tsx"),
-    readComponent("components/PracticeAnnotations.tsx"),
+    readComponent("components/RiteIntro.tsx"),
+    readComponent("components/PromptBar.tsx"),
+    readComponent("components/RiteStage.tsx"),
     readComponent("pages/PracticeMode.tsx"),
     readComponent("components/PostGameAnalysis.tsx"),
   ];

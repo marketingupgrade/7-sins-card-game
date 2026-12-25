@@ -1,11 +1,13 @@
 /**
- * MobilePlayerBar — Thin horizontal status bar for mobile game board
+ * MobilePlayerBar — one fighter on the phone board.
  *
- * Inspired by Marvel Snap / LoR compact player strips:
- * - 44px height, horizontal layout
- * - Avatar (28px) + Name (truncated) + HP bar + Energy dots + Shield
- * - Tap to select as target (when targetable)
- * - Affliction icons inline with tap-to-expand
+ * Row one is who they are: face, name, corruption, HP.
+ * Row two is the game's idea: what is compounding on them over the next
+ * four rites, as labelled bars (now, then each rite after). A selected
+ * card stacks on top, hatched, before you seal.
+ *
+ * `compact` folds the forecast into the first row for short screens.
+ * Tap the bar to pick it as a target; tap the forecast for the full list.
  */
 import { motion } from "framer-motion";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -32,6 +34,10 @@ interface MobilePlayerBarProps {
   scaleMax?: number;
   currentRound: number;
   isMe?: boolean;
+  /** One row instead of two (short screens, crowded tables). */
+  compact?: boolean;
+  /** During the reveal: this fighter is playing the card on stage, or is hit by it. */
+  spot?: "caster" | "target";
 }
 
 
@@ -47,18 +53,36 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
   scaleMax,
   currentRound,
   isMe,
+  compact,
+  spot,
 }: MobilePlayerBarProps) {
   const forecast = forecastActive(allEffects ?? activeEffects, player.gamePlayerId, 4);
+  const hasForecast = forecast.some((s) => s.net !== 0) || !!pending?.some((s) => s.net !== 0);
+  const hasPending = !!pending?.some((s) => s.net !== 0);
   const forecastBars = (
     <CompoundBars
-      className="w-[104px]"
+      className={compact ? "w-[104px]" : "flex-1"}
       values={forecast.map((s) => s.net)}
       pending={pending?.map((s) => s.net)}
+      labels={compact ? undefined : forecast.map((_, i) => (i === 0 ? "now" : `r${currentRound + i}`))}
       signed
-      size="sm"
-      height={18}
+      size={compact ? "sm" : "md"}
+      height={compact ? 18 : 16}
+      barWidth={compact ? 26 : 40}
       scaleMax={scaleMax}
     />
+  );
+  // Row two: a caption that says what the bars are, then the bars.
+  const forecastRow = (
+    <div className="flex items-end gap-2.5 w-full" data-forecast>
+      <div className="w-[92px] shrink-0 pb-[13px] text-left" style={{ fontFamily: "var(--font-heading)" }}>
+        <div className="text-[9px] font-black uppercase tracking-[0.1em] leading-tight" style={{ color: hasPending ? "oklch(0.92 0.12 85)" : "oklch(1 0 0 / 0.45)" }}>
+          {hasPending ? "With your pick" : "Compounding"}
+        </div>
+        <div className="text-[9px] leading-tight text-foreground/35">HP per rite</div>
+      </div>
+      {forecastBars}
+    </div>
   );
   const sinColor = getSinCssVar(player.chosenSin || "wrath");
   const hpPercent = player.maxHp > 0 ? (player.currentHp / player.maxHp) * 100 : 0;
@@ -98,17 +122,22 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
       data-player-id={player.id}
       whileTap={isTargetable ? { scale: 0.97 } : {}}
       onClick={isTargetable ? onSelect : undefined}
+      data-spot={spot}
       className={`
-        relative flex items-center gap-2 px-2 py-1.5 rounded-lg w-full
+        relative px-2 ${compact ? "py-1" : "py-1.5"} rounded-lg w-full
         ${!player.isAlive ? "opacity-30" : ""}
         ${isTargetable && player.isAlive ? "cursor-pointer" : ""}
       `}
       style={{
-        minHeight: 56,
+        minHeight: compact ? 44 : 56,
         background: isMe
           ? "linear-gradient(135deg, oklch(0.14 0.02 70 / 0.9), oklch(0.10 0.01 70 / 0.8))"
           : "linear-gradient(135deg, oklch(0.12 0.01 280 / 0.8), oklch(0.08 0.005 280 / 0.7))",
-        border: isSelected
+        border: spot === "target"
+          ? "2px solid oklch(0.68 0.22 25)"
+          : spot === "caster"
+          ? "2px solid oklch(0.82 0.14 85)"
+          : isSelected
           ? `2px solid ${sinColor}`
           : isTargetable && player.isAlive
             ? `2px solid color-mix(in oklch, ${sinColor} 50%, transparent)`
@@ -117,7 +146,11 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
               : isMe
                 ? "1px solid oklch(0.75 0.12 70 / 0.25)"
                 : "1px solid oklch(0.3 0.02 280 / 0.3)",
-        boxShadow: isSelected
+        boxShadow: spot === "target"
+          ? "0 0 18px oklch(0.62 0.24 25 / 0.55)"
+          : spot === "caster"
+          ? "0 0 14px oklch(0.8 0.14 85 / 0.4)"
+          : isSelected
           ? `0 0 12px color-mix(in oklch, ${sinColor} 40%, transparent)`
           : hpFlash
             ? `0 0 16px oklch(0.65 0.22 25 / 0.5)`
@@ -134,10 +167,11 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
         />
       )}
 
+      <div className="flex items-center gap-2">
       {/* Avatar + Passive tooltip */}
       <div className="relative flex-shrink-0">
         <div
-          className="w-10 h-10 rounded-full overflow-hidden border-2"
+          className={`${compact ? "w-8 h-8" : "w-10 h-10"} rounded-full overflow-hidden border-2`}
           style={{ borderColor: sinColor }}
           onClick={togglePassive}
         >
@@ -188,12 +222,32 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
             className="text-xs font-bold text-foreground truncate"
             style={{
               fontFamily: "var(--font-heading)",
-              maxWidth: isMe ? 80 : 70,
+              maxWidth: 150,
               textDecoration: !player.isAlive ? "line-through" : "none",
             }}
           >
             {displayName}
           </span>
+          {player.isAlive && player.hasLockedIn && !spot && (
+            <span
+              className="text-[9px] font-black uppercase px-1 py-0.5 rounded flex-shrink-0"
+              style={{ fontFamily: "var(--font-heading)", background: "oklch(0.8 0.14 85)", color: "oklch(0.15 0.02 80)" }}
+            >
+              Sealed
+            </span>
+          )}
+          {spot && (
+            <span
+              className="text-[9px] font-black uppercase px-1 py-0.5 rounded flex-shrink-0"
+              style={{
+                fontFamily: "var(--font-heading)",
+                background: spot === "target" ? "oklch(0.62 0.24 25)" : "oklch(0.8 0.14 85)",
+                color: spot === "target" ? "white" : "oklch(0.15 0.02 80)",
+              }}
+            >
+              {spot === "target" ? "Hit" : "Plays"}
+            </span>
+          )}
           {isMe && (
             <span
               className="text-[9px] font-bold px-1 py-0.5 rounded-full flex-shrink-0"
@@ -256,9 +310,9 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
         </div>
       </div>
 
-      {/* What is compounding on them: the next four rites. Tap for the list
+      {/* Compact: the forecast rides in the first row. Tap for the list
           (not while this bar is a target — then a tap picks the target). */}
-      {player.isAlive &&
+      {compact && player.isAlive &&
         (isTargetable ? (
           forecastBars
         ) : (
@@ -266,6 +320,24 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
             {forecastBars}
           </MobileAfflictionSheet>
         ))}
+      </div>
+
+      {/* Row two: what is compounding on them, rite by rite. */}
+      {!compact && player.isAlive && (
+        <div className="mt-1.5 pt-1.5" style={{ borderTop: "1px solid oklch(1 0 0 / 0.07)" }}>
+          {!hasForecast ? (
+            <p className="text-[10px] uppercase tracking-[0.1em] text-foreground/30" style={{ fontFamily: "var(--font-heading)" }}>
+              Nothing compounding yet
+            </p>
+          ) : isTargetable ? (
+            forecastRow
+          ) : (
+            <MobileAfflictionSheet player={player} activeEffects={activeEffects} currentRound={currentRound} fullWidth>
+              {forecastRow}
+            </MobileAfflictionSheet>
+          )}
+        </div>
+      )}
     </motion.div>
   );
 });

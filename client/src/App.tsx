@@ -17,14 +17,11 @@ import { lazy, Suspense } from "react";
 import { Route, Switch, useRoute } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { TutorialProvider } from "./contexts/TutorialContext";
 import { AuthProvider } from "./contexts/AuthContext";
 // Lazy-load global controls to defer framer-motion from critical path
 const SigilMenu = lazy(() => import("./components/SigilMenu"));
 const MusicToggle = lazy(() => import("./components/MusicToggle").then(m => ({ default: m.MusicToggle })));
 
-// Lazy-load TutorialOverlay to defer framer-motion from critical path
-const TutorialOverlay = lazy(() => import("./components/TutorialOverlay"));
 
 // Lazy-load all page routes for code splitting
 const Home = lazy(() => import("./pages/Home"));
@@ -140,16 +137,11 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
         <AuthProvider>
-          <TutorialProvider>
-            <TooltipProvider>
-              <Toaster />
-              <GlobalControls />
-              <Router />
-              <Suspense fallback={null}>
-                <TutorialOverlay />
-              </Suspense>
-            </TooltipProvider>
-          </TutorialProvider>
+          <TooltipProvider>
+            <Toaster />
+            <GlobalControls />
+            <Router />
+          </TooltipProvider>
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

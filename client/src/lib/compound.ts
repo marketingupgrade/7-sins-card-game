@@ -101,11 +101,13 @@ export interface PendingPlay {
 }
 
 /** Who a card effect will land on — same rules as the engine's resolveTargets. */
-function resolvePendingTargets(
+export function resolveEffectTargets(
   effect: CardEffect,
   caster: PlayerState,
   players: readonly PlayerState[],
-  targetPlayerId?: string
+  targetPlayerId?: string,
+  /** true = what the engine does with no target (lowest-HP enemy); false = what the UI previews. */
+  autoPick = false
 ): PlayerState[] {
   const alive = players.filter((p) => p.isAlive);
   const enemies = alive.filter((p) => p.id !== caster.id);
@@ -121,6 +123,7 @@ function resolvePendingTargets(
       // Untargeted in a multi-player game: the engine would pick the
       // lowest-HP enemy, but the UI asks for a target first — show nothing
       // until one is chosen, unless there is only one possible victim.
+      if (autoPick) return byHp.slice(0, 1);
       return enemies.length === 1 ? enemies : [];
     }
     case "duo":
@@ -150,7 +153,7 @@ export function forecastPending(
     for (const effect of card.effects) {
       if (!movesHp(effect.type)) continue;
       const ticks = effectTicks(effect, card.compoundPattern);
-      const targets = resolvePendingTargets(effect, caster, players, targetPlayerId);
+      const targets = resolveEffectTargets(effect, caster, players, targetPlayerId);
       for (const target of targets) {
         for (let k = 0; k < steps; k++) {
           // step 0 takes ticks 0 and 1; step k takes tick k + 1

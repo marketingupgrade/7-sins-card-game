@@ -46,6 +46,8 @@ interface PlayerHudProps {
   /** A selected card is waiting for a target and this player can be it. */
   isTargetable?: boolean;
   onSelect?: () => void;
+  /** During the reveal: this fighter is playing the card on stage, or is hit by it. */
+  spot?: "caster" | "target";
 }
 
 const PlayerHud = memo(function PlayerHud({
@@ -57,6 +59,7 @@ const PlayerHud = memo(function PlayerHud({
   isMe,
   isTargetable,
   onSelect,
+  spot,
 }: PlayerHudProps) {
   const sin = (player.chosenSin || "wrath") as SinType;
   const sinColor = getSinCssVar(sin);
@@ -108,9 +111,14 @@ const PlayerHud = memo(function PlayerHud({
       className={`relative w-[300px] rounded-xl p-3.5 ${!player.isAlive ? "opacity-30 grayscale" : ""} ${clickable ? "cursor-pointer" : ""}`}
       style={{
         background: "oklch(0.10 0.012 40 / 0.88)",
-        border: `1.5px solid ${clickable ? sinColor : isMe ? "oklch(0.75 0.12 70 / 0.45)" : "oklch(1 0 0 / 0.08)"}`,
+        border: `1.5px solid ${
+          spot === "target" ? "oklch(0.68 0.22 25)" : spot === "caster" ? "oklch(0.82 0.14 85)" : clickable ? sinColor : isMe ? "oklch(0.75 0.12 70 / 0.45)" : "oklch(1 0 0 / 0.08)"
+        }`,
+        boxShadow: spot === "target" ? "0 0 22px oklch(0.62 0.24 25 / 0.55)" : spot === "caster" ? "0 0 18px oklch(0.8 0.14 85 / 0.4)" : undefined,
+        transition: "border-color 150ms, box-shadow 150ms",
         backdropFilter: "blur(8px)",
       }}
+      data-spot={spot}
     >
       {clickable && <GlowPulse shadow={`0 0 18px ${sinColor}`} min={0.25} duration={1.4} />}
 

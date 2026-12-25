@@ -1,16 +1,9 @@
 /**
- * PracticeMode — Guided Solo Training Arena
+ * PracticeMode — a duel against one phantom, with the guide on.
  *
- * A special game mode that:
- * 1. Auto-creates a game with 1 bot opponent
- * 2. Adds contextual annotations explaining each game mechanic as it appears
- * 3. Pauses before the player's first turn with an explanation overlay
- * 4. Shows "what would happen" previews when hovering cards
- * 5. Provides step-by-step guidance through the first 3 rounds
- *
- * After round 3, annotations fade out and the game continues normally.
- * This is essentially a wrapper that creates a normal game but injects
- * a PracticeOverlay component with teaching annotations.
+ * Pick a sin, read the rules once (RiteIntro), and play. The game itself
+ * is an ordinary one: it is flagged as practice in localStorage, which
+ * keeps the board's guide line on and gives a two-minute turn clock.
  */
 
 import { useState, useCallback } from "react";
@@ -18,22 +11,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import { useLocation } from "wouter";
 import { usePlayerId } from "@/hooks/usePlayerId";
-import {
-  GraduationCap,
-  ArrowRight,
-  Swords,
-  Shield,
-  Zap,
-  Heart,
-  Target,
-  Sparkles,
-  ChevronRight,
-} from "lucide-react";
+import { GraduationCap, ChevronRight } from "lucide-react";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { PASSIVE_INFO } from "@shared/gameTypes";
 import type { SinType } from "@shared/gameTypes";
 import EmberField from "@/components/EmberField";
+import RiteIntro from "@/components/RiteIntro";
+import { isIntroSeen, markIntroSeen } from "@/lib/guideStore";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // Dynamic imports for game engine (same pattern as Home.tsx)
@@ -57,74 +42,6 @@ const SIN_COLORS: Record<string, string> = {
   envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#b45309",
 };
 
-interface PracticeStep {
-  id: string;
-  title: string;
-  narratorQuote: string;
-  content: string;
-  icon: typeof Swords;
-  highlight?: string;
-}
-
-const PRACTICE_STEPS: PracticeStep[] = [
-  {
-    id: "welcome",
-    title: "The Training Grounds",
-    narratorQuote: "Every sinner starts somewhere. Usually at the bottom.",
-    content: "This is a guided 1v1 match against a bot. The narrator will walk you through the fundamentals. Take your time — you get two minutes a turn here, and the clock only starts once the bot has sealed its sins.",
-    icon: GraduationCap,
-  },
-  {
-    id: "energy",
-    title: "The Price of Power",
-    narratorQuote: "Corruption is currency. Spend it wisely, or don't — the cathedral profits either way.",
-    content: "You start with 2 corruption and gain +1 each round (max 7). Every card costs corruption to play. Unspent corruption carries over — restraint today enables devastation tomorrow.",
-    icon: Zap,
-  },
-  {
-    id: "cards",
-    title: "Committing Your Sins",
-    narratorQuote: "Select your weapon. Point it at someone who deserves it. Or doesn't.",
-    content: "Select a card from your hand. In a duel it aims at your only opponent automatically; with more sinners at the table you click the one you want to hurt. You can commit multiple sins per turn if you have the corruption. When you're done, press SEAL FATE.",
-    icon: Swords,
-  },
-  {
-    id: "compound",
-    title: "The Compound Interest on Evil",
-    narratorQuote: "A sin planted early grows roots. A sin planted late merely scratches the surface.",
-    content: "ALL cards create compound effects that tick every round after being played. A damage card played on round 1 keeps dealing damage on rounds 2, 3, 4… with increasing multipliers. The earlier you invest your sins, the greater the returns.",
-    icon: Sparkles,
-  },
-  {
-    id: "defense",
-    title: "Even the Damned Must Defend",
-    narratorQuote: "A dead sinner plays no cards. Remember that.",
-    content: "Healing and shield cards are just as important as damage. If your HP hits zero, your story ends — even if you dealt the most damage. Mix offense and defense based on your survival needs.",
-    icon: Shield,
-  },
-  {
-    id: "passive",
-    title: "Your Sin Works in the Shadows",
-    narratorQuote: "The best sins are the ones that work while you sleep.",
-    content: "Each faction has a unique passive ability that triggers automatically. It fires without your input — build your strategy around it. Your sin defines your path to victory.",
-    icon: Heart,
-  },
-  {
-    id: "targeting",
-    title: "Choose Your Victim Wisely",
-    narratorQuote: "Scatter your sins and you scatter your power. Focus, and worlds crumble.",
-    content: "Don't spread damage across all opponents. Focus fire on one target to eliminate them. In this practice, you only have one victim — but in real games, choosing who to destroy is half the strategy.",
-    icon: Target,
-  },
-  {
-    id: "go",
-    title: "The Cathedral Awaits",
-    narratorQuote: "The training wheels come off. Try not to crash into anything holy.",
-    content: "The narrator will guide you for the first 3 rounds, then fall silent. From there, it's between you and whatever passes for your conscience. Spend corruption. Play early. Don't die.",
-    icon: ArrowRight,
-  },
-];
-
 export default function PracticeMode() {
   usePageMeta({
     title: "Practice Mode — Train Against AI",
@@ -134,34 +51,15 @@ export default function PracticeMode() {
 
   const playerId = usePlayerId();
   const [, setLocation] = useLocation();
-  const [phase, setPhase] = useState<"select_sin" | "briefing" | "launching">("select_sin");
+  const [phase, setPhase] = useState<"select_sin" | "launching">("select_sin");
+  // The rules, shown once before a first practice (and on request).
+  const [intro, setIntro] = useState<"closed" | "then-launch" | "just-read">("closed");
   const [selectedSin, setSelectedSin] = useState<SinType | null>(null);
-  const [briefingStep, setBriefingStep] = useState(0);
   const [isLaunching, setIsLaunching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSinSelect = (sin: SinType) => {
     setSelectedSin(sin);
-  };
-
-  const handleStartBriefing = () => {
-    if (!selectedSin) return;
-    setPhase("briefing");
-    setBriefingStep(0);
-  };
-
-  const handleNextStep = () => {
-    if (briefingStep < PRACTICE_STEPS.length - 1) {
-      setBriefingStep(briefingStep + 1);
-    } else {
-      launchPracticeGame();
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (briefingStep > 0) {
-      setBriefingStep(briefingStep - 1);
-    }
   };
 
   const launchPracticeGame = useCallback(async () => {
@@ -216,8 +114,12 @@ export default function PracticeMode() {
     }
   }, [selectedSin, playerId, isLaunching, setLocation]);
 
-  const currentStep = PRACTICE_STEPS[briefingStep];
-  const StepIcon = currentStep?.icon || GraduationCap;
+  // A first-timer reads the rules, then plays; everyone else goes straight in.
+  const handleEnter = () => {
+    if (!selectedSin) return;
+    if (isIntroSeen()) launchPracticeGame();
+    else setIntro("then-launch");
+  };
 
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: "linear-gradient(180deg, #0a0810 0%, #12101a 50%, #0a0810 100%)" }}>
@@ -385,7 +287,7 @@ export default function PracticeMode() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={handleStartBriefing}
+                onClick={handleEnter}
                 disabled={!selectedSin}
                 className="w-full max-w-md mx-auto block rounded-xl py-3.5 px-6 text-base font-bold tracking-wider disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 style={{
@@ -400,6 +302,14 @@ export default function PracticeMode() {
                 {selectedSin ? "ENTER THE TRAINING GROUNDS" : "SELECT A SIN FIRST"}
               </motion.button>
 
+              <button
+                onClick={() => setIntro("just-read")}
+                className="block mx-auto mt-4 text-sm text-white/45 hover:text-white/75 underline underline-offset-4 transition-colors"
+                style={{ fontFamily: "var(--font-body)" }}
+              >
+                How the game works (1 minute)
+              </button>
+
               {error && (
                 <p className="text-center text-red-400 text-sm mt-3" style={{ fontFamily: "var(--font-body)" }}>
                   {error}
@@ -408,140 +318,7 @@ export default function PracticeMode() {
             </motion.div>
           )}
 
-          {/* ── PHASE 2: Briefing Slides ── */}
-          {phase === "briefing" && currentStep && (
-            <motion.div
-              key={`briefing-${briefingStep}`}
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -40 }}
-              transition={{ duration: 0.3 }}
-              className="w-full max-w-lg"
-            >
-              <div
-                className="rounded-2xl border overflow-hidden"
-                style={{
-                  background: `linear-gradient(135deg, ${SIN_COLORS[selectedSin!]}08, rgba(0,0,0,0.4))`,
-                  borderColor: `${SIN_COLORS[selectedSin!]}20`,
-                }}
-              >
-                {/* Progress bar */}
-                <div className="h-1 bg-white/5">
-                  <motion.div
-                    className="h-full"
-                    style={{ background: SIN_COLORS[selectedSin!] }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${((briefingStep + 1) / PRACTICE_STEPS.length) * 100}%` }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </div>
-
-                <div className="p-8">
-                  {/* Step counter */}
-                  <p className="text-[10px] text-white/25 uppercase tracking-widest mb-6" style={{ fontFamily: "var(--font-heading)" }}>
-                    Step {briefingStep + 1} of {PRACTICE_STEPS.length}
-                  </p>
-
-                  {/* Icon */}
-                  <motion.div
-                    key={briefingStep}
-                    initial={{ scale: 0.5, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
-                    style={{ background: `${SIN_COLORS[selectedSin!]}15` }}
-                  >
-                    <StepIcon className="w-7 h-7" style={{ color: SIN_COLORS[selectedSin!] }} />
-                  </motion.div>
-
-                  {/* Title */}
-                  <h2
-                    className="text-xl font-black mb-1.5"
-                    style={{ fontFamily: "var(--font-heading)", color: SIN_COLORS[selectedSin!] }}
-                  >
-                    {currentStep.title}
-                  </h2>
-
-                  {/* Narrator quote */}
-                  <p
-                    className="text-sm italic text-amber-200/25 mb-3 leading-relaxed"
-                    style={{ fontFamily: "var(--font-narrator)" }}
-                  >
-                    "{currentStep.narratorQuote}"
-                  </p>
-
-                  {/* Content */}
-                  <p className="text-sm text-white/55 leading-relaxed mb-8" style={{ fontFamily: "var(--font-body)" }}>
-                    {currentStep.content}
-                  </p>
-
-                  {/* Faction-specific passive tip on the passive step */}
-                  {currentStep.id === "passive" && selectedSin && (
-                    <div
-                      className="rounded-xl px-4 py-3 border mb-6"
-                      style={{
-                        background: `${SIN_COLORS[selectedSin]}08`,
-                        borderColor: `${SIN_COLORS[selectedSin]}15`,
-                      }}
-                    >
-                      <p className="text-xs font-bold mb-1" style={{ fontFamily: "var(--font-heading)", color: SIN_COLORS[selectedSin] }}>
-                        Your Passive: {PASSIVE_INFO[selectedSin].name}
-                      </p>
-                      <p className="text-[11px] text-white/40 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                        {PASSIVE_INFO[selectedSin].description}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Navigation */}
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={handlePrevStep}
-                      disabled={briefingStep === 0}
-                      className="text-sm text-white/30 hover:text-white/60 disabled:opacity-0 disabled:cursor-default transition-colors"
-                      style={{ fontFamily: "var(--font-heading)" }}
-                    >
-                      ← BACK
-                    </button>
-
-                    <motion.button
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={handleNextStep}
-                      className="px-6 py-2.5 rounded-xl text-sm font-bold tracking-wider transition-all flex items-center gap-2"
-                      style={{
-                        fontFamily: "var(--font-heading)",
-                        background: `linear-gradient(135deg, ${SIN_COLORS[selectedSin!]}, ${SIN_COLORS[selectedSin!]}aa)`,
-                        color: selectedSin === "pride" ? "#111" : "#fff",
-                      }}
-                    >
-                      {briefingStep === PRACTICE_STEPS.length - 1 ? (
-                        <>
-                          <Swords className="w-4 h-4" />
-                          ENTER THE ARENA
-                        </>
-                      ) : (
-                        <>
-                          NEXT
-                          <ArrowRight className="w-4 h-4" />
-                        </>
-                      )}
-                    </motion.button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Skip button */}
-              <button
-                onClick={launchPracticeGame}
-                className="block mx-auto mt-4 text-xs text-white/20 hover:text-white/40 transition-colors"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                SKIP BRIEFING →
-              </button>
-            </motion.div>
-          )}
-
-          {/* ── PHASE 3: Launching ── */}
+          {/* ── Launching ── */}
           {phase === "launching" && (
             <motion.div
               key="launching"
@@ -571,6 +348,17 @@ export default function PracticeMode() {
           )}
         </AnimatePresence>
       </div>
+
+      <RiteIntro
+        open={intro !== "closed"}
+        doneLabel={intro === "then-launch" ? "Begin practice" : "Got it"}
+        onDone={() => {
+          const launch = intro === "then-launch";
+          markIntroSeen();
+          setIntro("closed");
+          if (launch) launchPracticeGame();
+        }}
+      />
     </div>
   );
 }

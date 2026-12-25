@@ -10,7 +10,6 @@
 
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useTutorial } from "@/contexts/TutorialContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, Link } from "wouter";
 import {
@@ -126,10 +125,8 @@ const SIN_HEROES: SinHeroData[] = [
 
 export default function Home() {
   const playerId = usePlayerId();
-  const { setCurrentPage } = useTutorial();
   const { user: authUser, isLoading: authLoading } = useSupabaseAuth();
 
-  useEffect(() => { setCurrentPage("home"); }, [setCurrentPage]);
 
   usePageMeta({
     title: "7 Deadly Sins Card Game \u2014 Free PvP Online Card Game",
@@ -207,9 +204,8 @@ export default function Home() {
     };
   }, []);
 
-  // First-time visitors: no longer auto-trigger the tooltip tutorial.
-  // Instead, the QuickStart modal in the Lobby and the How to Play page handle onboarding.
-  // The old tooltip tutorial is still accessible from the SigilMenu → Game Rules.
+  // Onboarding lives where it is needed: the intro before a first game
+  // (lobby, practice) and the How to Play page.
 
   const [, setLocation] = useLocation();
   const [username, setUsername] = useState(() => localStorage.getItem("7sins_username") || "");

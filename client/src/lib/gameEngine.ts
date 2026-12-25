@@ -1349,7 +1349,7 @@ async function advanceRound(gameId: string): Promise<void> {
   }
 
   // Single atomic update: advance round AND transition to selection in one write.
-  // The client-side ResolutionReveal component handles animation timing independently
+  // The client-side RiteStage component handles animation timing independently
   // via cached lockedPlays, so no server-side delay is needed.
   await sb.from("games").update({
     current_round: newRound,

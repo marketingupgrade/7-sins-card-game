@@ -18,6 +18,8 @@ interface MobileAfflictionSheetProps {
   currentRound: number;
   /** Custom trigger. Without it, a strip of effect icons is the trigger. */
   children?: ReactNode;
+  /** The custom trigger spans its container. */
+  fullWidth?: boolean;
 }
 
 interface EffectColumn {
@@ -43,6 +45,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
   activeEffects,
   currentRound,
   children,
+  fullWidth,
 }: MobileAfflictionSheetProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -69,7 +72,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
       <button
         onClick={() => setIsOpen(true)}
         aria-label={`Effects on ${player.username}`}
-        className={children ? "block shrink-0" : "flex items-center gap-1.5 px-2 py-1 rounded-md"}
+        className={children ? `block shrink-0 ${fullWidth ? "w-full" : ""}` : "flex items-center gap-1.5 px-2 py-1 rounded-md"}
         style={children ? undefined : {
           background: "oklch(0.10 0.01 70 / 0.8)",
           border: "1px solid oklch(0.75 0.12 70 / 0.12)",

@@ -2,13 +2,15 @@
  * MobileCardThumbnail — the card in your hand, on a phone.
  *
  * Same idea as GameCard at thumb size: art, cost, name, and the lead
- * effect's ticks as bars. Tap opens the full card (MobileCardZoom).
+ * effect's ticks as bars. Tap plays it (or takes it back); the "i" in
+ * the corner opens the full card (MobileCardZoom).
  */
 
 import { motion } from "framer-motion";
 import { memo, useState } from "react";
 import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
+import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
@@ -20,6 +22,8 @@ interface MobileCardThumbnailProps {
   isSelected: boolean;
   canAfford: boolean;
   onClick: () => void;
+  /** Open the full card. */
+  onInfo?: () => void;
 }
 
 export const MobileCardThumbnail = memo(function MobileCardThumbnail({
@@ -27,15 +31,17 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
   isSelected,
   canAfford,
   onClick,
+  onInfo,
 }: MobileCardThumbnailProps) {
   const sinColor = getSinCssVar(card.sin);
   const [artFailed, setArtFailed] = useState(false);
-  const artUrl = artFailed ? undefined : CARD_ART_URLS[card.id];
+  const artUrl = (artFailed ? undefined : CARD_ART_URLS[card.id]) ?? FACTION_PORTRAITS[card.sin];
   const lead = leadEffect(card);
   const ticks = lead ? effectTicks(lead, card.compoundPattern) : [];
   const more = card.effects.length - 1;
 
   return (
+    <div className="relative flex-shrink-0">
     <motion.button
       data-mobile-card={card.id}
       whileTap={{ scale: 0.94 }}
@@ -95,6 +101,24 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
         )}
       </div>
     </motion.button>
+    {onInfo && (
+      // A sibling, not a child: a button can't hold a button.
+      <button
+        onClick={onInfo}
+        aria-label={`Read ${card.name}`}
+        data-card-info={card.id}
+        className="absolute top-0 right-0 w-9 h-9 flex items-start justify-end p-1 touch-manipulation"
+        style={{ transform: isSelected ? "translateY(-8px)" : undefined, transition: "transform 150ms" }}
+      >
+        <span
+          className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black italic"
+          style={{ fontFamily: "Georgia, serif", background: "oklch(0.08 0.01 30 / 0.85)", border: "1px solid oklch(1 0 0 / 0.35)", color: "oklch(0.95 0.02 80)" }}
+        >
+          i
+        </span>
+      </button>
+    )}
+    </div>
   );
 });
 

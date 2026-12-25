@@ -10,7 +10,7 @@
  * - Arena decay (via BabylonScene currentRound prop)
  * - SinCorruptionBorder (growing glowing border cracks)
  * - Impact layer (particle burst, bloom + flash on epics), driven by
- *   ResolutionReveal's per-card impact beat
+ *   RiteStage's per-card impact beat
  * - VictoryCinematic (5-step win cinematic)
  * - Dynamic music tempo (speeds up as rounds progress)
  * - HP reactions (avatar portraits shake/desaturate on damage)
@@ -31,15 +31,14 @@ import { useBotController } from "@/hooks/useBotController";
 import { lockInCards, getGameLog, consumeCard } from "@/lib/gameEngine";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
-import GlowPulse from "@/components/GlowPulse";
 import { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from "react";
-import { useTutorial } from "@/contexts/TutorialContext";
 import { useLocation, useParams } from "wouter";
 import { CARD_MAP } from "@shared/cardData";
 import {
   PlayerState,
   SinType,
   MAX_ROUNDS,
+  PASSIVE_INFO,
   LockedPlay,
   SERVER_TURN_TIMER_SECONDS,
 } from "@shared/gameTypes";
@@ -52,12 +51,13 @@ import { soundEngine } from "@/lib/soundEngine";
 import { musicEngine } from "@/lib/musicEngine";
 import { MusicToggle } from "@/components/MusicToggle";
 import FloatingNumbers from "@/components/FloatingNumbers";
-import YourTurnBanner from "@/components/YourTurnBanner";
 import HpCriticalOverlay from "@/components/HpCriticalOverlay";
-import GameCoach, { markGamePlayed } from "@/components/GameCoach";
-import PracticeAnnotations from "@/components/PracticeAnnotations";
+import PhaseRail from "@/components/PhaseRail";
+import PromptBar from "@/components/PromptBar";
+import RiteStage from "@/components/RiteStage";
+import { guideTip, promptFor, ritePhase, ONE_TIME_TIPS, type PlayStory } from "@/lib/riteFlow";
+import { isCoachingDisabled, isFirstGame, isTipSeen, markGamePlayed, markTipSeen, setCoachingDisabled } from "@/lib/guideStore";
 import HandSorter, { sortCards, type SortMode } from "@/components/HandSorter";
-import RoundTransitionWipe from "@/components/RoundTransitionWipe";
 import SinDrone from "@/components/SinDrone";
 import SinReactiveBackground from "@/components/SinReactiveBackground";
 const DeathSequence = lazy(() => import("@/components/DeathSequence"));
@@ -66,15 +66,14 @@ import GameLoadingScreen from "@/components/GameLoadingScreen";
 import CathedralTransition from "@/components/CathedralTransition";
 import DynamicMusic from "@/components/DynamicMusic";
 const CinematicFlash = lazy(() => import("@/components/CinematicFlash"));
-const ResolutionReveal = lazy(() => import("@/components/ResolutionReveal"));
 import SinCorruptionBorder from "@/components/SinCorruptionBorder";
 const VictoryCinematic = lazy(() => import("@/components/VictoryCinematic"));
 import MobilePlayerBar from "@/components/MobilePlayerBar";
 import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
 import CardHoverPreview from "@/components/CardHoverPreview";
+const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 const BattleLog = lazy(() => import("@/components/BattleLog"));
-const RoundEndPrompt = lazy(() => import("@/components/RoundEndPrompt"));
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useAINarrator } from "@/hooks/useAINarrator";
 import SinWhisper from "@/components/SinWhisper";
@@ -84,6 +83,9 @@ const CardImpactVFX = lazy(() => import("@/components/CardImpactVFX"));
 const BloomOverlay = lazy(() => import("@/components/BloomOverlay"));
 const SparkleTrail = lazy(() => import("@/components/SparkleTrail"));
 const GodRays = lazy(() => import("@/components/GodRays"));
+
+/** How long the tally stays up before the next rite starts by itself. */
+const TALLY_MS = 7000;
 
 export default function GameBoard() {
   usePageMeta({
@@ -105,7 +107,6 @@ export default function GameBoard() {
   const [hasLockedIn, setHasLockedIn] = useState(false);
   const [hasConsumedThisRound, setHasConsumedThisRound] = useState(false);
   const [showBalanceSheet, setShowBalanceSheet] = useState(false);
-  const { setCurrentPage } = useTutorial();
 
   // The latest thing that happened (who sealed, narrator lines). Shown as
   // one line in the header for a few seconds; the battle log keeps history.
@@ -116,10 +117,7 @@ export default function GameBoard() {
 
   // Tier 1 Multimedia State
   const [floatingNumbers, setFloatingNumbers] = useState<Array<{id: string, value: number, type: 'damage'|'heal'|'shield', x: number, y: number}>>([]);
-  const [showYourTurn, setShowYourTurn] = useState(false);
   const [showRoundWipe, setShowRoundWipe] = useState(false);
-  const [wipeRound, setWipeRound] = useState(1);
-  const prevIsMyTurn = useRef(false);
 
   // Tier 2+3 Multimedia State
   const [deathShow, setDeathShow] = useState(false);
@@ -133,7 +131,7 @@ export default function GameBoard() {
   // Epic visual features state
   const [cinematicFlashTrigger, setCinematicFlashTrigger] = useState(0);
   const [cinematicFlashColor, setCinematicFlashColor] = useState('#ffffff');
-  // Fed by ResolutionReveal's impact beat (handleImpact below): drives the
+  // Fed by RiteStage's impact beat (handleImpact below): drives the
   // arena's floor runes. Previously only the removed play-one-card path set
   // these, so since simultaneous lock-in the runes never appeared.
   const [cardPlayCount, setCardPlayCount] = useState(0);
@@ -172,42 +170,37 @@ export default function GameBoard() {
   const [cachedLockedPlays, setCachedLockedPlays] = useState<LockedPlay[]>([]);
   const cachedLockedPlaysRef = useRef<LockedPlay[]>([]);
   cachedLockedPlaysRef.current = cachedLockedPlays;
-  const [cachedResolutionPlayers, setCachedResolutionPlayers] = useState<PlayerState[]>([]);
   const [preResolutionPlayers, setPreResolutionPlayers] = useState<PlayerState[]>([]);
   const [isShowingResolution, setIsShowingResolution] = useState(false);
   const resolutionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // End-of-round prompt state
-  const [showRoundEndPrompt, setShowRoundEndPrompt] = useState(false);
-  const roundEndPromptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The tally (the "Compound" beat) is on screen
+  const [isTallying, setIsTallying] = useState(false);
+  const tallyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setCurrentPage("game"); }, [setCurrentPage]);
+  const [showIntro, setShowIntro] = useState(false);
 
-  // Dismiss the round-end prompt and proceed to next round
-  const dismissRoundEndPrompt = useCallback(() => {
-    setShowRoundEndPrompt(false);
+  // Who the card on stage involves, so the board can light them up.
+  const [spotlight, setSpotlight] = useState<PlayStory | null>(null);
+
+  // The rite is over: clear the reveal and the tally, back to picking.
+  const endRite = useCallback(() => {
+    if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
+    if (tallyTimerRef.current) clearTimeout(tallyTimerRef.current);
+    setIsTallying(false);
     setIsShowingResolution(false);
     setCachedLockedPlays([]);
-    setCachedResolutionPlayers([]);
     setPreResolutionPlayers([]);
-    if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
+    setSpotlight(null);
   }, []);
 
-  // Open battle log from the round-end prompt
-  const viewBattleLogFromPrompt = useCallback(() => {
-    setShowRoundEndPrompt(false);
-    setIsShowingResolution(false);
-    setCachedLockedPlays([]);
-    setCachedResolutionPlayers([]);
-    setPreResolutionPlayers([]);
-    if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
+  const viewBattleLogFromTally = useCallback(() => {
+    endRite();
     setShowLog(true);
-  }, []);
+  }, [endRite]);
 
-  // Resolution complete callback — called by ResolutionReveal when animation finishes
-  // Now shows the round-end prompt instead of immediately clearing
   // One card's impact beat in the resolution reveal. Layers the board-wide
-  // effects on top of ResolutionReveal's own shake/particles/sound.
+  // effects on top of RiteStage's own sounds.
   const handleImpact = useCallback((play: LockedPlay, casterSin: SinType) => {
     const card = CARD_MAP[play.cardId];
     if (!card) return;
@@ -224,18 +217,16 @@ export default function GameBoard() {
     }
   }, []);
 
-  const handleResolutionComplete = useCallback(() => {
-    setShowRoundEndPrompt(true);
-    // Auto-dismiss after 6 seconds if user doesn't interact
-    if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
-    roundEndPromptTimerRef.current = setTimeout(() => {
-      setShowRoundEndPrompt(false);
-      setIsShowingResolution(false);
-      setCachedLockedPlays([]);
-      setCachedResolutionPlayers([]);
-      setPreResolutionPlayers([]);
-    }, 6000);
-  }, []);
+  // The reveal has shown every card (or was skipped): on to the tally.
+  // RiteStage moves on by itself after TALLY_MS; the timer here is only a
+  // backstop in case it is unmounted first.
+  const showTally = useCallback(() => {
+    if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
+    setSpotlight(null);
+    setIsTallying(true);
+    if (tallyTimerRef.current) clearTimeout(tallyTimerRef.current);
+    tallyTimerRef.current = setTimeout(endRite, TALLY_MS + 2000);
+  }, [endRite]);
 
   // Resolution Reveal: Cache lockedPlays when they appear, show animation even after server clears them
   // Track which boss-twist plays we've already announced this game so the
@@ -247,9 +238,22 @@ export default function GameBoard() {
   // game row often sits in round_end with the same locked_plays after the
   // player dismisses the prompt — which re-cached them and replayed the
   // round they had just watched. Keeps the last few keys only.
+  // The rite the cards on stage belong to (the game row may already be on
+  // the next one by the time they are shown), and the fighters as they
+  // stood while it was being picked: what the tally counts from.
+  const roundRef = useRef(1);
+  const selectionPlayersRef = useRef<PlayerState[] | null>(null);
+  if (gameState?.turnPhase === "selection") {
+    roundRef.current = gameState.currentRound;
+    selectionPlayersRef.current = gameState.players;
+  }
+  const [revealRound, setRevealRound] = useState(1);
+
   const revealedPlaysRef = useRef<string[]>([]);
-  const claimReveal = useCallback((plays: LockedPlay[]) => {
-    const key = plays
+  const claimReveal = useCallback((plays: LockedPlay[], round: number) => {
+    // The rite is part of the key: a rite where everyone abstains has no
+    // plays at all, and two of those must not look like the same reveal.
+    const key = `${round}#` + plays
       .map(p => `${p.playerId}:${p.cardId ?? "pass"}:${p.targetPlayerId ?? ""}`)
       .sort()
       .join("|");
@@ -257,6 +261,28 @@ export default function GameBoard() {
     revealedPlaysRef.current = [...revealedPlaysRef.current.slice(-4), key];
     return true;
   }, []);
+
+
+  // Start the reveal for a set of sealed plays (once per set). `players`
+  // is the table as it stood when they were sealed.
+  // `round` is the rite the plays were sealed in. Callers that await the
+  // engine read it BEFORE the await: sealing resolves the whole rite, and by
+  // the time it returns the game is already on the next one.
+  const beginReveal = useCallback((plays: LockedPlay[], players: PlayerState[], round: number) => {
+    // No plays is still a rite: everyone abstained, and what is already
+    // compounding lands all the same. The stage goes straight to the tally.
+    if (players.length === 0 || !claimReveal(plays, round)) return false;
+    setRevealRound(round);
+    setCachedLockedPlays([...plays]);
+    setPreResolutionPlayers([...players]);
+    setIsTallying(false);
+    setIsShowingResolution(true);
+    // Backstop: if the reveal never reports back, move on anyway.
+    if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
+    const cards = plays.filter((p) => !("pass" in p) && p.cardId).length;
+    resolutionTimerRef.current = setTimeout(showTally, Math.max(8000, cards * 3500 + 3000));
+    return true;
+  }, [claimReveal, showTally]);
 
   useEffect(() => {
     if (!gameState) return;
@@ -281,26 +307,12 @@ export default function GameBoard() {
     // without the phase check the reveal fired during selection and showed
     // whoever sealed second the opponent's cards and targets first.
     const resolving = gameState.turnPhase === "resolution" || gameState.turnPhase === "round_end";
-    if (resolving && lp && lp.length > 0 && !isShowingResolution && claimReveal(lp)) {
-      setCachedLockedPlays([...lp]);
-      setCachedResolutionPlayers([...gameState.players]);
-      setPreResolutionPlayers([...gameState.players]);
-      setIsShowingResolution(true);
-      // Safety fallback timer — if animation doesn't call onComplete, auto-dismiss
-      if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
-      const maxDuration = Math.max(8000, lp.filter(p => !('pass' in p) && p.cardId).length * 3500 + 3000);
-      resolutionTimerRef.current = setTimeout(() => {
-        // Show round-end prompt instead of immediately clearing
-        setShowRoundEndPrompt(true);
-        if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
-        roundEndPromptTimerRef.current = setTimeout(() => {
-          setShowRoundEndPrompt(false);
-          setIsShowingResolution(false);
-          setCachedLockedPlays([]);
-          setCachedResolutionPlayers([]);
-          setPreResolutionPlayers([]);
-        }, 6000);
-      }, maxDuration);
+    // Counted from the fighters as they stood during the pick: by round_end
+    // the row already holds the result. An empty rite is only shown to
+    // someone who watched it being picked (not on opening a finished game).
+    const before = selectionPlayersRef.current;
+    if (resolving && lp && !isShowingResolution && (lp.length > 0 || (before && gameState.status === "active"))) {
+      beginReveal(lp, before ?? gameState.players, gameState.currentRound);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameState?.lockedPlays, gameState?.turnPhase, gameState?.currentRound, gameState?.players, isShowingResolution]);
@@ -317,8 +329,7 @@ export default function GameBoard() {
     if (!gameState) return;
     if (gameState.status === 'finished' && prevGameStatus.current === 'active') {
       setVictoryCinematicShow(true);
-      // Closes GameCoach's "first game" window. This was imported but never
-      // called, so unseen coaching tips kept appearing in every later game.
+      // Closes the "first game" window: the guide line stops after it.
       markGamePlayed();
     }
     prevGameStatus.current = gameState.status;
@@ -343,6 +354,9 @@ export default function GameBoard() {
 
   useBotController({
     gameState,
+    // Bots wait for the tally to close before sealing the next rite, so the
+    // turn timer their seal starts doesn't run while you are still watching.
+    paused: isShowingResolution,
     onRefetch: refetch,
     onBotAction: (result) => {
       if (result.action === "play" && result.botName) {
@@ -361,27 +375,9 @@ export default function GameBoard() {
       ];
       addMessage(quips[Math.floor(Math.random() * quips.length)], "action");
     },
-    onResolutionTriggered: (plays, players) => {
+    onResolutionTriggered: (plays, players, round) => {
       // A bot's lock-in triggered resolution — start the animation
-      if (plays.length > 0 && players.length > 0 && !isShowingResolution && claimReveal(plays)) {
-        setCachedLockedPlays(plays);
-        setCachedResolutionPlayers(players);
-        setPreResolutionPlayers([...players]);
-        setIsShowingResolution(true);
-        if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
-        const maxDuration = Math.max(8000, plays.filter(p => !("pass" in p) && p.cardId).length * 3500 + 3000);
-        resolutionTimerRef.current = setTimeout(() => {
-          setShowRoundEndPrompt(true);
-          if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
-          roundEndPromptTimerRef.current = setTimeout(() => {
-            setShowRoundEndPrompt(false);
-            setIsShowingResolution(false);
-            setCachedLockedPlays([]);
-            setCachedResolutionPlayers([]);
-            setPreResolutionPlayers([]);
-          }, 6000);
-        }, maxDuration);
-      }
+      if (!isShowingResolution) beginReveal(plays, players, round);
     },
   });
 
@@ -410,8 +406,10 @@ export default function GameBoard() {
     if (!gameState || !myPlayer || !myPlayer.isAlive) return false;
     if (gameState.status !== "active") return false;
     // In simultaneous mode, it's always "your turn" during selection phase if you haven't locked in
-    return turnPhase === "selection" && !myPlayer.hasLockedIn && !hasLockedIn;
-  }, [gameState, myPlayer, turnPhase, hasLockedIn]);
+    // Not while the last rite is still being revealed and tallied: the game
+    // row is already on the next rite by then, but the player can't act yet.
+    return turnPhase === "selection" && !myPlayer.hasLockedIn && !hasLockedIn && !isShowingResolution;
+  }, [gameState, myPlayer, turnPhase, hasLockedIn, isShowingResolution]);
 
   const currentTurnPlayer = useMemo(() => {
     if (!gameState) return null;
@@ -441,7 +439,7 @@ export default function GameBoard() {
   // watching the previous round's card play-out animation.
   useEffect(() => {
     if (!gameState || !myPlayer || hasLockedIn || turnPhase !== "selection") return;
-    if (isShowingResolution || showRoundEndPrompt) return; // Wait for animation to finish
+    if (isShowingResolution || isTallying) return; // Wait for animation to finish
     if (gameState.selectionDeadline && !turnTimerActive) {
       // Calculate remaining seconds from server deadline
       const deadline = new Date(gameState.selectionDeadline).getTime();
@@ -459,7 +457,7 @@ export default function GameBoard() {
         soundEngine.play("card_play");
       }
     }
-  }, [gameState?.selectionDeadline, gameState?.players, hasLockedIn, turnPhase, turnTimerActive, playerId, myPlayer, isShowingResolution, showRoundEndPrompt]);
+  }, [gameState?.selectionDeadline, gameState?.players, hasLockedIn, turnPhase, turnTimerActive, playerId, myPlayer, isShowingResolution, isTallying]);
 
   // Turn timer: Tick down every second (uses refs to avoid declaration-order issues)
   useEffect(() => {
@@ -504,15 +502,11 @@ export default function GameBoard() {
     }
     serverTimerCheckRef.current = setInterval(async () => {
       try {
+        const round = roundRef.current;
         const result = await checkTimerMutation.mutateAsync({ gameId });
         if (result.enforced) {
           // Server auto-passed idle players and triggered resolution
-          if (result.resolvedPlays && result.resolutionPlayers && claimReveal(result.resolvedPlays)) {
-            setCachedLockedPlays(result.resolvedPlays);
-            setCachedResolutionPlayers(result.resolutionPlayers);
-            setPreResolutionPlayers([...result.resolutionPlayers]);
-            setIsShowingResolution(true);
-          }
+          if (result.resolvedPlays && result.resolutionPlayers) beginReveal(result.resolvedPlays, result.resolutionPlayers, round);
           // Show timeout narrator quip for each auto-passed player
           if (result.autoPassedPlayerNames && result.autoPassedPlayerNames.length > 0) {
             for (const name of result.autoPassedPlayerNames) {
@@ -609,14 +603,6 @@ export default function GameBoard() {
     }
   }, [showLog, gameId, gameState?.currentRound]);
 
-  // YOUR TURN banner trigger
-  useEffect(() => {
-    if (isMyTurn && !prevIsMyTurn.current) {
-      setShowYourTurn(true);
-    }
-    prevIsMyTurn.current = isMyTurn;
-  }, [isMyTurn]);
-
   // Death detection
   useEffect(() => {
     if (!gameState) return;
@@ -649,20 +635,28 @@ export default function GameBoard() {
     return (sorted[0]?.chosenSin || 'wrath') as SinType;
   }, [alivePlayers]);
 
+  // The rite the player is looking at. The game row moves to the next rite
+  // as soon as cards resolve; the board follows once the tally is closed.
+  const displayRound = isShowingResolution ? revealRound : gameState?.currentRound ?? 1;
   const [lastRound, setLastRound] = useState(0);
+  const riteBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (riteBannerTimerRef.current) clearTimeout(riteBannerTimerRef.current); }, []);
   useEffect(() => {
-    if (gameState && gameState.currentRound !== lastRound) {
-      if (gameState.currentRound > 1 && lastRound > 0) {
-        // Trigger round wipe
-        setWipeRound(gameState.currentRound);
+    if (gameState && displayRound !== lastRound) {
+      if (displayRound > 1 && lastRound > 0 && displayRound > lastRound) {
+        // One announcement per rite: the cathedral's banner. (A "ROUND n"
+        // wipe and a "your turn" pill used to fire on top of it.)
         setShowRoundWipe(true);
-        const message = `Rite ${gameState.currentRound} commences`;
-        addRandomLine("roundStart", { round: String(gameState.currentRound) });
+        if (riteBannerTimerRef.current) clearTimeout(riteBannerTimerRef.current);
+        riteBannerTimerRef.current = setTimeout(() => setShowRoundWipe(false), 1200);
+        const message = `Rite ${displayRound} commences`;
+        addRandomLine("roundStart", { round: String(displayRound) });
         addToActionFeed(message);
       }
-      setLastRound(gameState.currentRound);
+      setLastRound(displayRound);
     }
-  }, [gameState?.currentRound, lastRound, addRandomLine, addToActionFeed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayRound, lastRound, addRandomLine, addToActionFeed]);
 
   useEffect(() => {
     if (gameState?.status === "active" && lastRound === 0) {
@@ -692,17 +686,27 @@ export default function GameBoard() {
 
   // ── Compound forecast: what the current selection would stack on everyone ──
   const pendingByPlayer = useMemo(
-    () =>
-      forecastPending(
-        selectedCards.flatMap((sel) => {
+    () => {
+      // What you have picked; once sealed, what you sealed. Nothing during
+      // the reveal: by then those cards are real effects on the board.
+      const picks = isShowingResolution
+        ? []
+        : selectedCards.length > 0
+          ? selectedCards
+          : myPlayer?.hasLockedIn
+            ? myPlayer.lockedCards
+            : [];
+      return forecastPending(
+        picks.flatMap((sel) => {
           const card = CARD_MAP[sel.cardId];
           return card ? [{ card, targetPlayerId: sel.targetPlayerId }] : [];
         }),
         myPlayer,
         gameState?.players ?? [],
         FORECAST_STEPS
-      ),
-    [selectedCards, myPlayer, gameState?.players]
+      );
+    },
+    [selectedCards, myPlayer, gameState?.players, isShowingResolution]
   );
   // One bar scale for every panel, so the tallest bar on the table is the
   // player in the most trouble.
@@ -724,28 +728,107 @@ export default function GameBoard() {
       isMyTurn &&
       selectedCards.some((sel) => {
         const card = CARD_MAP[sel.cardId];
-        return !!card && !sel.targetPlayerId && card.effects.some((e) => e.targetMode === "single" || e.targetMode === "duo");
+        // Only single-target effects are aimed; "duo" always takes the two weakest.
+        return !!card && !sel.targetPlayerId && card.effects.some((e) => e.targetMode === "single");
       }),
     [isMyTurn, selectedCards]
   );
-  // The action bar's single line of status.
-  const statusLine = useMemo((): { text: string; urgent?: boolean } => {
-    const others = alivePlayers.filter((p) => p.id !== playerId);
-    const waiting = others.filter((p) => !p.hasLockedIn).length;
-    if (turnPhase === "resolution" || turnPhase === "round_end" || isShowingResolution) return { text: "The cathedral tallies the cost." };
-    if (hasLockedIn) return { text: waiting > 0 ? `Sealed. Waiting on ${waiting} other${waiting === 1 ? "" : "s"}.` : "Sealed." };
-    if (!isMyTurn) return { text: "Pick your sins." };
-    if (needsTargetPick) return { text: "Choose who suffers.", urgent: true };
-    if (selectedCards.length > 0) {
-      return { text: `${selectedCards.length} sin${selectedCards.length === 1 ? "" : "s"} · ${energyRemaining} corruption left` };
-    }
-    if (!canAffordAnyCard) return { text: "Your corruption runs dry." };
-    return { text: "Pick your sins." };
-  }, [alivePlayers, playerId, turnPhase, isShowingResolution, hasLockedIn, isMyTurn, needsTargetPick, selectedCards.length, energyRemaining, canAffordAnyCard]);
+  // Where we are in the rite, and the words for it.
+  const phase = ritePhase({
+    revealing: isShowingResolution,
+    tallying: isTallying,
+    serverResolving: turnPhase === "resolution" || turnPhase === "round_end",
+    hasLockedIn: hasLockedIn || !!myPlayer?.hasLockedIn,
+    isAlive: myPlayer?.isAlive ?? false,
+  });
+  const promptContext = useMemo(
+    () => ({
+      phase,
+      selectedCount: selectedCards.length,
+      needsTarget: needsTargetPick,
+      canAffordAny: canAffordAnyCard,
+      energy: myPlayer?.currentEnergy ?? 0,
+      energyLeft: energyRemaining,
+      waitingOn: alivePlayers.filter((p) => p.id !== playerId && !p.hasLockedIn).map((p) => p.username),
+      manyFoes: alivePlayers.length > 2,
+    }),
+    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, alivePlayers, playerId]
+  );
+  const prompt = useMemo(() => promptFor(promptContext), [promptContext]);
 
   const isPracticeGame = useMemo(() => {
     try { return !!gameId && localStorage.getItem("7sins_practice_game") === gameId; } catch { return false; }
   }, [gameId]);
+
+  // The guide: one teaching line under the prompt, for a player's first
+  // game and for practice. (It replaces two floating narrator panels that
+  // sat on top of the fighters.)
+  const [tipsHidden, setTipsHidden] = useState(isCoachingDisabled);
+  const [firstGame] = useState(isFirstGame);
+  const [seenAtStart] = useState(() => new Set(Array.from(ONE_TIME_TIPS).filter(isTipSeen)));
+  // One-time tips stay up for the rite they first appear in, then never again.
+  const onceShownRef = useRef(new Map<string, number>());
+  const currentRound = gameState?.currentRound ?? 1;
+  const tip = useMemo(() => {
+    if (tipsHidden || !(firstGame || isPracticeGame) || !myPlayer || gameState?.status !== "active") return null;
+    const seen = new Set(seenAtStart);
+    onceShownRef.current.forEach((round, id) => { if (round !== currentRound) seen.add(id); });
+    const passive = myPlayer.chosenSin && myPlayer.chosenSin !== "pride" ? PASSIVE_INFO[myPlayer.chosenSin].description : undefined;
+    return guideTip(
+      {
+        ...promptContext,
+        round: currentRound,
+        hpPercent: myPlayer.maxHp > 0 ? (myPlayer.currentHp / myPlayer.maxHp) * 100 : 100,
+        anythingCompounding: (gameState?.activeEffects?.length ?? 0) > 0,
+        // The mechanical half of the passive's description.
+        passive: passive?.slice(passive.indexOf(". ") + 2),
+      },
+      seen
+    );
+  }, [tipsHidden, firstGame, isPracticeGame, myPlayer, gameState?.status, gameState?.activeEffects?.length, seenAtStart, currentRound, promptContext]);
+  useEffect(() => {
+    if (!tip || !ONE_TIME_TIPS.has(tip.id) || onceShownRef.current.has(tip.id)) return;
+    onceShownRef.current.set(tip.id, currentRound);
+    markTipSeen(tip.id);
+  }, [tip, currentRound]);
+  const hideTips = useCallback(() => {
+    setCoachingDisabled(true);
+    setTipsHidden(true);
+  }, []);
+
+  // While cards are being revealed the fighters hold the HP they had when
+  // the rite was sealed; the tally is where the numbers move.
+  const frozen = isShowingResolution && !isTallying && preResolutionPlayers.length > 0;
+  const shown = useCallback(
+    (p: PlayerState): PlayerState => {
+      if (!isShowingResolution) return p;
+      // "Sealed" belongs to picking; the game row may already be on the next rite.
+      const was = frozen ? preResolutionPlayers.find((x) => x.id === p.id) : undefined;
+      return was
+        ? { ...p, hasLockedIn: false, currentHp: was.currentHp, isAlive: was.isAlive, currentEnergy: was.currentEnergy }
+        : { ...p, hasLockedIn: false };
+    },
+    [isShowingResolution, frozen, preResolutionPlayers]
+  );
+  // Phone fighter bars fold to one row when the screen can't hold two rows
+  // each (landscape, short phones with a full table).
+  const compactBars = viewport.h < 600 || (viewport.h < 760 && (gameState?.players.length ?? 2) > 2);
+  /** Short phones: every row under the fighters gives a few pixels back. */
+  const tightPhone = viewport.h < 700;
+  /** A phone on its side: too short to stack, so the fighters stand beside
+   *  the prompt and the hand instead of above them. */
+  const sideBySide = viewport.h < 540 && viewport.w >= 600;
+  const handSorterProps = {
+    energy: myPlayer?.currentEnergy ?? 0,
+    hp: myPlayer?.currentHp ?? 0,
+    maxHp: myPlayer?.maxHp ?? 333,
+    round: gameState?.currentRound ?? 1,
+    isMyTurn,
+    onSortChange: setCardSortMode,
+    sortMode: cardSortMode,
+  };
+  const spotFor = (p: PlayerState): "caster" | "target" | undefined =>
+    !spotlight ? undefined : spotlight.caster?.id === p.id ? "caster" : spotlight.targets.some((t) => t.id === p.id) ? "target" : undefined;
 
   const toggleCardSelection = useCallback((cardId: string) => {
     setSelectedCards(prev => {
@@ -763,7 +846,7 @@ export default function GameBoard() {
       // possible victim, so asking the player to "mark the damned" is a
       // pointless extra click that new players miss — and an untargeted
       // sin is wasted. Pre-assign the sole living opponent.
-      const needsTarget = card.effects.some(e => e.targetMode === "single" || e.targetMode === "duo");
+      const needsTarget = card.effects.some(e => e.targetMode === "single");
       const living = gameState?.players.filter(p => p.id !== playerId && p.isAlive) ?? [];
       if (needsTarget && living.length === 1) {
         return [...prev, { cardId, targetPlayerId: living[0].id }];
@@ -779,6 +862,7 @@ export default function GameBoard() {
       // Play sound for lock-in
       soundEngine.play("card_play");
 
+      const round = roundRef.current;
       const result = await lockInCards(gameId, playerId, selectedCards);
       setHasLockedIn(true);
       addMessage(result.narratorQuip, "action");
@@ -788,28 +872,8 @@ export default function GameBoard() {
 
       // If resolution was triggered, start animation from returned data
       // (the DB is already resolved by now, so we can't rely on polling)
-      if (result.resolvedPlays && result.resolvedPlays.length > 0 && result.resolutionPlayers && claimReveal(result.resolvedPlays)) {
-        setCachedLockedPlays(result.resolvedPlays);
-        setCachedResolutionPlayers(result.resolutionPlayers);
-        setPreResolutionPlayers([...result.resolutionPlayers]);
-        setIsShowingResolution(true);
-        // Safety fallback timer
-        if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
-        const maxDuration = Math.max(8000, result.resolvedPlays.filter(p => !("pass" in p) && p.cardId).length * 3500 + 3000);
-        resolutionTimerRef.current = setTimeout(() => {
-          setShowRoundEndPrompt(true);
-          if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
-          roundEndPromptTimerRef.current = setTimeout(() => {
-            setShowRoundEndPrompt(false);
-            setIsShowingResolution(false);
-            setCachedLockedPlays([]);
-            setCachedResolutionPlayers([]);
-            setPreResolutionPlayers([]);
-          }, 6000);
-        }, maxDuration);
-      }
+      if (result.resolvedPlays && result.resolutionPlayers) beginReveal(result.resolvedPlays, result.resolutionPlayers, round);
 
-      // Trigger floating damage numbers
     } catch (err: any) {
       console.error("[LockIn]", err);
       addMessage("Even sin has rules, mortal. Try again.", "info");
@@ -819,13 +883,14 @@ export default function GameBoard() {
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, selectedCards, addMessage, addToActionFeed, myPlayer, refetch]);
+  }, [gameId, playerId, selectedCards, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   const handlePassLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
     setIsLockingIn(true);
     try {
       soundEngine.play("turn_pass");
+      const round = roundRef.current;
       const result = await lockInCards(gameId, playerId, []);
       setHasLockedIn(true);
       addMessage("Choosing to do nothing? Bold strategy.", "action");
@@ -834,27 +899,7 @@ export default function GameBoard() {
       setSelectedCards([]);
 
       // If resolution was triggered (all others already locked in), start animation
-      if (result.resolvedPlays && result.resolvedPlays.length > 0 && result.resolutionPlayers && claimReveal(result.resolvedPlays)) {
-        setCachedLockedPlays(result.resolvedPlays);
-        setCachedResolutionPlayers(result.resolutionPlayers);
-        setPreResolutionPlayers([...result.resolutionPlayers]);
-        setIsShowingResolution(true);
-        if (resolutionTimerRef.current) clearTimeout(resolutionTimerRef.current);
-        const maxDuration = Math.max(8000, result.resolvedPlays.filter(p => !("pass" in p) && p.cardId).length * 3500 + 3000);
-        resolutionTimerRef.current = setTimeout(() => {
-          setShowRoundEndPrompt(true);
-          if (roundEndPromptTimerRef.current) clearTimeout(roundEndPromptTimerRef.current);
-          roundEndPromptTimerRef.current = setTimeout(() => {
-            setShowRoundEndPrompt(false);
-            setIsShowingResolution(false);
-            setCachedLockedPlays([]);
-            setCachedResolutionPlayers([]);
-            setPreResolutionPlayers([]);
-          }, 6000);
-        }, maxDuration);
-      }
-
-      // Reset selection state
+      if (result.resolvedPlays && result.resolutionPlayers) beginReveal(result.resolvedPlays, result.resolutionPlayers, round);
     } catch (err: any) {
       console.error("[PassLockIn]", err);
       addMessage("Pass failed. Try again.", "info");
@@ -862,7 +907,7 @@ export default function GameBoard() {
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer, refetch]);
+  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   // Keep refs in sync for turn timer auto-lock
   useEffect(() => {
@@ -1000,21 +1045,9 @@ export default function GameBoard() {
       />
 
       {/* Tier 1: YOUR TURN Banner */}
-      <YourTurnBanner
-        show={showYourTurn}
-        sinType={mySin}
-      />
-
-      {/* Tier 1: Round Transition Wipe */}
-      <RoundTransitionWipe
-        round={wipeRound}
-        show={showRoundWipe}
-        onComplete={() => setShowRoundWipe(false)}
-      />
-
       {/* Tier 1: Cathedral Transition — branded narrator quote between rounds */}
       <CathedralTransition
-        round={gameState.currentRound}
+        round={displayRound}
         maxRounds={MAX_ROUNDS}
         show={showRoundWipe}
         type="round"
@@ -1026,59 +1059,36 @@ export default function GameBoard() {
         isActive={myPlayer?.isAlive ?? true}
       />
 
-      {/* Practice Mode Annotations */}
-      {gameId && myPlayer && gameState && (
-        <PracticeAnnotations
-          gameId={gameId}
-          currentRound={gameState.currentRound}
-          myPlayer={myPlayer}
-          isMyTurn={isMyTurn}
-          hasLockedIn={hasLockedIn}
-          selectedCardsCount={selectedCards.length}
-          turnPhase={turnPhase}
-        />
-      )}
-
-      {/* First-Game Coaching Tips — not in practice: PracticeAnnotations is
-          already teaching there, and running both stacked two overlapping
-          panels saying the same thing ("select a card, click your opponent"). */}
-      {myPlayer && gameState && !isPracticeGame && (
-        <GameCoach
-          round={gameState.currentRound}
-          playerHp={myPlayer.currentHp}
-          maxHp={myPlayer.maxHp}
-          energy={myPlayer.currentEnergy}
-          isSelectionPhase={turnPhase === "selection"}
-          hasSelectedCard={selectedCards.length > 0}
-          hasActiveCompounds={(gameState.activeEffects?.filter(e => e.sourcePlayerId === myPlayer.gamePlayerId)?.length ?? 0) > 0}
-          cardJustPlayed={false}
-          afflictionsDoubled={gameState.currentRound >= 16}
-        />
-      )}
-
       {/* Top Bar — Gothic Stone Header (compact on mobile) */}
       <div className="relative z-10 flex items-center justify-between px-2 md:px-4 py-1 md:py-3 [@media(min-width:768px)_and_(max-height:900px)]:py-1.5 border-b-2 border-candle/20 bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-sm" style={{ boxShadow: 'inset 0 -1px 0 oklch(0.75 0.12 70 / 0.15)' }}>
         <div className="flex items-center gap-2 md:gap-4">
           <div className="flex items-center gap-1.5 md:gap-2">
             <img src="https://game-icons.net/icons/ffffff/000000/1x1/lorc/scroll-unfurled.svg" alt="" aria-hidden="true" className="w-3.5 md:w-5 h-3.5 md:h-5 opacity-60" />
             <span className="text-sm md:text-xl font-black text-candle tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
-              <span className="hidden md:inline">Rite </span><span className="md:hidden">R</span>{gameState.currentRound}<span className="hidden md:inline"> of </span><span className="md:hidden">/</span>{MAX_ROUNDS}
+              <span className="hidden md:inline">Rite </span><span className="md:hidden">R</span>{displayRound}<span className="hidden md:inline"> of </span><span className="md:hidden">/</span>{MAX_ROUNDS}
             </span>
+            {displayRound >= 16 && (
+              <span
+                title="From rite 16 every affliction hits for double"
+                className="px-1.5 py-px rounded text-[10px] md:text-xs font-black"
+                style={{ fontFamily: "var(--font-heading)", background: "oklch(0.55 0.22 25 / 0.25)", color: "oklch(0.78 0.18 30)" }}
+              >
+                ×2
+              </span>
+            )}
           </div>
         </div>
 
-        {/* One line: the latest event for a few seconds, otherwise the one
-            standing rule about compounding. */}
-        <p
-          key={feedLine?.id ?? "rule"}
-          className={`flex-1 text-center truncate px-2 ${feedLine ? "text-xs md:text-sm" : "text-[10px] md:text-xs uppercase tracking-[0.18em]"}`}
-          style={{
-            fontFamily: feedLine ? "var(--font-body)" : "var(--font-heading)",
-            color: feedLine ? "oklch(0.88 0.04 80 / 0.8)" : gameState.currentRound >= 16 ? "oklch(0.75 0.2 30 / 0.9)" : "oklch(0.8 0.08 80 / 0.55)",
-          }}
-        >
-          {feedLine?.text ?? (gameState.currentRound >= 16 ? "Afflictions doubled" : "Afflictions double at rite 16")}
-        </p>
+        {/* Where the rite is: Pick → Reveal → Compound. On desktop the
+            latest event (who sealed) sits under it for a few seconds. */}
+        <div className="flex-1 min-w-0 flex flex-col items-center gap-0.5">
+          <PhaseRail phase={phase} className="hidden board:flex" />
+          {feedLine && (
+            <p key={feedLine.id} className="hidden board:block max-w-full truncate px-2 text-xs text-foreground/55">
+              {feedLine.text}
+            </p>
+          )}
+        </div>
 
         <div className="flex items-center gap-1 md:gap-3">
           <button
@@ -1097,10 +1107,28 @@ export default function GameBoard() {
               </span>
             )}
           </button>
+          <button
+            onClick={() => setShowIntro(true)}
+            className="w-7 h-7 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-sm md:text-base font-black text-foreground/60 hover:text-foreground hover:bg-candle/10 transition-colors"
+            style={{ fontFamily: "var(--font-heading)" }}
+            title="How the game works"
+            aria-label="How the game works"
+          >
+            ?
+          </button>
           <SoundToggle />
           <MusicToggle />
         </div>
       </div>
+
+      {showIntro && (
+        <Suspense fallback={null}>
+          <RiteIntro open onDone={() => setShowIntro(false)} doneLabel="Back to the rite" />
+        </Suspense>
+      )}
+
+      {/* Phones: the rail gets its own row under the header. */}
+      <PhaseRail phase={phase} variant="strip" className="board:hidden relative z-10 shrink-0 bg-background/50" />
 
       {/* Arena Grid — Gothic Cathedral Interior */}
       {/* Below the header. Desktop: the arena grid scales to fit whatever
@@ -1110,7 +1138,7 @@ export default function GameBoard() {
           box with no visible scrollbar, and on anything shorter than ~1440px
           the hand and Seal button sat below the fold. Mobile works the same
           way, with the battle overview as the flexible part. */}
-      <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className={`relative z-10 flex-1 min-h-0 flex overflow-hidden ${sideBySide ? "flex-row" : "flex-col"}`}>
         <FitToBox className="hidden board:block flex-1" minZoom={0.55} maxZoom={1.3}>
           {/* The whole table: them above, you below (the Urban Rivals
               layout). Each fighter is a face, a life total, corruption, and
@@ -1120,7 +1148,8 @@ export default function GameBoard() {
               {[opponents.west, opponents.north, opponents.east].filter(Boolean).map((opp) => (
                 <PlayerHud
                   key={opp!.id}
-                  player={opp!}
+                  player={shown(opp!)}
+                  spot={spotFor(opp!)}
                   effects={gameState.activeEffects}
                   pending={pendingByPlayer[opp!.id]}
                   currentRound={gameState.currentRound}
@@ -1133,7 +1162,8 @@ export default function GameBoard() {
             {myPlayer && (
               <div data-tutorial="player-panel">
                 <PlayerHud
-                  player={myPlayer}
+                  player={shown(myPlayer)}
+                  spot={spotFor(myPlayer)}
                   effects={gameState.activeEffects}
                   pending={pendingByPlayer[myPlayer.id]}
                   currentRound={gameState.currentRound}
@@ -1145,52 +1175,17 @@ export default function GameBoard() {
           </div>
         </FitToBox>
 
-        {/* Card-by-card reveal and the round-end prompt: one fixed layer under
-            the header for every layout. (There used to be a desktop and a
-            mobile copy mounted at once, one hidden with CSS — so every
-            impact sound and effect fired twice.) */}
-        {isShowingResolution && cachedLockedPlays.length > 0 && (
-          <div
-            // Desktop: centred over the arena, clear of the hand.
-            className="fixed inset-x-0 top-12 board:top-16 bottom-0 board:bottom-[30%] z-40 pointer-events-none flex items-center justify-center"
-            style={isMobile ? { background: 'oklch(0.05 0.02 280 / 0.85)' } : undefined}
-          >
-            <Suspense fallback={null}>
-              <ResolutionReveal
-                lockedPlays={cachedLockedPlays}
-                players={cachedResolutionPlayers}
-                currentRound={gameState.currentRound}
-                isResolving={isShowingResolution}
-                onComplete={handleResolutionComplete}
-                onImpact={handleImpact}
-              />
-            </Suspense>
-          </div>
-        )}
-        <Suspense fallback={null}>
-          <RoundEndPrompt
-            isOpen={showRoundEndPrompt}
-            currentRound={gameState.currentRound}
-            onViewBattleLog={viewBattleLogFromPrompt}
-            onContinue={dismissRoundEndPrompt}
-            isMobile={isMobile}
-            resolvedPlays={cachedLockedPlays}
-            preResolutionPlayers={preResolutionPlayers}
-            postResolutionPlayers={gameState?.players}
-            currentPlayerId={playerId}
-          />
-        </Suspense>
-
         {/* Phone layout: opponents' bars, your bar, and the arena showing
             through between them. Each bar carries its own compound forecast,
             so the old "battle overview" (a second list of every player) is
             gone. The column scrolls on its own if the bars can't fit. */}
-        <div className="board:hidden flex-1 min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain">
-          <div className="shrink-0 flex flex-col gap-1.5 px-2 pt-2 pb-1 [@media(max-height:539px)]:flex-row [@media(max-height:539px)]:pt-1 [@media(max-height:539px)]:*:flex-1 [@media(max-height:539px)]:*:min-w-0">
+        <div className={`board:hidden flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto overscroll-contain ${sideBySide ? "justify-start" : "justify-between"}`}>
+          <div className={`shrink-0 flex gap-1.5 px-2 pb-1 ${viewport.h < 540 && !sideBySide ? "flex-row pt-1 *:flex-1 *:min-w-0" : "flex-col pt-2"}`}>
             {[opponents.west, opponents.north, opponents.east].filter(Boolean).map((opp) => (
               <MobilePlayerBar
                 key={opp!.id}
-                player={opp!}
+                player={shown(opp!)}
+                spot={spotFor(opp!)}
                 isCurrentTurn={currentTurnPlayer?.id === opp!.id}
                 isTargetable={needsTargetPick && opp!.isAlive}
                 isSelected={selectedTarget === opp!.id}
@@ -1200,13 +1195,15 @@ export default function GameBoard() {
                 pending={pendingByPlayer[opp!.id]}
                 scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
+                compact={compactBars}
               />
             ))}
           </div>
           {myPlayer && (
             <div data-tutorial="player-panel" className="shrink-0 px-2 pb-1">
               <MobilePlayerBar
-                player={myPlayer}
+                player={shown(myPlayer)}
+                spot={spotFor(myPlayer)}
                 isCurrentTurn={isMyTurn}
                 isTargetable={false}
                 isSelected={false}
@@ -1216,6 +1213,7 @@ export default function GameBoard() {
                 pending={pendingByPlayer[myPlayer.id]}
                 scaleMax={forecastScale}
                 currentRound={gameState.currentRound}
+                compact={compactBars}
                 isMe
               />
             </div>
@@ -1224,6 +1222,10 @@ export default function GameBoard() {
 
 
 
+        {/* Everything under the fighters: the prompt and your hand while you
+            pick; the reveal and the tally (RiteStage) over them once the
+            rite is sealed. One box, so the fighters never move or dim. */}
+        <div className={`relative shrink-0 flex flex-col ${isShowingResolution ? "min-h-[248px]" : ""} ${sideBySide ? "w-[58%] overflow-y-auto overscroll-contain border-l border-white/5" : ""}`}>
         {/* Sin Whisperer — AI temptation during selection phase */}
         {gameState?.aiWhisperer && isMyTurn && !hasLockedIn && (
           <div className="shrink-0 px-4 py-1">
@@ -1235,101 +1237,29 @@ export default function GameBoard() {
           </div>
         )}
 
-        {/* Action bar: a clock (only while it runs), one line saying where
-            you are, and the two things you can do. */}
-        <div className="shrink-0 relative z-20 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3 py-1.5 board:py-2 min-h-[52px]">
-          {isMyTurn && turnTimerActive && !hasLockedIn && turnTimerSeconds > 0 && (
-            <div
-              className="relative overflow-hidden px-3 py-1 rounded-lg text-lg font-black tabular-nums"
-              title="Someone has sealed. When this runs out you seal whatever you have picked."
-              style={{
-                fontFamily: "var(--font-heading)",
-                color: turnTimerSeconds <= 5 ? "oklch(0.80 0.22 30)" : "oklch(0.82 0.12 85)",
-                background: turnTimerSeconds <= 5 ? "oklch(0.45 0.25 30 / 0.25)" : "oklch(0.30 0.05 85 / 0.3)",
-              }}
-            >
-              {turnTimerSeconds}s
-              <div className="absolute bottom-0 left-0 right-0 h-0.5">
-                {/* scaleX, not width: this re-animates every second. */}
-                <motion.div
-                  className="h-full w-full origin-left"
-                  style={{ background: turnTimerSeconds <= 5 ? "oklch(0.70 0.25 30)" : "oklch(0.70 0.15 85)" }}
-                  initial={{ scaleX: 1 }}
-                  animate={{ scaleX: turnTimerSeconds / configuredTimer }}
-                  transition={{ duration: 1, ease: "linear" }}
-                />
-              </div>
-            </div>
-          )}
-
-          {myPlayer?.isAlive && (
-            <p
-              className={`text-sm board:text-base text-center ${statusLine.urgent ? "font-bold" : ""}`}
-              style={{ fontFamily: "var(--font-body)", color: statusLine.urgent ? "oklch(0.82 0.16 70)" : "oklch(0.8 0.03 80 / 0.6)" }}
-            >
-              {statusLine.text}
-            </p>
-          )}
-
-          {isMyTurn && (
-            <div className="flex justify-center gap-2 board:gap-3">
-              <motion.button
-                data-tutorial="lock-in-btn"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="relative px-6 board:px-9 py-2.5 rounded-lg text-base board:text-lg font-black uppercase tracking-wider disabled:opacity-50"
-                style={{
-                  fontFamily: "var(--font-heading)",
-                  background: selectedCards.length > 0
-                    ? "linear-gradient(135deg, oklch(0.75 0.15 85), oklch(0.65 0.18 70))"
-                    : "oklch(0.30 0.04 75)",
-                  color: selectedCards.length > 0 ? "oklch(0.10 0.02 70)" : "oklch(0.60 0.05 70)",
-                }}
-                onClick={handleLockIn}
-                disabled={isLockingIn || selectedCards.length === 0}
-              >
-                {selectedCards.length > 0 && !isLockingIn && (
-                  <GlowPulse shadow="0 0 20px oklch(0.75 0.15 85 / 0.4)" min={0.4} />
-                )}
-                {isLockingIn ? "Sealing…" : "Seal fate"}
-              </motion.button>
-              <motion.button
-                data-tutorial="pass-btn"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className={`relative px-5 board:px-7 py-2.5 rounded-lg border text-base board:text-lg font-bold uppercase tracking-wide transition-colors ${
-                  !canAffordAnyCard && selectedCards.length === 0
-                    ? "border-candle/60 text-candle"
-                    : "border-white/15 text-muted-foreground hover:text-foreground"
-                }`}
-                style={{ fontFamily: "var(--font-heading)" }}
-                onClick={handlePassLockIn}
-                disabled={isLockingIn}
-              >
-                {!canAffordAnyCard && selectedCards.length === 0 && !isLockingIn && (
-                  // Nothing affordable: Abstain is the only move, so it breathes.
-                  <GlowPulse shadow="0 0 18px oklch(0.75 0.15 85 / 0.5), inset 0 0 0 1px oklch(0.75 0.15 85 / 0.5)" min={0.3} />
-                )}
-                Abstain
-              </motion.button>
-            </div>
-          )}
-        </div>
+        <PromptBar
+          prompt={prompt}
+          tip={phase === "reveal" || phase === "tally" ? null : tip}
+          onHideTips={hideTips}
+          aside={<HandSorter {...handSorterProps} variant="icon" />}
+          dense={tightPhone}
+          oneLine={sideBySide}
+          timer={isMyTurn && turnTimerActive && !hasLockedIn ? { seconds: turnTimerSeconds, total: configuredTimer } : null}
+          canAct={isMyTurn}
+          canSeal={selectedCards.length > 0 && !needsTargetPick}
+          nudgeAbstain={!canAffordAnyCard && selectedCards.length === 0}
+          busy={isLockingIn}
+          onSeal={handleLockIn}
+          onAbstain={handlePassLockIn}
+        />
 
         {/* Card Hand — Desktop: full cards, Mobile: compact thumbnails */}
-        <div data-tutorial="card-hand" className="relative px-2 md:px-4 pb-4 md:pb-3 shrink-0 overflow-visible">
-          {/* Sort controls — docked in the hand row's corner on desktop
-              rather than taking a row of their own. */}
-          <div className="flex justify-center mb-1 md:mb-0 md:absolute md:left-4 md:bottom-4 md:z-30">
-            <HandSorter
-              energy={myPlayer?.currentEnergy ?? 0}
-              hp={myPlayer?.currentHp ?? 0}
-              maxHp={myPlayer?.maxHp ?? 333}
-              round={gameState?.currentRound ?? 1}
-              isMyTurn={isMyTurn}
-              onSortChange={setCardSortMode}
-              sortMode={cardSortMode}
-            />
+        <div data-tutorial="card-hand" className={`relative px-2 md:px-4 md:pb-3 shrink-0 overflow-visible ${tightPhone ? "pb-2" : "pb-4"}`}>
+          {/* Sort controls — docked in the hand row's corner on desktop.
+              On phones they sit beside Abstain (PromptBar's aside) instead of
+              taking a row of their own above the cards. */}
+          <div className="hidden board:block absolute left-4 bottom-4 z-30">
+            <HandSorter {...handSorterProps} />
           </div>
           {/* Desktop hand — UX: tighter gap, hover-lift for Fitts's Law proximity */}
           {/* Scales with the window (see handZoom). No deck pile here: the
@@ -1395,7 +1325,11 @@ export default function GameBoard() {
 
           {/* Mobile hand — compact thumbnails */}
           <div className="board:hidden">
-            <div className="flex items-end gap-1.5 overflow-x-auto pb-1 scrollbar-thin px-2 pr-4" style={{ WebkitOverflowScrolling: 'touch' }}>
+            {/* pt: room for a played card to lift without being clipped. */}
+            <div
+              className={`flex items-end gap-1.5 overflow-x-auto pt-4 pb-1 scrollbar-thin px-2 pr-4 transition-opacity ${isMyTurn ? "" : "opacity-50"}`}
+              style={{ WebkitOverflowScrolling: 'touch' }}
+            >
               <AnimatePresence>
                 {myCards.map((card, i) => (
                   <motion.div
@@ -1418,21 +1352,16 @@ export default function GameBoard() {
                         isSelected={selectedCards.some(s => s.cardId === card.id)}
                         canAfford={energyRemaining + (selectedCards.some(s => s.cardId === card.id) ? card.cost : 0) >= card.cost}
                         onClick={() => {
+                          // Tap plays the card or takes it back. A card you
+                          // can't play opens instead, and says why.
                           const isSelected = selectedCards.some(s => s.cardId === card.id);
-                          const affordable = energyRemaining + (isSelected ? card.cost : 0) >= card.cost;
-                          if (isSelected) {
-                            // Second tap on selected card → open zoom
-                            setMobileZoomCard(card.id);
-                          } else if (affordable && isMyTurn) {
-                            toggleCardSelection(card.id);
-                          } else {
-                            // Can't afford or not your turn → open zoom to view details
-                            setMobileZoomCard(card.id);
-                          }
+                          if (isMyTurn && (isSelected || energyRemaining >= card.cost)) toggleCardSelection(card.id);
+                          else setMobileZoomCard(card.id);
                         }}
+                        onInfo={() => setMobileZoomCard(card.id)}
                       />
                       {selectedCards.findIndex(s => s.cardId === card.id) >= 0 && (
-                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-candle text-background text-[11px] font-black flex items-center justify-center shadow-lg z-10">
+                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-candle text-background text-[11px] font-black flex items-center justify-center shadow-lg z-10 pointer-events-none">
                           {selectedCards.findIndex(s => s.cardId === card.id) + 1}
                         </div>
                       )}
@@ -1443,16 +1372,35 @@ export default function GameBoard() {
             </div>
           </div>
 
-          {/* Action buttons moved above card hand */}
+        </div>
+
+        {isShowingResolution && (
+          <RiteStage
+            beat={isTallying ? "tally" : "reveal"}
+            plays={cachedLockedPlays}
+            before={preResolutionPlayers}
+            after={gameState.players}
+            viewerId={playerId ?? undefined}
+            round={revealRound}
+            tip={tip?.text}
+            autoContinueMs={TALLY_MS}
+            onRevealDone={showTally}
+            onImpact={handleImpact}
+            onSpotlight={setSpotlight}
+            onContinue={endRite}
+            onViewLog={viewBattleLogFromTally}
+          />
+        )}
         </div>
 
         {/* Mobile Card Zoom Overlay */}
         {isMobile && mobileZoomCard && (
           <MobileCardZoom
             card={CARD_MAP[mobileZoomCard]}
-            isPlayable={isMyTurn && energyRemaining >= (CARD_MAP[mobileZoomCard]?.cost ?? 0)}
-            canAfford={energyRemaining >= (CARD_MAP[mobileZoomCard]?.cost ?? 0)}
-            onPlay={() => {
+            isMyTurn={isMyTurn}
+            isSelected={selectedCards.some(s => s.cardId === mobileZoomCard)}
+            energyLeft={energyRemaining}
+            onToggle={() => {
               toggleCardSelection(mobileZoomCard);
               setMobileZoomCard(null);
             }}

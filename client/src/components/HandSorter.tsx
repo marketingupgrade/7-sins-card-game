@@ -38,6 +38,8 @@ interface HandSorterProps {
   onSortChange: (mode: SortMode) => void;
   /** Current sort mode */
   sortMode: SortMode;
+  /** "icon": a square button with no label, for the phone prompt row. */
+  variant?: "chip" | "icon";
 }
 
 const SORT_OPTIONS: { mode: SortMode; label: string; icon: typeof Zap; desc: string }[] = [
@@ -55,7 +57,9 @@ export default function HandSorter({
   isMyTurn,
   onSortChange,
   sortMode,
+  variant = "chip",
 }: HandSorterProps) {
+  const icon = variant === "icon";
   const [isOpen, setIsOpen] = useState(false);
   const [hasUsed, setHasUsed] = useState(() => {
     return localStorage.getItem("7sins_sort_used") === "true";
@@ -77,13 +81,16 @@ export default function HandSorter({
   const currentOption = SORT_OPTIONS.find(o => o.mode === sortMode) || SORT_OPTIONS[0];
 
   return (
-    <div className="relative">
+    <div className={`relative ${icon ? "h-full" : ""}`}>
       {/* Sort toggle button */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all text-xs"
+        className={`flex items-center justify-center gap-1.5 rounded-lg border transition-all text-xs ${icon ? "relative w-11 h-full" : "px-2.5 py-1.5"}`}
+        aria-label={`Sort hand: ${currentOption.label}`}
+        aria-expanded={isOpen}
+        title={`Sort hand: ${currentOption.label}`}
         style={{
           fontFamily: "var(--font-heading)",
           background: isOpen ? "oklch(0.25 0.05 85 / 0.6)" : "oklch(0.15 0.02 85 / 0.4)",
@@ -91,11 +98,11 @@ export default function HandSorter({
           color: isOpen ? "oklch(0.85 0.12 85)" : "oklch(0.65 0.05 85)",
         }}
       >
-        <ArrowUpDown className="w-3 h-3" />
-        <span className="tracking-wider">{currentOption.label.toUpperCase()}</span>
+        <ArrowUpDown className={icon ? "w-4 h-4" : "w-3 h-3"} />
+        {!icon && <span className="tracking-wider">SORT: {currentOption.label.toUpperCase()}</span>}
         {/* New badge for first-time users */}
         {!hasUsed && (
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-scale-120" />
+          <span className={`w-1.5 h-1.5 rounded-full bg-amber-400 pulse-scale-120 ${icon ? "absolute top-1.5 right-1.5" : ""}`} />
         )}
       </motion.button>
 
@@ -107,7 +114,7 @@ export default function HandSorter({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute bottom-full left-0 mb-2 w-44 rounded-xl border overflow-hidden z-50"
+            className={`absolute bottom-full mb-2 w-44 rounded-xl border overflow-hidden z-50 ${icon ? "right-0" : "left-0"}`}
             style={{
               background: "oklch(0.12 0.02 280 / 0.95)",
               borderColor: "oklch(0.40 0.05 85 / 0.3)",

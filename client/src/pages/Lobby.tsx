@@ -8,7 +8,6 @@
  */
 
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
-import { useTutorial } from "@/contexts/TutorialContext";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import { useLocation, useParams } from "wouter";
@@ -45,7 +44,7 @@ import {
 import { addBot, botChooseSin, isBot as checkIsBot } from "@/lib/botEngine";
 import { getClientSupabase } from "@shared/supabaseClient";
 import { useNarrator } from "@/hooks/useNarrator";
-import QuickStartModal from "@/components/QuickStartModal";
+import { FirstVisitIntro } from "@/components/RiteIntro";
 import type { GameState, PlayerState, SinType } from "@shared/gameTypes";
 import { PASSIVE_INFO, FACTION_SWOT, TIMER_OPTIONS, DEFAULT_TURN_TIMER } from "@shared/gameTypes";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -214,7 +213,6 @@ export default function Lobby() {
   const [isAddingBot, setIsAddingBot] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { displayedText, addMessage } = useNarrator();
-  const { setCurrentPage } = useTutorial();
   const factionUnlocks = useFactionUnlocks();
   const [showDeckPicker, setShowDeckPicker] = useState(false);
   const [selectedDeckName, setSelectedDeckName] = useState<string | null>(null);
@@ -224,7 +222,6 @@ export default function Lobby() {
   const [hoveredSin, setHoveredSin] = useState<SinType | null>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setCurrentPage("lobby"); }, [setCurrentPage]);
   useEffect(() => { musicEngine.init(); musicEngine.setScene("menu"); }, []);
   useEffect(() => {
     const quip = LOBBY_QUIPS[Math.floor(Math.random() * LOBBY_QUIPS.length)];
@@ -386,7 +383,7 @@ export default function Lobby() {
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: "linear-gradient(180deg, #0a0810 0%, #12101a 50%, #0a0810 100%)" }}>
       {/* Quick Start modal for first-time players */}
-      <QuickStartModal />
+      <FirstVisitIntro />
 
       {/* Babylon.js 3D Cathedral Background */}
       <Suspense fallback={null}>
