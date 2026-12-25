@@ -18,7 +18,7 @@ import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { soundEngine } from "@/lib/soundEngine";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META, TARGET_NOTE } from "@/lib/effectMeta";
-import CompoundBars from "./CompoundBars";
+import CompoundBars, { toneColor } from "./CompoundBars";
 
 interface GameCardProps {
   card: CardDefinition;
@@ -116,7 +116,7 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
         {lead && leadMeta && (
           <>
             <div className="flex items-baseline justify-between gap-2" style={{ fontFamily: "var(--font-heading)" }}>
-              <span className="text-[13px] font-black uppercase tracking-[0.12em] text-foreground/90 truncate">
+              <span className="text-[13px] font-black uppercase tracking-[0.12em] truncate" style={{ color: toneColor(leadMeta.tone) }}>
                 {leadMeta.name}
                 {TARGET_NOTE[lead.targetMode] && (
                   <span className="ml-1.5 font-bold normal-case tracking-normal text-foreground/45">
@@ -130,7 +130,7 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
                 </span>
               )}
             </div>
-            <CompoundBars values={leadTicks} tone={leadMeta.tone} size="lg" height={44} colWidth={36} barWidth={28} className="mt-2" />
+            <CompoundBars values={leadTicks} tone={leadMeta.tone} sin={card.sin} size="lg" height={44} colWidth={36} barWidth={28} className="mt-2" />
           </>
         )}
 

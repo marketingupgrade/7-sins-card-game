@@ -142,6 +142,7 @@ function StepCompound() {
             values={ticks}
             labels={ticks.map((_, i) => (i < 2 ? "rite 1" : `rite ${i}`))}
             tone="harm"
+            sin={DEMO_CARD?.sin}
             size="md"
             height={30}
             colWidth={44}

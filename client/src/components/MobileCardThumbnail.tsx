@@ -14,7 +14,7 @@ import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
-import CompoundBars from "./CompoundBars";
+import CompoundBars, { toneColor } from "./CompoundBars";
 
 interface MobileCardThumbnailProps {
   card: CardDefinition;
@@ -85,12 +85,15 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
         {lead && (
           <>
             <div className="flex items-baseline justify-between mt-0.5" style={{ fontFamily: "var(--font-heading)" }}>
-              <span className="text-[8px] font-black uppercase tracking-[0.1em] text-foreground/60 truncate">{EFFECT_META[lead.type].name}</span>
+              <span className="text-[8px] font-black uppercase tracking-[0.1em] truncate" style={{ color: toneColor(EFFECT_META[lead.type].tone) }}>
+                {EFFECT_META[lead.type].name}
+              </span>
               {more > 0 && <span className="text-[8px] font-bold text-foreground/35 shrink-0">+{more}</span>}
             </div>
             <CompoundBars
               values={ticks}
               tone={EFFECT_META[lead.type].tone}
+              sin={card.sin}
               size="sm"
               height={22}
               colWidth={Math.min(22, Math.floor(84 / Math.max(1, ticks.length)))}

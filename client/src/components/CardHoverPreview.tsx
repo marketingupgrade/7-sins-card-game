@@ -211,6 +211,7 @@ export const CardHoverPreview = memo(function CardHoverPreview({
                         <CompoundBars
                           values={effectTicks(eff, pattern as CompoundPattern)}
                           tone={EFFECT_META[eff.type].tone}
+                          sin={card.sin}
                           size="md"
                           height={22}
                           colWidth={34}

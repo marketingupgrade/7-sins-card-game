@@ -24,7 +24,7 @@ import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import { describePlay, hubrisCasters, orderPlays, tallyRows, type PlayStory } from "@/lib/riteFlow";
-import CompoundBars from "./CompoundBars";
+import CompoundBars, { toneColor } from "./CompoundBars";
 import { NOTE_COLOR, type RiteNote } from "@/lib/riteView";
 
 interface RiteStageProps {
@@ -371,10 +371,10 @@ function RevealBars({ story, round, landed, amplified }: { story: PlayStory; rou
   const labels = ticks.map((_, i) => (i === 0 ? "now" : i === 1 ? "end" : `r${round + i - 1}`));
   return (
     <div className="mt-2 flex items-end gap-3">
-      <span className="text-[11px] font-black uppercase tracking-[0.12em] text-foreground/60 pb-[15px]" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="text-[11px] font-black uppercase tracking-[0.12em] pb-[15px]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
         {meta.name}
       </span>
-      <CompoundBars values={ticks} labels={labels} tone={meta.tone} size="md" height={24} colWidth={34} barWidth={24} lit={landed ? 2 : 0} />
+      <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} size="md" height={24} colWidth={34} barWidth={24} lit={landed ? 2 : 0} />
       {amplified && (
         <span
           className="mb-[15px] px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.1em] whitespace-nowrap"

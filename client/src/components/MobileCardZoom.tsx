@@ -16,7 +16,7 @@ import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks } from "@/lib/compound";
 import { EFFECT_META, TARGET_NOTE } from "@/lib/effectMeta";
-import CompoundBars from "./CompoundBars";
+import CompoundBars, { toneColor } from "./CompoundBars";
 
 interface MobileCardZoomProps {
   card: CardDefinition | null;
@@ -147,7 +147,7 @@ export const MobileCardZoom = memo(function MobileCardZoom({
               return (
                 <div key={i} className="rounded-lg px-3 py-2" style={{ background: "oklch(1 0 0 / 0.04)" }}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-black uppercase tracking-[0.08em] text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-sm font-black uppercase tracking-[0.08em]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
                       {meta.name}
                     </span>
                     <span className="text-[11px] text-foreground/50">on {note ?? "one foe"}</span>
@@ -156,6 +156,7 @@ export const MobileCardZoom = memo(function MobileCardZoom({
                   <CompoundBars
                     values={effectTicks(effect, card.compoundPattern)}
                     tone={meta.tone}
+                    sin={card.sin}
                     size="md"
                     height={24}
                     colWidth={34}
