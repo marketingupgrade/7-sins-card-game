@@ -162,7 +162,7 @@ describe("Tutorial Content Quality", () => {
     expect(lobbyIds).toContain("lobby-start");
   });
 
-  it("game page should explain HP, energy, hand, compound patterns, targeting, and balance sheet", () => {
+  it("game page should explain HP, energy, hand, compound patterns, targeting, and the forecast", () => {
     const gameSteps = getStepsForPage("game");
     const gameIds = gameSteps.map((s) => s.id);
     expect(gameIds).toContain("game-hp-bar");
@@ -170,7 +170,7 @@ describe("Tutorial Content Quality", () => {
     expect(gameIds).toContain("game-hand");
     expect(gameIds).toContain("game-compound-patterns");
     expect(gameIds).toContain("game-target");
-    expect(gameIds).toContain("game-balance-sheet");
+    expect(gameIds).toContain("game-forecast");
     expect(gameIds).toContain("game-pass");
   });
 
@@ -205,7 +205,6 @@ describe("Tutorial Target Selectors", () => {
     "player-panel",
     "energy-bar",
     "card-hand",
-    "balance-sheet-btn",
     "pass-btn",
   ];
 

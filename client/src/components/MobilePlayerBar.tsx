@@ -30,7 +30,6 @@ interface MobilePlayerBarProps {
   pending?: readonly ForecastStep[];
   /** Shared bar scale across all players. */
   scaleMax?: number;
-  currentRound: number;
   isMe?: boolean;
 }
 
@@ -45,7 +44,6 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
   allEffects,
   pending,
   scaleMax,
-  currentRound,
   isMe,
 }: MobilePlayerBarProps) {
   const forecast = forecastActive(allEffects ?? activeEffects, player.gamePlayerId, 4);
@@ -262,7 +260,7 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
         (isTargetable ? (
           forecastBars
         ) : (
-          <MobileAfflictionSheet player={player} activeEffects={activeEffects} currentRound={currentRound}>
+          <MobileAfflictionSheet player={player} activeEffects={activeEffects}>
             {forecastBars}
           </MobileAfflictionSheet>
         ))}
