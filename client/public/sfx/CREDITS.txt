@@ -1,0 +1,10 @@
+draw, error, passturn, playcard, shuffle, tap:
+  Card Game Sounds (from Cockatrice), CC0
+  https://opengameart.org/content/card-game-sounds
+
+All other sounds:
+  Fantasy SFX Pack Vol 1 by JC Sounds, CC-BY 4.0
+  https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes: trimmed, levelled, converted to mono MP3 and renamed.
