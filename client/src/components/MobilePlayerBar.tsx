@@ -74,7 +74,7 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
 }: MobilePlayerBarProps) {
   const sin = (player.chosenSin || "wrath") as SinType;
   const sinColor = getSinCssVar(sin);
-  const forecast = forecastActive(allEffects ?? activeEffects, player.gamePlayerId, 4);
+  const forecast = forecastActive(allEffects ?? activeEffects, player.gamePlayerId, 4, player.chosenSin);
   const hasForecast = forecast.some((s) => s.net !== 0) || !!pending?.some((s) => s.net !== 0);
   const hpPercent = player.maxHp > 0 ? Math.max(0, (player.currentHp / player.maxHp) * 100) : 0;
   const target = isTargetable && player.isAlive;

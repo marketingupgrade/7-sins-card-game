@@ -1556,7 +1556,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1576,7 +1576,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1586,7 +1586,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1596,7 +1596,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 5, duration: 3, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1606,7 +1606,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+        effects: [{ type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A common greed card"
       },
       {
@@ -1616,7 +1616,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "shield_steal", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "shield_steal", baseValue: 5, duration: 3, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1626,7 +1626,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1636,7 +1636,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }],
         description: "A common greed card"
       },
       {
@@ -1646,7 +1646,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "duo" }],
         description: "A common greed card"
       },
       {
@@ -1656,7 +1656,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A common greed card"
       },
       {
@@ -1666,7 +1666,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 10, duration: 2, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 7, duration: 2, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1676,7 +1676,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 9, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A common greed card"
       },
       {
@@ -1686,7 +1686,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1696,7 +1696,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 1, duration: 3, targetMode: "single" }],
+        effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1706,7 +1706,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 4, duration: 2, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1716,7 +1716,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "heal_gain", baseValue: 7, duration: 2, targetMode: "self" }],
+        effects: [{ type: "heal_gain", baseValue: 5, duration: 2, targetMode: "self" }],
         description: "A common greed card"
       },
       {
@@ -1726,7 +1726,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1736,7 +1736,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }],
         description: "A common greed card"
       },
       {
@@ -1756,7 +1756,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 7, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1766,7 +1766,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "duo" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "duo" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "duo" }],
         description: "A rare greed card"
       },
       {
@@ -1776,7 +1776,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 18, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A rare greed card"
       },
       {
@@ -1786,7 +1786,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }],
         description: "A rare greed card"
       },
       {
@@ -1796,7 +1796,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
+        effects: [{ type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1806,7 +1806,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "aggressive",
-        effects: [{ type: "energy_steal", baseValue: 2, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }],
+        effects: [{ type: "energy_steal", baseValue: 2, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1816,7 +1816,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }],
         description: "A rare greed card"
       },
       {
@@ -1826,7 +1826,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 4, targetMode: "self" }],
         description: "A rare greed card"
       },
       {
@@ -1836,7 +1836,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 4, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 4, duration: 2, targetMode: "self" }],
         description: "A rare greed card"
       },
       {
@@ -1846,7 +1846,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_steal", baseValue: 12, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 10, duration: 3, targetMode: "single" }],
+        effects: [{ type: "shield_steal", baseValue: 9, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1856,7 +1856,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A rare greed card"
       },
       {
@@ -1866,7 +1866,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 1, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1886,7 +1886,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 7, duration: 5, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 4, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 5, duration: 5, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A rare greed card"
       },
       {
@@ -1896,7 +1896,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 7, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1906,7 +1906,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 7, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 5, duration: 2, targetMode: "single" }],
         description: "A rare greed card"
       },
       {
@@ -1916,7 +1916,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 23, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 17, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "Every coin stolen fuels the next heist"
       },
       {
@@ -1926,7 +1926,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "The taxman cometh, and he takes everything"
       },
       {
@@ -1936,7 +1936,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 18, duration: 3, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }],
         description: "A golden cage that traps and drains simultaneously"
       },
       {
@@ -1946,7 +1946,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 7, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 10, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 4, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 5, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "Avarice knows no bounds \u2014 take it all"
       },
       {
@@ -1956,7 +1956,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "aoe" }],
         description: "The Midas touch corrupts everything it contacts"
       },
       {
@@ -1966,7 +1966,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 16, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 12, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 10, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 9, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 7, duration: 3, targetMode: "single" }],
         description: "Wealth hoarded becomes a weapon of mass destruction"
       },
       {
@@ -1976,7 +1976,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "energy_steal", baseValue: 2, duration: 1, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "aoe" }],
         description: "Every transaction skimmed, every deal exploited"
       },
       {
@@ -1986,7 +1986,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 28, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 20, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
         description: "The vault grows deeper as enemies grow poorer"
       },
       {
@@ -1996,7 +1996,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "duo" }, { type: "heal_steal", baseValue: 10, duration: 3, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "duo" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "duo" }],
         description: "A hostile takeover of body, mind, and soul"
       },
       {
@@ -2006,7 +2006,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "aoe" }, { type: "shield_gain", baseValue: 23, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 5, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "aoe" }, { type: "shield_gain", baseValue: 17, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "Interest compounds on suffering as well as gold"
       },
       {
@@ -2016,7 +2016,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 18, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 13, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "The market crashes, but greed always profits"
       },
       {
@@ -2026,7 +2026,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 12, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }],
+        effects: [{ type: "energy_steal", baseValue: 2, duration: 2, targetMode: "single" }, { type: "shield_steal", baseValue: 9, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
         description: "Embezzlement of life force \u2014 the ultimate white collar crime"
       },
       {
@@ -2036,7 +2036,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 18, duration: 3, targetMode: "self" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "aoe" }],
         description: "A pyramid scheme of pain and profit"
       },
       {
@@ -2046,7 +2046,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "aggressive",
-        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 10, duration: 2, targetMode: "aoe" }, { type: "heal_steal", baseValue: 7, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "aoe" }, { type: "shield_steal", baseValue: 7, duration: 2, targetMode: "aoe" }, { type: "heal_steal", baseValue: 5, duration: 2, targetMode: "aoe" }],
         description: "The final audit reveals everything was already taken"
       },
       // ── Skip-Queue (Priority) Cards ──
@@ -2068,7 +2068,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "shield_steal", baseValue: 7, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "The taxman arrives before the battle \u2014 nothing escapes the ledger.",
         skipQueue: true
       },
@@ -2079,7 +2079,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 2, targetMode: "single" }],
         description: "Heads you lose, tails I win. The coin was weighted.",
         skipQueue: true
       },
@@ -2090,7 +2090,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
         description: "Collect interest before the debt is even owed.",
         skipQueue: true
       },
@@ -2101,7 +2101,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 1, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 1, targetMode: "self" }],
         description: "Every coin counts."
       },
       {
@@ -2121,7 +2121,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 6, duration: 3, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 4, duration: 3, targetMode: "self" }],
         description: "Pile it higher."
       },
       {
@@ -2131,7 +2131,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "Buy low, sell high."
       },
       {
@@ -2141,7 +2141,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
         description: "The collector always comes."
       },
       {
@@ -2161,7 +2161,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 3, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "aoe" }],
         description: "Death by a thousand fees."
       }
     ];
@@ -2173,7 +2173,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2193,7 +2193,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2223,7 +2223,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 8, duration: 3, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2233,7 +2233,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "duo" }],
         description: "A common envy card"
       },
       {
@@ -2243,7 +2243,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 9, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
         description: "A common envy card"
       },
       {
@@ -2263,7 +2263,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2303,7 +2303,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "shield_steal", baseValue: 7, duration: 2, targetMode: "single" }],
+        effects: [{ type: "shield_steal", baseValue: 8, duration: 2, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2313,7 +2313,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 6, duration: 2, targetMode: "single" }],
         description: "A common envy card"
       },
       {
@@ -2353,7 +2353,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "duo" }],
         description: "A common envy card"
       },
       {
@@ -2363,7 +2363,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A common envy card"
       },
       {
@@ -2373,7 +2373,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 6, duration: 2, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2383,7 +2383,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 7, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 5, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 5, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2393,7 +2393,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "affliction_transfer", baseValue: 5, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
+        effects: [{ type: "affliction_transfer", baseValue: 5, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2403,7 +2403,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 3, duration: 2, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 3, duration: 2, targetMode: "duo" }],
         description: "A rare envy card"
       },
       {
@@ -2413,7 +2413,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 2, targetMode: "single" }],
+        effects: [{ type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 2, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2423,7 +2423,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 13, duration: 3, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 17, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 14, duration: 3, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2433,7 +2433,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 7, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2443,7 +2443,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "aggressive",
-        effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 2, targetMode: "single" }, { type: "self_damage", baseValue: 2, duration: 2, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 2, targetMode: "single" }, { type: "self_damage", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "A rare envy card"
       },
       {
@@ -2453,7 +2453,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 13, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2463,7 +2463,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2483,7 +2483,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "aoe" }],
         description: "A rare envy card"
       },
       {
@@ -2493,7 +2493,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2503,7 +2503,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 17, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2513,7 +2513,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 2, targetMode: "single" }],
         description: "A rare envy card"
       },
       {
@@ -2523,7 +2523,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 7, duration: 5, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "duo" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "duo" }],
         description: "A rare envy card"
       },
       {
@@ -2533,7 +2533,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 2, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 9, duration: 2, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A malevolent gaze that amplifies every weakness"
       },
       {
@@ -2543,7 +2543,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "aoe" }],
         description: "The equalizer ensures no one has more than you"
       },
       {
@@ -2553,7 +2553,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
         description: "A pandemic of jealousy that infects all"
       },
       {
@@ -2563,7 +2563,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 20, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 20, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }],
+        effects: [{ type: "heal_steal", baseValue: 22, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 22, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }],
         description: "Covetous eyes see every vulnerability"
       },
       {
@@ -2573,7 +2573,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "slowburn",
-        effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 9, duration: 5, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "aoe" }],
         description: "The green-eyed monster devours from within"
       },
       {
@@ -2583,7 +2583,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 18, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 8, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 13, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 20, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 8, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 14, duration: 2, targetMode: "single" }],
         description: "What they have, you want \u2014 and you'll take it"
       },
       {
@@ -2593,7 +2593,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
         description: "Envy's whisper turns allies against each other"
       },
       {
@@ -2603,7 +2603,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "affliction_transfer", baseValue: 8, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 13, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }],
+        effects: [{ type: "affliction_transfer", baseValue: 8, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "single" }],
         description: "A mirror that reflects only the worst in others"
       },
       {
@@ -2613,7 +2613,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 8, duration: 3, targetMode: "aoe" }],
         description: "The curse of comparison amplifies all suffering"
       },
       {
@@ -2623,7 +2623,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "aggressive",
-        effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 7, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 8, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
         description: "Jealousy festers, turning small wounds into mortal ones"
       },
       {
@@ -2633,7 +2633,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "affliction_amplify", baseValue: 8, duration: 4, targetMode: "single" }, { type: "damage", baseValue: 15, duration: 4, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
+        effects: [{ type: "affliction_amplify", baseValue: 8, duration: 4, targetMode: "single" }, { type: "damage", baseValue: 17, duration: 4, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
         description: "Everything they built, you'll tear down"
       },
       {
@@ -2643,7 +2643,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "epic",
         compoundPattern: "slowburn",
-        effects: [{ type: "affliction_amplify", baseValue: 4, duration: 5, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 5, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "single" }],
+        effects: [{ type: "affliction_amplify", baseValue: 4, duration: 5, targetMode: "single" }, { type: "damage", baseValue: 9, duration: 5, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "single" }],
         description: "The envious eye sees weakness where others see strength"
       },
       {
@@ -2653,7 +2653,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "damage", baseValue: 13, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
         description: "A toxic comparison that poisons everything it touches"
       },
       {
@@ -2663,7 +2663,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 9, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 13, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 9, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 17, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 14, duration: 2, targetMode: "single" }],
         description: "In the end, envy consumes the envious most of all"
       },
       // ── Skip-Queue (Priority) Cards ──
@@ -2685,7 +2685,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "heal_steal", baseValue: 11, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 2, targetMode: "self" }],
+        effects: [{ type: "heal_steal", baseValue: 12, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 2, targetMode: "self" }],
         description: "What's yours is mine \u2014 especially your health.",
         skipQueue: true
       },
@@ -2696,7 +2696,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 6, duration: 2, targetMode: "single" }],
         description: "A tiny prick of malice, delivered before you can blink.",
         skipQueue: true
       },
@@ -2707,7 +2707,7 @@ var init_cardData = __esm({
         cost: 1,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_steal", baseValue: 9, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 4, duration: 2, targetMode: "single" }],
+        effects: [{ type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 4, duration: 2, targetMode: "single" }],
         description: "Your protection becomes my weapon.",
         skipQueue: true
       },
@@ -2728,7 +2728,7 @@ var init_cardData = __esm({
         cost: 0,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
+        effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
         description: "If looks could kill."
       },
       {
@@ -2880,7 +2880,7 @@ var init_cardData = __esm({
         cost: 2,
         tier: "common",
         compoundPattern: "standard",
-        effects: [{ type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+        effects: [{ type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
         description: "A common pride card"
       },
       {
@@ -3000,7 +3000,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "A rare pride card"
       },
       {
@@ -3070,7 +3070,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "shield_gain", baseValue: 17, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+        effects: [{ type: "shield_gain", baseValue: 17, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "A rare pride card"
       },
       {
@@ -3140,7 +3140,7 @@ var init_cardData = __esm({
         cost: 3,
         tier: "rare",
         compoundPattern: "standard",
-        effects: [{ type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }],
+        effects: [{ type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }],
         description: "Supreme confidence that borders on divinity"
       },
       {
@@ -3160,7 +3160,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
         description: "A god complex made manifest in devastating power"
       },
       {
@@ -3190,7 +3190,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "The pedestal grows higher with every victory"
       },
       {
@@ -3200,7 +3200,7 @@ var init_cardData = __esm({
         cost: 5,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+        effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
         description: "Arrogance so pure it becomes a shield"
       },
       {
@@ -3230,7 +3230,7 @@ var init_cardData = __esm({
         cost: 6,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "heal_gain", baseValue: 15, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 17, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 4, targetMode: "self" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }],
+        effects: [{ type: "heal_gain", baseValue: 15, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 17, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }],
         description: "The throne demands sacrifice from all who approach"
       },
       {
@@ -3270,7 +3270,7 @@ var init_cardData = __esm({
         cost: 4,
         tier: "epic",
         compoundPattern: "standard",
-        effects: [{ type: "heal_gain", baseValue: 13, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 13, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+        effects: [{ type: "heal_gain", baseValue: 13, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 13, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
         description: "Pride goeth before destruction \u2014 but what a glorious fall"
       },
       // ── Skip-Queue (Priority) Cards ──
@@ -7306,13 +7306,13 @@ var ENERGY_PER_TURN = 1;
 var WRATH_VENGEANCE_PCT = 0.62;
 var SLOTH_ENDURANCE_MULT = 0.288;
 var SLOTH_ENDURANCE_CAP = 23;
-var SLOTH_ENDURANCE_AOE_MULT = 1.029;
-var GREED_TAX_PCT = 0.056;
+var SLOTH_ENDURANCE_AOE_MULT = 2.5;
+var GREED_TAX_PCT = 0.5;
 var GREED_TAX_TICK = 2;
-var ENVY_JEALOUSY_PCT = 0.476;
-var PRIDE_HUBRIS_MULT = 1.59;
-var LUST_TEMPTATION_PCT = 0.01;
-var GLUTTONY_DEVOURER_ENERGY = 1.698;
+var ENVY_JEALOUSY_PCT = 1;
+var PRIDE_HUBRIS_MULT = 1.3;
+var LUST_TEMPTATION_PCT = 0.7;
+var GLUTTONY_DEVOURER_ENERGY = 0.4;
 function hubrisPlayerIds(plays, costOf, sinOf) {
   let top = -1;
   for (const play of plays) {
@@ -7326,17 +7326,19 @@ function hubrisPlayerIds(plays, costOf, sinOf) {
   }
   return out;
 }
-function withHubris(baseValue) {
+function withHubris(baseValue, type) {
+  if (type && HUBRIS_SPARES.includes(type)) return baseValue;
   return Math.round(baseValue * PRIDE_HUBRIS_MULT);
 }
+var HUBRIS_SPARES = ["energy_gain", "energy_regen", "energy_steal", "energy_block", "draw_boost", "draw_reduction", "discard_burn"];
 var PASSIVE_INFO = {
-  wrath: { name: "VENGEANCE", description: "Strike me and feel the wound twice. Reflects damage back to the attacker.", icon: "\u2694" },
-  sloth: { name: "ENDURANCE", description: "Patience is armor. Generates shield and deals AOE damage each turn based on stored energy.", icon: "\u{1F6E1}" },
-  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Damage ticks generate protective shields.", icon: "\u{1F4B0}" },
-  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. Dealing damage deepens the target's worst affliction.", icon: "\u{1F441}" },
-  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and all your effects hit ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% harder.`, icon: "\u{1F451}" },
-  lust: { name: "TEMPTATION", description: "Your pain is my pleasure. Damage over time heals you as it hurts them.", icon: "\u2764" },
-  gluttony: { name: "DEVOURER", description: "Consume their arsenal. Destroying enemy cards feeds your energy.", icon: "\u{1F525}" }
+  wrath: { name: "VENGEANCE", description: `Strike me and feel the wound twice. Reflects ${Math.round(WRATH_VENGEANCE_PCT * 100)}% of the damage back to the attacker.`, icon: "\u2694" },
+  sloth: { name: "ENDURANCE", description: "Patience is armor. Every rite the corruption you hold gives you ward and hurts every rival.", icon: "\u{1F6E1}" },
+  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Half of each third tick of damage becomes your ward.", icon: "\u{1F4B0}" },
+  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. A hit doubles the target's worst curse.", icon: "\u{1F441}" },
+  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and your damage, healing and ward are ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% stronger.`, icon: "\u{1F451}" },
+  lust: { name: "TEMPTATION", description: `Your pain is my pleasure. Damage over time heals you for ${Math.round(LUST_TEMPTATION_PCT * 100)}% of what it deals.`, icon: "\u2764" },
+  gluttony: { name: "DEVOURER", description: "Consume their arsenal. Every 2 or 3 cards you burn at once give 1 corruption.", icon: "\u{1F525}" }
 };
 var MAX_ROUNDS = 20;
 var STARTING_HP = 333;
@@ -7979,7 +7981,7 @@ async function resolveLockedPlays(gameId) {
     const effectDescriptions = [];
     for (const effect of card.effects) {
       const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId, sparedBy(reveal, play.playerId));
-      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
+      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue, effect.type) : effect.baseValue;
       for (const target of targets) {
         const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);
         const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);

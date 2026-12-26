@@ -16,6 +16,7 @@
  * will get through.
  */
 
+import { LUST_TEMPTATION_PCT, type SinType } from "@shared/gameTypes";
 import {
   ActiveEffect,
   CardDefinition,
@@ -60,6 +61,9 @@ function add(step: ForecastStep, type: EffectType, value: number, asSource = fal
   step.net = step.help - step.harm;
 }
 
+/** HP Lust gets back from one tick of its damage, as the engine rounds it. */
+const temptation = (tick: number) => Math.round(tick * LUST_TEMPTATION_PCT);
+
 /** Every tick value of one card effect, in order. */
 export function effectTicks(effect: CardEffect, pattern: CompoundPattern): number[] {
   // Ward does not tick: the engine puts it up once when the card lands, and
@@ -80,20 +84,25 @@ export function effectTicks(effect: CardEffect, pattern: CompoundPattern): numbe
 export function forecastActive(
   effects: readonly ActiveEffect[],
   gamePlayerId: string,
-  steps = 4
+  steps = 4,
+  /** The player's sin: Lust heals from every later tick of its damage. */
+  sin?: SinType | null
 ): ForecastStep[] {
   const out = emptySteps(steps);
   for (const e of effects) {
     const isTarget = e.targetPlayerId === gamePlayerId;
     const isSource = e.sourcePlayerId === gamePlayerId && !isTarget;
-    if (!isTarget && !(isSource && e.effectType === "heal_steal")) continue;
+    const tempts = isSource && sin === "lust" && e.effectType === "damage";
+    if (!isTarget && !tempts && !(isSource && e.effectType === "heal_steal")) continue;
     if (!movesHp(e.effectType)) continue;
     const pattern = e.compoundPattern ?? "standard";
     const start = e.currentTick ?? 0;
     for (let k = 0; k < steps; k++) {
       const tick = start + k;
       if (tick >= e.durationRounds) break;
-      add(out[k], e.effectType, getCompoundTickValue(e.baseValue, pattern, tick), !isTarget);
+      const value = getCompoundTickValue(e.baseValue, pattern, tick);
+      if (tempts) add(out[k], "heal_gain", temptation(value));
+      else add(out[k], e.effectType, value, !isTarget);
     }
   }
   return out;
@@ -181,6 +190,11 @@ export function forecastPending(
           const value = k === 0 ? ticks[0] + (ticks[1] ?? 0) : ticks[k + 1] ?? 0;
           if (!value) continue;
           add(stepsFor(target.id)[k], effect.type, value);
+          if (effect.type === "damage" && caster.chosenSin === "lust" && target.id !== caster.id) {
+            // The first hit does not heal, the ticks after it do.
+            const later = (k === 0 ? ticks[1] : ticks[k + 1]) ?? 0;
+            if (later) add(stepsFor(caster.id)[k], "heal_gain", temptation(later));
+          }
           if (effect.type === "heal_steal" && target.id !== caster.id) {
             add(stepsFor(caster.id)[k], effect.type, value, true);
           }

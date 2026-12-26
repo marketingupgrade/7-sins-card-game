@@ -70,6 +70,11 @@ describe("HUBRIS — how much", () => {
     expect(withHubris(0)).toBe(0);
   });
 
+  it("leaves corruption and cards alone, so +1 never becomes +2", () => {
+    for (const type of ["energy_regen", "energy_steal", "draw_boost", "discard_burn"] as const) expect(withHubris(2, type)).toBe(2);
+    for (const type of ["damage", "heal_gain", "shield_gain"] as const) expect(withHubris(10, type)).toBe(13);
+  });
+
   it("every later tick compounds from the amplified base", () => {
     const base = withHubris(10);
     for (let t = 0; t < 5; t++) {
@@ -99,7 +104,7 @@ describe("HUBRIS — the reveal", () => {
   it("the stage draws amplified bars and names the passive", () => {
     const stage = fs.readFileSync(path.resolve(__dirname, "../client/src/components/RiteStage.tsx"), "utf8");
     expect(stage).toContain("hubrisCasters(plays, before)");
-    expect(stage).toContain("withHubris(lead.baseValue)");
+    expect(stage).toContain("withHubris(lead.baseValue, lead.type)");
     expect(stage).toContain("data-hubris");
   });
 });
@@ -116,7 +121,7 @@ describe("HUBRIS — both engines apply it", () => {
     });
 
     it(`${rel} amplifies the first tick and the stored effect alike`, () => {
-      expect(src).toContain("const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;");
+      expect(src).toContain("const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue, effect.type) : effect.baseValue;");
       // Vows and betrayal scale the amplified value per target; they never replace it.
       expect(src).toContain("const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);");
       expect(src).toContain("getCompoundTickValue(baseValue, card.compoundPattern, 0)");

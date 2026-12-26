@@ -31,9 +31,9 @@ const LobbyBabylonScene = lazy(() => import("@/components/LobbyBabylonScene"));
 const SINS: { id: SinType; name: string; power: string }[] = [
   { id: "wrath", name: "Wrath", power: "Attackers get their own damage thrown back." },
   { id: "sloth", name: "Sloth", power: "The corruption you hold gives you ward and hurts every rival." },
-  { id: "greed", name: "Greed", power: "Every wound you deal gives you ward." },
-  { id: "envy", name: "Envy", power: "Your damage makes a rival's worst curse even worse." },
-  { id: "pride", name: "Pride", power: `Play the most expensive card and everything you do hits ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% harder.` },
+  { id: "greed", name: "Greed", power: "Damage that lasts gives you ward." },
+  { id: "envy", name: "Envy", power: "Your damage doubles a rival's worst curse." },
+  { id: "pride", name: "Pride", power: `Play the most expensive card and your damage, healing and ward are ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% stronger.` },
   { id: "lust", name: "Lust", power: "Your damage over time heals you." },
   { id: "gluttony", name: "Gluttony", power: "Destroying rivals' cards gives you corruption." },
 ];

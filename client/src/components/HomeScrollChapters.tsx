@@ -1397,14 +1397,15 @@ interface BalanceMilestone {
   story: string;
 }
 
-// What each pass changed. No scores: the live game is still being tuned.
+// What each pass changed. The measured win rates are on /balance.
 const BALANCE_JOURNEY: BalanceMilestone[] = [
   { version: "v1",    story: "Four-faction prototype. Wrath was a tax on the room." },
   { version: "v2",    story: "Expanded to seven sins. The new ones broke harder than the old ones held." },
   { version: "v3",    story: "Redesigned every faction passive." },
   { version: "v4",    story: "Scaled card values to their cost." },
   { version: "v5.11", story: "Tuned passives and card values together for the first time." },
-  { version: "v5.12", story: "Retuned fifty-nine cards and all seven passives." },
+  { version: "v5.12", story: "Retuned fifty-nine cards and all seven passives, on a model that got Lust wrong." },
+  { version: "v8.1", story: "Measured on the real game. In simulated games every sin now wins 21 to 27 in a hundred." },
 ];
 
 function MilestoneRow({
@@ -1485,7 +1486,7 @@ function ChapterBalance() {
             style={{ opacity: titleOpacity, fontFamily: "var(--font-body)" }}
             className="text-center text-sm italic text-zinc-400 max-w-xl mx-auto"
           >
-            We are not there yet, and the tuning goes on. Read how it works on{" "}
+            We are not there yet: duels are still uneven. See every number on{" "}
             <Link href="/balance" className="underline hover:text-zinc-300">
               /balance
             </Link>

@@ -86,51 +86,12 @@ describe("Matchup Drill-Down Data", () => {
   // We test the data structure expectations, not the React component
   const FACTIONS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
 
-  describe("MATCHUP_DETAILS coverage", () => {
-    it("should have at least 10 detailed matchup entries", async () => {
-      // Read the file to count MATCHUP_DETAILS entries
+  describe("Advice in the drill-down", () => {
+    it("says how to beat every sin", async () => {
       const fs = await import("fs");
       const content = fs.readFileSync("client/src/pages/MatchupMatrix.tsx", "utf-8");
-      const detailEntries = content.match(/"[a-z]+-[a-z]+":\s*\{[\s\S]*?summary:/g);
-      expect(detailEntries).not.toBeNull();
-      expect(detailEntries!.length).toBeGreaterThanOrEqual(10);
-    });
-
-    it("should have required fields in each MATCHUP_DETAILS entry", async () => {
-      const fs = await import("fs");
-      const content = fs.readFileSync("client/src/pages/MatchupMatrix.tsx", "utf-8");
-      
-      // Extract the MATCHUP_DETAILS block
-      const detailsMatch = content.match(/const MATCHUP_DETAILS[\s\S]*?^};/m);
-      expect(detailsMatch).not.toBeNull();
-      
-      const detailsBlock = detailsMatch![0];
-      
-      // Each entry should have all required fields
-      const requiredFields = ["summary", "passiveInteraction", "attackerStrengths", "defenderStrengths", "keyCards", "counterStrategy"];
-      for (const field of requiredFields) {
-        const fieldCount = (detailsBlock.match(new RegExp(`${field}:`, "g")) || []).length;
-        expect(fieldCount).toBeGreaterThanOrEqual(10);
-      }
-    });
-  });
-
-  describe("Matchup key format", () => {
-    it("should use valid faction names in matchup keys", async () => {
-      const fs = await import("fs");
-      const content = fs.readFileSync("client/src/pages/MatchupMatrix.tsx", "utf-8");
-      
-      const keyMatches = content.match(/"([a-z]+)-([a-z]+)":\s*\{[\s\S]*?summary:/g);
-      expect(keyMatches).not.toBeNull();
-      
-      for (const match of keyMatches!) {
-        const keyMatch = match.match(/"([a-z]+)-([a-z]+)"/);
-        expect(keyMatch).not.toBeNull();
-        const [, faction1, faction2] = keyMatch!;
-        expect(FACTIONS).toContain(faction1);
-        expect(FACTIONS).toContain(faction2);
-        expect(faction1).not.toBe(faction2); // No self-matchups
-      }
+      const block = content.match(/const HOW_TO_BEAT[\s\S]*?^};/m)![0];
+      for (const f of FACTIONS) expect(block).toMatch(new RegExp(`${f}: "[^"]{40,}"`));
     });
   });
 

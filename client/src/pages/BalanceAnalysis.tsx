@@ -3,30 +3,26 @@
  *
  * Presents the complete balance analysis as a premium, themed web page with:
  * - Executive summary hero section
- * - Interactive chart galleries with full-width images
- * - Faction passive breakdown tables
+ * - Measured win rates (shared/balanceData.ts), before and after the last tuning
+ * - What each passive does and what changed
  * - Discussion section for community engagement
  * - Consistent dark gothic cathedral branding
  */
 
-import { useState, memo, useCallback, lazy, Suspense } from "react";
+import { type ReactNode, memo, useCallback, lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
+import {
+  GREED_TAX_PCT, LUST_TEMPTATION_PCT, PRIDE_HUBRIS_MULT, SLOTH_ENDURANCE_AOE_MULT, WRATH_VENGEANCE_PCT,
+  type SinType,
+} from "@shared/gameTypes";
+import { BALANCE_DATE, BALANCE_GAMES, BALANCE_TABLES, WIN_BEFORE, WIN_NOW } from "@shared/balanceData";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import Icon from "@/components/Icon";
 
 /* Lazy-load the discussion thread to keep initial bundle lean */
 const DiscussionThread = lazy(() => import("@/components/DiscussionThread"));
-
-/* ─── Chart CDN URLs (webdev-persistent) ─────────────────────── */
-const CHARTS = {
-  passiveEvolution: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_passives_v512_9d109061.png",
-  factionRadar: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_radar_v512_2a3939d8.png",
-  costVsValue: "https://d2xsxph8kpxj0f.cloudfront.net/310419663028555243/o77RcHv9EmwRBvLHbxTivs/chart_matchup_heatmap_v512_e6c0fd01.png",
-  compoundPatterns: "https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/07_compound_patterns_67d0bc15.png",
-  targetModes: "https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/08_target_modes_4fe8d921.png",
-};
 
 /* ─── Faction Colors ─────────────────────────────────────────── */
 const FACTION_COLORS: Record<string, string> = {
@@ -38,6 +34,10 @@ const FACTION_COLORS: Record<string, string> = {
   lust: "#ec4899",
   gluttony: "#b45309",
 };
+
+const SIN_ORDER: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
+const SIN_LABELS: Record<SinType, string> = { wrath: "Wrath", sloth: "Sloth", greed: "Greed", envy: "Envy", pride: "Pride", lust: "Lust", gluttony: "Gluttony" };
+const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /* ─── Section Component ──────────────────────────────────────── */
 const Section = memo(function Section({
@@ -80,48 +80,36 @@ const Section = memo(function Section({
   );
 });
 
-/* ─── Chart Image Component ──────────────────────────────────── */
-const ChartImage = memo(function ChartImage({
-  src,
-  alt,
-  caption,
-}: {
-  src: string;
-  alt: string;
-  caption: string;
-}) {
-  const [loaded, setLoaded] = useState(false);
+/* ─── Win rates, before and now ──────────────────────────────── */
+const AXIS_MAX = 45;
 
+function WinRateChart() {
   return (
-    <figure className="my-8">
-      <div
-        className="relative rounded-xl overflow-hidden border border-white/5"
-        style={{
-          background: "linear-gradient(135deg, rgba(15, 12, 10, 0.6), rgba(20, 15, 12, 0.4))",
-        }}
-      >
-        {!loaded && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-amber-500/20 border-t-amber-500/60 rounded-full animate-spin" />
-          </div>
-        )}
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          onLoad={() => setLoaded(true)}
-          className={`w-full h-auto transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
-        />
-      </div>
-      <figcaption
-        className="text-center text-xs text-white/30 mt-3 tracking-wide italic"
-        style={{ fontFamily: "var(--font-body)" }}
-      >
-        {caption}
+    <figure className="my-6 rounded-xl border border-white/5 p-4 sm:p-6" style={{ background: "rgba(15, 12, 10, 0.6)" }} data-win-chart>
+      <figcaption className="text-base text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+        Win rate of each sin, average over six kinds of table
       </figcaption>
+      <p className="text-sm text-white/55 mb-4 flex flex-wrap gap-x-5 gap-y-1" style={{ fontFamily: "var(--font-body)" }}>
+        <span className="inline-flex items-center gap-2"><i className="inline-block w-4 h-2.5 rounded-sm" style={{ background: "#f59e0b" }} />Now</span>
+        <span className="inline-flex items-center gap-2"><i className="inline-block w-4 h-1.5 rounded-sm" style={{ background: "rgba(255,255,255,0.35)" }} />Before</span>
+        <span className="inline-flex items-center gap-2"><i className="inline-block w-0 h-4 border-l border-dashed border-white/60" />25%, even</span>
+      </p>
+      <div className="relative space-y-3">
+        {SIN_ORDER.map((sin) => (
+          <div key={sin} className="grid grid-cols-[5rem_1fr_3rem] gap-3 items-center" title={`${SIN_LABELS[sin]}: ${WIN_NOW[sin].toFixed(1)}% now, ${WIN_BEFORE[sin].toFixed(1)}% before`}>
+            <span className="text-sm text-white/75" style={{ fontFamily: "var(--font-heading)" }}>{SIN_LABELS[sin]}</span>
+            <div className="relative py-0.5">
+              <div className="h-3 rounded-r" style={{ width: `${(WIN_NOW[sin] / AXIS_MAX) * 100}%`, background: "#f59e0b" }} />
+              <div className="h-1.5 mt-0.5 rounded-r" style={{ width: `${(WIN_BEFORE[sin] / AXIS_MAX) * 100}%`, background: "rgba(255,255,255,0.35)" }} />
+              <span className="absolute -inset-y-1.5 border-l border-dashed border-white/60" style={{ left: `${(25 / AXIS_MAX) * 100}%` }} />
+            </div>
+            <span className="text-sm text-white/85 text-right tabular-nums">{WIN_NOW[sin].toFixed(0)}%</span>
+          </div>
+        ))}
+      </div>
     </figure>
   );
-});
+}
 
 /* ─── Data Table Component ───────────────────────────────────── */
 function DataTable({
@@ -215,15 +203,12 @@ function FactionBadge({ name, color }: { name: string; color: string }) {
 
 /* ─── Table of Contents ──────────────────────────────────────── */
 const TOC_ITEMS = [
-  { id: "summary", label: "Executive Summary" },
-  { id: "architecture", label: "Game Architecture" },
-  { id: "journey", label: "The Balancing Journey" },
-  { id: "passives", label: "Passive Ability Analysis" },
-  { id: "factions", label: "Faction Identity" },
-  { id: "cardpool", label: "Card Pool Statistics" },
-  { id: "validation", label: "The Target" },
-  { id: "skipqueue", label: "Skip-Queue Cards" },
-  { id: "methodology", label: "Methodology" },
+  { id: "summary", label: "Where we stand" },
+  { id: "tables", label: "Table by table" },
+  { id: "passives", label: "The seven passives" },
+  { id: "changes", label: "What we changed" },
+  { id: "uneven", label: "Still uneven" },
+  { id: "methodology", label: "How we measure" },
   { id: "discussion", label: "Discussion" },
 ];
 
@@ -272,7 +257,7 @@ function TableOfContents() {
 export default function BalanceAnalysis() {
   usePageMeta({
     title: "Balance Analysis — How We Tune the Seven Sins",
-    description: "How we tune the seven sins toward an even win rate: passives, card values, methods, and what each version changed.",
+    description: "Measured win rates of the seven sins, what each passive does, what we changed and what is still uneven.",
     canonicalPath: "/balance",
   });
 
@@ -322,7 +307,7 @@ export default function BalanceAnalysis() {
           </h1>
 
           <p className="text-white/40 text-base md:text-lg max-w-2xl mx-auto leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
-            Four players at the table, so every sin should win one game in four. This is how we tune toward that. We are not there yet.
+            Four players at the table, so every sin should win one game in four. We are not there yet. This is how close it is, and what is still uneven.
           </p>
 
           {/* Key stats row */}
@@ -330,7 +315,7 @@ export default function BalanceAnalysis() {
             <StatCard value="25%" label="Target Win Rate" />
             <StatCard value="424" label="Total Cards" />
             <StatCard value="7" label="Passives Tuned" />
-            <StatCard value="v5.12" label="Latest Tuning" />
+            <StatCard value={BALANCE_DATE} label="Latest Tuning" />
           </div>
 
           {/* Ornament */}
@@ -345,381 +330,102 @@ export default function BalanceAnalysis() {
       {/* ═══ CONTENT ═══ */}
       <main className="relative z-10 max-w-4xl mx-auto px-4 pb-20">
 
-        {/* ── Executive Summary ── */}
-        <Section id="summary" number="01" title="Executive Summary">
+        <Section id="summary" number="01" title="Where we stand">
           <div className="prose-gothic">
             <p>
-              This document presents the complete balance analysis of the 7 Deadly Sins card game, a 4-player free-for-all card game featuring <strong>424 unique cards</strong> across seven factions, each with a distinct passive ability. Our aim is for every faction to win about a quarter of its four-player games. Across six versions we have tuned toward that with simulations, most recently in v5.12, which changed 59 cards and all 7 passive constants. The simulations are a guide, not a guarantee: in the live game some sins still win more often than others, and tuning continues.
-            </p>
-            <p>
-              The balancing process required not only card value tuning but a complete structural redesign of all seven faction passives, proving that <strong>passive ability design is the dominant factor in faction balance</strong>, not individual card statistics.
+              Every sin now wins between <strong>{Math.min(...SIN_ORDER.map((s) => WIN_NOW[s])).toFixed(0)}% and {Math.max(...SIN_ORDER.map((s) => WIN_NOW[s])).toFixed(0)}%</strong> of
+              its games, averaged over six kinds of table. Before this pass it was {Math.min(...SIN_ORDER.map((s) => WIN_BEFORE[s])).toFixed(0)}% to {Math.max(...SIN_ORDER.map((s) => WIN_BEFORE[s])).toFixed(0)}%.
+              These are simulated games between computer players, on the same engine that runs yours.
             </p>
           </div>
+          <WinRateChart />
         </Section>
 
-        {/* ── Game Architecture ── */}
-        <Section id="architecture" number="02" title="Game Architecture">
+        <Section id="tables" number="02" title="Table by table">
           <div className="prose-gothic">
-            <p>
-              The 7 Deadly Sins card game is a simultaneous-resolution, compound-damage card game for four players. Each player selects one of seven sin factions, receives a 54-card deck, and plays over 20 rounds with 333 HP. At round 20, the <strong>Final Reckoning</strong> triggers — all remaining cards in hand are played, and the highest HP wins. The core mechanic is <strong>compound ticking</strong> — every card effect persists and deals damage (or heals, shields, steals) across multiple rounds, creating escalating pressure curves.
-            </p>
+            <p>Win rate now, per kind of table. Even is 25% with four players, 33% with three and 50% in a duel.</p>
           </div>
-
           <DataTable
-            headers={["Parameter", "Value"]}
-            rows={[
-              ["Players per game", "4"],
-              ["Factions", "7 (Wrath, Sloth, Greed, Envy, Pride, Lust, Gluttony)"],
-              ["Cards per faction", "~60 (50 standard + 4 skip-queue + ~6 zero-cost)"],
-              ["Total card pool", "424 (378 standard + 46 zero-cost)"],
-              ["Starting HP", "333 (v5.10 — increased from 200)"],
-              ["Hand cap", "10 cards maximum (v5.11+)"],
-              ["Turn timer", "10 seconds after first player locks in (v5.11+)"],
-              ["Starting energy", "3"],
-              ["Rounds per game", "20"],
-              ["Resolution order", "Skip-queue first, then lowest cost first"],
-            ]}
-            highlightCol={1}
-          />
-
-          <div className="prose-gothic mt-6">
-            <p>
-              Each card has a <strong>compound pattern</strong> that determines how its effects scale over their duration. The three patterns are:
-            </p>
-          </div>
-
-          <DataTable
-            headers={["Pattern", "Tick Multiplier Sequence", "Identity"]}
-            rows={[
-              [<strong className="text-amber-200/80">Standard</strong>, "1.0, 1.2, 1.5, 1.8, 2.2, 2.8", "Balanced escalation"],
-              [<strong className="text-red-400/80">Aggressive</strong>, "2.0, 1.8, 1.5, 1.2, 1.0, 0.8", "Front-loaded burst"],
-              [<strong className="text-purple-400/80">Slowburn</strong>, "0.5, 0.8, 1.0, 1.5, 2.0, 3.0", "Delayed payoff"],
-            ]}
+            headers={["Table", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
+            rows={BALANCE_TABLES.map((t) => [t.label, ...SIN_ORDER.map((s) => `${t.now[s].toFixed(0)}%`)])}
           />
         </Section>
 
-        {/* ── The Balancing Journey ── */}
-        <Section id="journey" number="03" title="The Balancing Journey">
-          <div className="prose-gothic">
-            <p>
-              The path from the first prototype to v5.12 took six versions, each addressing a different class of imbalance. The journey demonstrates that card game balance is a multi-dimensional optimization problem where surface-level tuning (card values) cannot compensate for structural asymmetries (passive abilities).
-            </p>
-          </div>
+        <Section id="passives" number="03" title="The seven passives">
+          <ul className="my-6 space-y-3">
+            {([
 
-          <DataTable
-            headers={["Version", "Key Change"]}
-            rows={[
-              ["v1", "Initial 4-faction prototype"],
-              ["v2", "Expanded to 7 factions"],
-              ["v3", "Passive mechanic redesign"],
-              ["v4", "Proportional card value scaling"],
-              ["v5.11", "Passives and card values tuned together"],
-              ["v5.12", "59 cards and all 7 passives retuned"],
-            ]}
-          />
-
-          <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Why Card Scaling Alone Failed</h3>
-            <p>
-              Between v3 and v4, the balancer attempted to equalize win rates purely through card value adjustments — scaling base values, durations, and costs. This approach plateaued at 6.2% because certain passives created <strong>multiplicative advantages</strong> that no amount of additive card tuning could offset.
-            </p>
-            <p>
-              The clearest example was <FactionBadge name="Envy" color={FACTION_COLORS.envy} />'s JEALOUSY passive, which amplified the worst affliction on a target by 25% every time Envy dealt damage. In a compound-ticking game where afflictions stack and escalate, this created exponential scaling that card value reductions could not counteract without making Envy's cards individually unplayable.
-            </p>
-          </div>
-
-          <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Tuning Both Together</h3>
-            <p>
-              The v5 optimizer introduced a fundamentally different approach: <strong>simultaneous tuning of passive parameters and card values</strong>. Rather than treating passives as fixed constraints, the optimizer treated passive percentages, multipliers, and thresholds as continuous variables alongside card base values.
-            </p>
-            <p>
-              The v5.11 optimizer used a damped gradient descent over simulated games. The v5.12 rebalance then used further simulations with custom deck builds to retune 7 passive constants and 59 card base values, aiming to bring every faction closer to a 25% win rate.
-            </p>
-          </div>
-        </Section>
-
-        {/* ── Passive Ability Analysis ── */}
-        <Section id="passives" number="04" title="Passive Ability Analysis">
-          <div className="prose-gothic">
-            <p>
-              The passive abilities are the single most impactful factor in faction balance. Each faction has exactly one passive that triggers automatically during gameplay. The v5 optimizer restructured all seven passives with the aim of comparable power levels while preserving distinct faction identities.
-            </p>
-          </div>
-
-          <ChartImage
-            src={CHARTS.passiveEvolution}
-            alt="Passive Parameter Evolution — Before vs After"
-            caption="Figure 1 — Passive constant tuning: v5.11 vs v5.12 values showing the magnitude of adjustments"
-          />
-
-          <DataTable
-            headers={["Faction", "Passive", "Mechanic", "v5.11", "v5.12", "Change"]}
-            rows={[
-              [<FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "VENGEANCE", "Reflect % of incoming damage", "63.4%", "62.0%", <span className="text-amber-400">-2.2%</span>],
-              [<FactionBadge name="Sloth" color={FACTION_COLORS.sloth} />, "ENDURANCE", "Shield + AOE dmg", "x0.45/cap44/AOE x2.0", "x0.288/cap23/AOE x1.029", <span className="text-red-400">-36%/-48%/-49%</span>],
-              [<FactionBadge name="Greed" color={FACTION_COLORS.greed} />, "TAX", "Shield from tick-2 damage", "6.3%", "5.6%", <span className="text-red-400">-11.1%</span>],
-              [<FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "JEALOUSY", "Amplify worst affliction", "10.6%", "47.6%", <span className="text-green-400">+349%</span>],
-              [<FactionBadge name="Pride" color={FACTION_COLORS.pride} />, "HUBRIS", "Multiply effects on highest cost", "x1.324", "x1.590", <span className="text-green-400">+20.1%</span>],
-              [<FactionBadge name="Lust" color={FACTION_COLORS.lust} />, "TEMPTATION", "Lifesteal on tick damage", "25.0%", "1.0%", <span className="text-red-400">-96.0%</span>],
-              [<FactionBadge name="Gluttony" color={FACTION_COLORS.gluttony} />, "DEVOURER", "Energy per card burned", "1.585", "1.698", <span className="text-green-400">+7.1%</span>],
-            ]}
-          />
-
-          <div className="prose-gothic mt-6">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Structural Passive Redesigns</h3>
-            <p>
-              Three passives required fundamental mechanic changes, not just parameter tuning:
-            </p>
-            <p>
-              <strong><FactionBadge name="Pride" color={FACTION_COLORS.pride} />'s HUBRIS</strong> was the most problematic passive in v4. The original trigger condition — "sole highest cost card among all 4 players" — activated in only ~12% of rounds. In v5, the trigger was changed to "highest or tied for highest," increasing activation rate to approximately 45% of rounds. The multiplier was correspondingly reduced from x1.57 to x1.324 in v5.11, then increased to x1.590 in v5.12.
-            </p>
-            <p>
-              <strong><FactionBadge name="Envy" color={FACTION_COLORS.envy} />'s JEALOUSY</strong> was overpowered because the 25% amplification compounded with Envy's 33 affliction_amplify cards. Each damage tick that triggered JEALOUSY would amplify existing afflictions, which would then deal more damage on subsequent ticks, creating a feedback loop. In v5.12, the percentage was increased to 47.6% after simulations showed Envy underpowered at 10.6%, and 19 Envy cards were buffed to work with the stronger passive.
-            </p>
-            <p>
-              <strong><FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />'s VENGEANCE</strong> looked underpowered in simulation. The original 50% reflect was insufficient because Wrath's self-damage cards (25 out of 50) reduced Wrath's own HP while the reflect only applied to incoming damage from opponents. In v5.12, VENGEANCE was slightly reduced to 62.0% as the overall meta shifted while keeping Wrath's glass cannon identity.
-            </p>
-          </div>
-
-          {/* Power Budget Table */}
-          <DataTable
-            headers={["Passive", "Trigger Frequency", "Per-Trigger Impact", "Effective Power"]}
-            rows={[
-              ["Sloth ENDURANCE", "Every round (100%)", "Shield + AOE (energy x1.029)", "Consistent + Offensive"],
-              ["Lust TEMPTATION", "Every tick (80%+)", "Minimal (~1% lifesteal)", "Accumulative"],
-              ["Greed TAX", "Every tick-2 (60%+)", "Very low (~1.5 shield)", "Accumulative"],
-              ["Envy JEALOUSY", "On damage dealt (70%+)", "High (47.6% amplify)", "Scaling"],
-              ["Wrath VENGEANCE", "On damage received (50%+)", "Medium (62.0% reflect)", "Reactive"],
-              ["Gluttony DEVOURER", "On discard_burn (40%+)", "Medium (1.698 energy)", "Conditional"],
-              ["Pride HUBRIS", "Highest cost played (45%)", "High (x1.590 all effects)", "Conditional"],
-            ]}
-          />
-        </Section>
-
-        {/* ── Faction Identity ── */}
-        <Section id="factions" number="05" title="Faction Identity Analysis">
-          <div className="prose-gothic">
-            <p>
-              Each faction was designed with a distinct strategic identity, reflected in its card composition, effect distribution, and passive synergy. The radar chart below illustrates how each faction's effect distribution creates a unique gameplay fingerprint.
-            </p>
-          </div>
-
-          <ChartImage
-            src={CHARTS.factionRadar}
-            alt="Faction Identity — Effect Type Distribution"
-            caption="Figure 2 — v5.12 faction profile radar: normalized metrics across win rate, passive power, card value, survivability, and aggression"
-          />
-
-          {/* Faction profiles */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-8">
-            {[
-              { name: "Wrath", title: "The Glass Cannon", desc: "Pure aggression: 48 damage effects with 25 self-damage as the cost of power. Highest average base value (9.8) but pays with self-inflicted wounds.", color: FACTION_COLORS.wrath },
-              { name: "Sloth", title: "The Fortress", desc: "Most defensive faction with shield_gain and heal_gain effects. Slowburn pattern means power ramps slowly but overwhelms late. v5.12: ENDURANCE shield/AOE halved (mult 0.150 to 0.103) for balance.", color: FACTION_COLORS.sloth },
-              { name: "Greed", title: "The Thief", desc: "Resource theft specialist: 18 energy_steal, 10 heal_steal, 10 shield_steal. Takes from opponents rather than generating its own resources.", color: FACTION_COLORS.greed },
-              { name: "Envy", title: "The Amplifier", desc: "33 affliction_amplify effects make it the debuff specialist. Apply a few key afflictions, then amplify them exponentially.", color: FACTION_COLORS.envy },
-              { name: "Pride", title: "The Heavyweight", desc: "Highest average cost with powerful high-cost cards. Expensive but powerful, relying on the HUBRIS multiplier to compensate. v5.12: HUBRIS multiplier increased (1.32x to 1.59x) for late-game power.", color: FACTION_COLORS.pride },
-              { name: "Lust", title: "The Sustainer", desc: "Combines damage with healing: 20 heal_steal and 15 heal_gain effects. War of attrition where Lust slowly drains opponents.", color: FACTION_COLORS.lust },
-              { name: "Gluttony", title: "The Destroyer", desc: "41 discard_burn effects for deck destruction. Burns cards from opponents' discard piles while gaining 1.585 energy per card.", color: FACTION_COLORS.gluttony },
-            ].map((f) => (
-              <div
-                key={f.name}
-                className="rounded-xl p-4 border border-white/5"
-                style={{
-                  background: `linear-gradient(135deg, ${f.color}08, rgba(15, 12, 10, 0.6))`,
-                  borderColor: `${f.color}15`,
-                }}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full" style={{ background: f.color }} />
-                  <span className="text-sm font-bold tracking-wider" style={{ fontFamily: "var(--font-heading)", color: f.color }}>
-                    {f.name.toUpperCase()}
-                  </span>
-                  <span className="text-xs text-white/30 italic" style={{ fontFamily: "var(--font-body)" }}>
-                    — {f.title}
-                  </span>
+              [<FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "Vengeance", `Throws ${pct(WRATH_VENGEANCE_PCT)} of the damage it takes back at the attacker`, "The same"],
+              [<FactionBadge name="Sloth" color={FACTION_COLORS.sloth} />, "Endurance", `Each rite: ward from the corruption it holds, and ${SLOTH_ENDURANCE_AOE_MULT} damage per corruption to every rival`, "1 damage per corruption"],
+              [<FactionBadge name="Greed" color={FACTION_COLORS.greed} />, "Tax", `${pct(GREED_TAX_PCT)} of the third tick of its damage becomes ward`, "6%, usually 1 ward"],
+              [<FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "Jealousy", "A hit doubles the target's worst curse", "Made it 48% worse"],
+              [<FactionBadge name="Pride" color={FACTION_COLORS.pride} />, "Hubris", `Seal the costliest card: damage, healing and ward ${pct(PRIDE_HUBRIS_MULT - 1)} stronger`, "59% stronger, and corruption doubled"],
+              [<FactionBadge name="Lust" color={FACTION_COLORS.lust} />, "Temptation", `Damage over time heals it for ${pct(LUST_TEMPTATION_PCT)}`, "1%, usually 0 HP"],
+              [<FactionBadge name="Gluttony" color={FACTION_COLORS.gluttony} />, "Devourer", "About 2 corruption for every 5 cards burned", "About 2 for every card"],
+            ] as [ReactNode, string, string, string][]).map(([badge, name, now, before]) => (
+              <li key={name} className="rounded-xl border border-white/5 p-4" style={{ background: "rgba(15, 12, 10, 0.6)" }}>
+                <div className="flex items-center gap-3 mb-2">
+                  {badge}
+                  <span className="text-sm text-white/60" style={{ fontFamily: "var(--font-heading)" }}>{name}</span>
                 </div>
-                <p className="text-xs text-white/40 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                  {f.desc}
-                </p>
-              </div>
+                <p className="text-base text-white/85 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>{now}.</p>
+                <p className="text-sm text-white/50 mt-1" style={{ fontFamily: "var(--font-body)" }}>Before: {before.charAt(0).toLowerCase() + before.slice(1)}.</p>
+              </li>
             ))}
-          </div>
-
-          <ChartImage
-            src={CHARTS.costVsValue}
-            alt="Faction Power Economy — Cost vs. Value"
-            caption="Figure 3 — v5.12 pairwise matchup heatmap: simulated estimates for all 21 faction matchups"
-          />
+          </ul>
         </Section>
 
-        {/* ── Card Pool Statistics ── */}
-        <Section id="cardpool" number="06" title="Card Pool Statistics">
+        <Section id="changes" number="04" title="What we changed, and why">
           <div className="prose-gothic">
             <p>
-              The 424-card pool (378 standard + 46 zero-cost) was shaped to give each faction a playable cost curve, appropriate compound pattern distribution, and meaningful target mode variety. In v5.11, 46 zero-cost cards were added (approximately 6-7 per faction) to prevent energy-lock situations. The v5.12 rebalance then tuned all faction passives and 59 card base values with the help of simulations.
-            </p>
-          </div>
-
-          <ChartImage
-            src={CHARTS.compoundPatterns}
-            alt="Compound Pattern Distribution by Faction"
-            caption="Figure 4 — Compound patterns: Sloth leads in slowburn (27/50), Wrath in aggressive (9/50)"
-          />
-
-          <ChartImage
-            src={CHARTS.targetModes}
-            alt="Target Mode Distribution by Faction"
-            caption="Figure 5 — Target modes: Envy is single-target focused (76 effects), Gluttony/Greed lean AoE"
-          />
-        </Section>
-
-        {/* ── The Target ── */}
-        <Section id="validation" number="07" title="The Target">
-          <div className="prose-gothic">
-            <p>
-              With four players at the table, a perfectly even game would have every faction winning <strong>25%</strong> of the time. We aim to get each of the seven within <strong>1.5 points</strong> of that.
+              <strong>Corruption wins games, not damage.</strong> You gain one corruption a rite. Corruption effects compound like
+              everything else, so a card that steals 1 for three rites takes 4, and 12 from a full table. Greed kept winning
+              even when we took all its damage away. Its thefts are shorter now, and so are the corruption gains of Greed and Pride.
             </p>
             <p>
-              We are not there yet. Simulations told us which way to push each faction, but they simplify the game, and in live play some sins still win more often than others.
+              <strong>Hubris rounded up.</strong> Pride's bonus turned +1 corruption into +2. It no longer touches corruption or card draw.
+            </p>
+            <p>
+              <strong>Lust and Greed had passives that did nothing.</strong> Our older tuning ran on a simplified model of the game. That model
+              called Lust the strongest sin, so its healing was cut to 1%. In the real game Lust was the weakest. Both passives work again.
+            </p>
+            <p>
+              <strong>Cards.</strong> Greed's damage, ward and thefts of HP and ward are about a quarter lower. Envy's damage and thefts are about a tenth higher.
+              The cards of Wrath, Sloth, Lust and Gluttony did not change.
             </p>
           </div>
         </Section>
 
-        {/* ── Skip-Queue ── */}
-        <Section id="skipqueue" number="08" title="Skip-Queue Priority Cards">
+        <Section id="uneven" number="05" title="Still uneven">
           <div className="prose-gothic">
             <p>
-              Version 5.1 introduced <strong>28 skip-queue priority cards</strong> (4 per faction) that resolve before the normal resolution queue. These cards are designed as tactical tools that allow players to disrupt the standard resolution order.
+              <strong>Duels.</strong> With one rival, Wrath and Envy win far more than half and Sloth far less. Changing the passives for duels
+              barely helped, so this needs another answer. The game is built for three and four.
             </p>
             <p>
-              In the standard resolution order, lowest-cost cards resolve first. Skip-queue cards break this dynamic by resolving before all non-priority cards, regardless of cost. Each faction's skip-queue cards complement its identity:
+              <strong>Tables of three.</strong> Envy wins about 43% where 33% is even.
             </p>
-          </div>
-
-          <DataTable
-            headers={["Faction", "Theme", "Example"]}
-            rows={[
-              [<FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "Preemptive strikes", "\"First Blood\" — Burst damage before opponents can shield"],
-              [<FactionBadge name="Sloth" color={FACTION_COLORS.sloth} />, "Preemptive defense", "\"Premonition Ward\" — Shield before damage resolves"],
-              [<FactionBadge name="Greed" color={FACTION_COLORS.greed} />, "Resource denial", "\"Market Crash\" — Steal energy before opponents spend it"],
-              [<FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "Debuff setup", "\"Preemptive Spite\" — Apply afflictions before damage phase"],
-              [<FactionBadge name="Pride" color={FACTION_COLORS.pride} />, "Power plays", "\"Royal Decree\" — Expensive card that benefits from resolving first"],
-              [<FactionBadge name="Lust" color={FACTION_COLORS.lust} />, "Sustain setup", "\"First Kiss\" — Heal before taking damage"],
-              [<FactionBadge name="Gluttony" color={FACTION_COLORS.gluttony} />, "Deck disruption", "\"Anticipatory Feast\" — Burn cards before they can be drawn"],
-            ]}
-          />
-
-          <div className="prose-gothic mt-4">
             <p>
-              The 28 skip-queue cards were designed with conservative stats (lower base values than equivalent non-priority cards) to prevent the priority mechanic from creating a dominant strategy. The priority advantage is offset by reduced raw power, creating a meaningful choice: play a weaker card that resolves first, or a stronger card that resolves in normal order.
+              <strong>Phantoms among themselves.</strong> When no human plays, Gluttony wins most often. With you at the table, that edge is nearly gone.
             </p>
           </div>
         </Section>
 
-        {/* ── Methodology ── */}
-        <Section id="methodology" number="09" title="Methodology Notes">
+        <Section id="methodology" number="06" title="How we measure">
           <div className="prose-gothic">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Simulation Engine</h3>
             <p>
-              The tuning used Monte Carlo simulation: a Python model of the game playing itself many times over. The model simplifies the live game, so we treat its results as direction for tuning rather than as measured win rates.
+              {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}, with random decks of 30 from each sin. The skilled players pick their best cards
+              for the corruption they have, borrow, sacrifice, swear vows and ally. Some of them backstab. Phantoms are the ones you meet in the game.
             </p>
-
-            <h3 className="text-lg text-white/80 mb-3 mt-6" style={{ fontFamily: "var(--font-heading)" }}>Optimizer Architecture</h3>
             <p>
-              The v5 combined optimizer uses a <strong>two-lever damped gradient descent</strong>:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-            <div className="rounded-xl p-4 border border-amber-500/10" style={{ background: "rgba(245, 158, 11, 0.03)" }}>
-              <div className="text-xs text-amber-200/50 tracking-widest uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>Lever 1</div>
-              <div className="text-sm text-white/70 font-semibold mb-1" style={{ fontFamily: "var(--font-heading)" }}>Passive Parameters</div>
-              <p className="text-xs text-white/35" style={{ fontFamily: "var(--font-body)" }}>Learning rate 0.02 per iteration. Each faction's passive has 1-3 tunable parameters (percentage, multiplier, cap).</p>
-            </div>
-            <div className="rounded-xl p-4 border border-amber-500/10" style={{ background: "rgba(245, 158, 11, 0.03)" }}>
-              <div className="text-xs text-amber-200/50 tracking-widest uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>Lever 2</div>
-              <div className="text-sm text-white/70 font-semibold mb-1" style={{ fontFamily: "var(--font-heading)" }}>Card Base Values</div>
-              <p className="text-xs text-white/35" style={{ fontFamily: "var(--font-body)" }}>Learning rate 0.01 per iteration. All effects on all cards in a faction are scaled by the same factor.</p>
-            </div>
-          </div>
-
-          <div className="prose-gothic">
-            <h3 className="text-lg text-white/80 mb-3 mt-6" style={{ fontFamily: "var(--font-heading)" }}>Approaches That Failed</h3>
-          </div>
-
-          <DataTable
-            headers={["Approach", "Result", "Why It Failed"]}
-            rows={[
-              ["Card value scaling only", "Plateaued at 6.2%", "Cannot fix structural passive advantages"],
-              ["HP offset per faction", "Oscillated wildly", "HP sensitivity too high (3 HP per 1%)"],
-              ["HP + card scaling combined", "Chaotic oscillation", "Two cumulative levers create instability"],
-              ["Proportional passive scaling", "Stuck at 9-11%", "Doesn't address nonlinear effects"],
-              ["Bisection search per faction", "Plateaued at 8%", "Factions are interdependent, not independent"],
-            ]}
-          />
-
-          <div className="prose-gothic mt-4">
-            <p>
-              The key insight was that <strong>passive parameters and card values must be tuned simultaneously</strong> because they interact multiplicatively. A passive that amplifies damage by 25% makes every damage card 25% more effective — you cannot separate the two variables.
+              A win rate can be about two points off by chance. And people are not computer players: a deck you built yourself, or a friend who
+              holds a grudge, will change these numbers. Per pairing of sins, see the <Link href="/matchups" className="underline hover:text-white">matchup matrix</Link>.
             </p>
           </div>
         </Section>
 
-        {/* ── Discussion ── */}
-        <Section id="discussion" number="10" title="Discussion">
-          <div className="prose-gothic">
-            <h3 className="text-lg text-white/80 mb-3" style={{ fontFamily: "var(--font-heading)" }}>Key Findings</h3>
-            <p>
-              <strong>1. Passive abilities dominate balance.</strong> Card value tuning alone cannot achieve sub-2% deviation when passive abilities create multiplicative advantages. Passives and cards have to be tuned together.
-            </p>
-            <p>
-              <strong>2. Wrath looked underpowered early on.</strong> The VENGEANCE passive required a 26.8% buff (50% to 63.4%) to bring it closer to the others in simulation. The self-damage tax and lack of defensive tools created a structural disadvantage that only a stronger passive could offset.
-            </p>
-            <p>
-              <strong>3. Lust was the most overpowered faction pre-v5.12.</strong> The TEMPTATION passive at 25% lifesteal created a dominant sustain strategy in the pre-v5.12 simulation. Reducing it to 1.0% — a 96% nerf — combined with base value reductions on 24 Lust cards, was meant to bring it back in line.
-            </p>
-            <p>
-              <strong>4. Conditional passives need higher payoffs.</strong> Pride's HUBRIS (triggers ~45% of rounds) has a x1.590 multiplier, while Sloth's ENDURANCE (triggers every round) provides shield + AOE damage (energy x1.029 to all enemies). The power budget must account for trigger frequency.
-            </p>
-            <p>
-              <strong>5. A bigger card pool needs more tuning.</strong> Expanding from 252 to 424 cards (including 28 skip-queue priority cards and 46 zero-cost cards) gives each faction more options and gives us more to balance. The v5.11 zero-cost cards specifically address energy-lock.
-            </p>
-
-            <h3 className="text-lg text-white/80 mb-4 mt-8" style={{ fontFamily: "var(--font-heading)" }}>Methods &amp; Techniques</h3>
-            <p className="mb-4">
-              The following table summarizes the key methods, tools, and techniques used throughout the balancing process.
-            </p>
-            <div className="overflow-x-auto -mx-2 px-2">
-              <table className="w-full text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-white/10">
-                    <th className="text-left py-2.5 px-3 text-amber-200/70 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Method</th>
-                    <th className="text-left py-2.5 px-3 text-amber-200/70 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Purpose</th>
-                    <th className="text-left py-2.5 px-3 text-amber-200/70 text-xs uppercase tracking-wider hidden sm:table-cell" style={{ fontFamily: "var(--font-heading)" }}>Scale</th>
-                    <th className="text-left py-2.5 px-3 text-amber-200/70 text-xs uppercase tracking-wider hidden md:table-cell" style={{ fontFamily: "var(--font-heading)" }}>Impact</th>
-                  </tr>
-                </thead>
-                <tbody className="text-white/55">
-                  {[
-                    ["Monte Carlo Simulation", "Random game sampling for win rate estimation", "Many games per version", "Core tool for deciding what to tune"],
-                    ["Iterative Rebalancer v2", "Aggressive passive + card scaling with competitive decks", "7 iterations", "Set the v5.12 passive and card values"],
-                    ["Gradient-Free Search", "Nelder-Mead simplex for passive parameter space", "7-dimensional", "Navigated non-convex landscape without derivatives"],
-                    ["Card Value Scaling", "Proportional base value adjustments for over/underpowered factions", "59 cards changed", "81 individual baseValue edits across Lust, Envy, Pride, Sloth"],
-                    ["Compound Tick Analysis", "Modeled exponential scaling across 3 patterns", "10-tick depth", "Identified multiplicative passive interactions"],
-                    ["Ablation Studies", "Isolated passive vs. card contributions to balance", "5 versions", "Pointed to passives mattering more than card stats"],
-                  ].map((row, i) => (
-                    <tr key={i} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                      <td className="py-2.5 px-3 font-semibold text-white/70" style={{ fontFamily: "var(--font-heading)", fontSize: "0.8rem" }}>{row[0]}</td>
-                      <td className="py-2.5 px-3">{row[1]}</td>
-                      <td className="py-2.5 px-3 hidden sm:table-cell text-amber-200/40 font-mono text-xs">{row[2]}</td>
-                      <td className="py-2.5 px-3 hidden md:table-cell text-white/40 text-xs">{row[3]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
+        <Section id="discussion" number="07" title="Discussion">
+          <div>
             {/* ── Community Discussion (database-backed) ── */}
             <div className="mt-10 pt-8 border-t border-white/5">
               <Suspense fallback={
@@ -743,14 +449,8 @@ export default function BalanceAnalysis() {
             <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/20" />
           </div>
           <div className="text-center">
-            <p className="text-xs text-white/20 tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
-              7 Deadly Sins Card Game — Balance Analysis v5.12
-            </p>
-            <p className="text-[10px] text-white/10 mt-1" style={{ fontFamily: "var(--font-body)" }}>
-              Joris van Huet — Causality Engine — March 2026
-            </p>
-            <p className="text-[10px] text-white/10 mt-1" style={{ fontFamily: "var(--font-body)" }}>
-              Simulation Engine: Python Monte Carlo model | v5.12: 59 cards rebalanced, 7 passives retuned, competitive custom deck builds
+            <p className="text-xs text-white/40 tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+              7 Deadly Sins Card Game. Balance Analysis, {BALANCE_DATE}
             </p>
           </div>
         </div>

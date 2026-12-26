@@ -92,7 +92,7 @@ const PlayerHud = memo(function PlayerHud({
     .reduce((sum, e) => sum + Math.round(e.baseValue), 0);
   const shieldPercent = player.maxHp > 0 ? Math.min((shield / player.maxHp) * 100, 100 - hpPercent) : 0;
 
-  const forecast = forecastActive(effects, player.gamePlayerId, FORECAST_STEPS);
+  const forecast = forecastActive(effects, player.gamePlayerId, FORECAST_STEPS, player.chosenSin);
   const hasForecast = forecast.some((s) => s.net !== 0) || !!pending?.some((s) => s.net !== 0);
   const hpEffects = mine.filter((e) => movesHp(e.effectType));
   // Non-HP effects: one chip per type, with how many rites it has left

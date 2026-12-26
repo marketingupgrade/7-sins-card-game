@@ -180,14 +180,15 @@ export interface CardDefinition {
  * - Every card has a Corruption cost (0-6 range)
  * - Can't play a card if you don't have enough Corruption
  *
- * Sin-specific passives (v5 balanced — Monte Carlo 500K games, 1.23% max deviation):
- * - Wrath:    VENGEANCE — When taking damage, reflect 63.4% back to attacker
- * - Sloth:    ENDURANCE — Start of turn: gain shield = energy × handSize × 0.45 (cap 44) + deal energy × 2 AOE damage to all enemies
- * - Greed:    TAX — On tick-2 of compound damage dealt, gain shield = 6.3% of damage
- * - Envy:     JEALOUSY — When dealing damage, amplify target's worst affliction by 10.6%
- * - Pride:    HUBRIS — If you played the highest-cost card this round (ties count), all your effects get ×PRIDE_HUBRIS_MULT
- * - Lust:     TEMPTATION — On compound tick damage dealt, heal 25% of damage as HP
- * - Gluttony: DEVOURER — Each card burned via discard_burn grants 1.585 energy
+ * Sin-specific passives. The numbers are the constants below, tuned in December
+ * 2026 on this engine at six kinds of table (see /balance):
+ * - Wrath:    VENGEANCE — reflect part of the damage that gets past your ward
+ * - Sloth:    ENDURANCE — each rite: ward from corruption × hand, and corruption × AOE_MULT damage to every rival
+ * - Greed:    TAX — half of a damage effect's third tick becomes ward
+ * - Envy:     JEALOUSY — a hit doubles the target's worst curse
+ * - Pride:    HUBRIS — seal the costliest card (ties count): damage, healing and ward × PRIDE_HUBRIS_MULT
+ * - Lust:     TEMPTATION — damage over time heals you for most of what it deals
+ * - Gluttony: DEVOURER — corruption for burned cards, about 2 for every 5
  *
  * v5.10 — The Reckoning:
  * - HP increased from 200 to 333
@@ -199,17 +200,17 @@ export const MAX_ENERGY = 7;
 export const ENERGY_PER_TURN = 1; // +1 energy gained per round
 export const CONSUME_ENERGY_REFUND = 1; // +1 energy when banishing a card (max 1 consume per turn)
 
-// v5 Passive constants (tuned via combined optimizer)
+// Passive constants. Change one and the simulated win rates on /balance no longer hold.
 export const WRATH_VENGEANCE_PCT = 0.62;
 export const SLOTH_ENDURANCE_MULT = 0.288;
-export const SLOTH_ENDURANCE_CAP = 23; // Scaled from 25 proportional to 333/200 HP increase
-export const SLOTH_ENDURANCE_AOE_MULT = 1.029; // Additionally deal energy × 2 AOE damage to all enemies each turn
-export const GREED_TAX_PCT = 0.056;
+export const SLOTH_ENDURANCE_CAP = 23;
+export const SLOTH_ENDURANCE_AOE_MULT = 2.5; // damage to every rival per corruption held, each rite
+export const GREED_TAX_PCT = 0.5;
 export const GREED_TAX_TICK = 2; // triggers on tick index 2
-export const ENVY_JEALOUSY_PCT = 0.476;
-export const PRIDE_HUBRIS_MULT = 1.59;
-export const LUST_TEMPTATION_PCT = 0.01;
-export const GLUTTONY_DEVOURER_ENERGY = 1.698;
+export const ENVY_JEALOUSY_PCT = 1; // +100%: doubles the worst curse
+export const PRIDE_HUBRIS_MULT = 1.3; // damage, healing and ward only, see withHubris
+export const LUST_TEMPTATION_PCT = 0.7;
+export const GLUTTONY_DEVOURER_ENERGY = 0.4; // rounded: 1 card burned gives 0, 2 or 3 give 1, 4 to 6 give 2
 
 /**
  * PRIDE — HUBRIS. Whose effects are amplified this rite: every Pride player
@@ -234,20 +235,27 @@ export function hubrisPlayerIds(
   return out;
 }
 
-/** A base value under HUBRIS. Every later tick compounds from the amplified value. */
-export function withHubris(baseValue: number): number {
+/**
+ * A base value under HUBRIS. Every later tick compounds from the amplified value.
+ * Corruption and card draw are left alone: they come in ones and twos, so a
+ * percentage rounds them up to double.
+ */
+export function withHubris(baseValue: number, type?: EffectType): number {
+  if (type && HUBRIS_SPARES.includes(type)) return baseValue;
   return Math.round(baseValue * PRIDE_HUBRIS_MULT);
 }
 
+const HUBRIS_SPARES: readonly EffectType[] = ["energy_gain", "energy_regen", "energy_steal", "energy_block", "draw_boost", "draw_reduction", "discard_burn"];
+
 // Passive info for UI tooltips
 export const PASSIVE_INFO: Record<SinType, { name: string; description: string; icon: string }> = {
-  wrath: { name: "VENGEANCE", description: "Strike me and feel the wound twice. Reflects damage back to the attacker.", icon: "⚔" },
-  sloth: { name: "ENDURANCE", description: "Patience is armor. Generates shield and deals AOE damage each turn based on stored energy.", icon: "🛡" },
-  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Damage ticks generate protective shields.", icon: "💰" },
-  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. Dealing damage deepens the target's worst affliction.", icon: "👁" },
-  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and all your effects hit ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% harder.`, icon: "👑" },
-  lust: { name: "TEMPTATION", description: "Your pain is my pleasure. Damage over time heals you as it hurts them.", icon: "❤" },
-  gluttony: { name: "DEVOURER", description: "Consume their arsenal. Destroying enemy cards feeds your energy.", icon: "🔥" },
+  wrath: { name: "VENGEANCE", description: `Strike me and feel the wound twice. Reflects ${Math.round(WRATH_VENGEANCE_PCT * 100)}% of the damage back to the attacker.`, icon: "⚔" },
+  sloth: { name: "ENDURANCE", description: "Patience is armor. Every rite the corruption you hold gives you ward and hurts every rival.", icon: "🛡" },
+  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Half of each third tick of damage becomes your ward.", icon: "💰" },
+  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. A hit doubles the target's worst curse.", icon: "👁" },
+  pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and your damage, healing and ward are ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% stronger.`, icon: "👑" },
+  lust: { name: "TEMPTATION", description: `Your pain is my pleasure. Damage over time heals you for ${Math.round(LUST_TEMPTATION_PCT * 100)}% of what it deals.`, icon: "❤" },
+  gluttony: { name: "DEVOURER", description: "Consume their arsenal. Every 2 or 3 cards you burn at once give 1 corruption.", icon: "🔥" },
 };
 
 // Faction SWOT analysis for lobby info display

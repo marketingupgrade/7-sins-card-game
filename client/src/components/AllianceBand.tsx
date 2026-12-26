@@ -71,7 +71,7 @@ const AllianceBand = memo(function AllianceBand({ me, players, round, myAims, on
           style={joined ? { fontFamily: "var(--font-heading)", color: runeOf(ally.chosenSin).core, textShadow: `0 0 8px ${theirs}` } : undefined}
           data-joined={joined || undefined}
         >
-          {joined ? `Together: ${JOINT_LABEL}` : aim ? `Join them: ${JOINT_LABEL}` : `Or part: +${standing.heal} HP`}
+          {joined ? `Both ${JOINT_LABEL}` : aim ? `Join them: ${JOINT_LABEL}` : `Or part: +${standing.heal} HP`}
         </span>}
       </span>
       <CompoundBars values={STACK_STEPS} lit={standing.held} sin={(me.chosenSin ?? "wrath") as SinName} live size="sm" height={dense ? 20 : 30} colWidth={22} barWidth={16} />

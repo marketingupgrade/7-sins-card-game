@@ -276,7 +276,7 @@ const RiteStage = memo(function RiteStage({
                     <div className="mt-1 flex flex-wrap items-center gap-x-3" data-reveal-runes>
                       {orderedEffects(current.story.card).slice(0, 3).map((e, i) => (
                         <EffectRune key={i} sin={current.story.card.sin} size={i === 0 ? "lg" : "sm"} live={i === 0 && landed}>
-                          {effectRune(i === 0 && hubris.has(current.play.playerId) ? { ...e, baseValue: withHubris(e.baseValue) } : e, current.story.card.compoundPattern)}
+                          {effectRune(i === 0 && hubris.has(current.play.playerId) ? { ...e, baseValue: withHubris(e.baseValue, e.type) } : e, current.story.card.compoundPattern)}
                         </EffectRune>
                       ))}
                     </div>
@@ -382,7 +382,7 @@ function RevealBars({ story, round, landed, amplified }: { story: PlayStory; rou
   const lead = leadEffect(story.card);
   if (!lead) return null;
   // Pride's HUBRIS raises the base value, so every tick grows from the higher number.
-  const ticks = effectTicks(amplified ? { ...lead, baseValue: withHubris(lead.baseValue) } : lead, story.card.compoundPattern);
+  const ticks = effectTicks(amplified ? { ...lead, baseValue: withHubris(lead.baseValue, lead.type) } : lead, story.card.compoundPattern);
   const meta = EFFECT_META[lead.type];
   const labels = ticks.map((_, i) => (i === 0 ? "now" : i === 1 ? "end" : `r${round + i - 1}`));
   return (

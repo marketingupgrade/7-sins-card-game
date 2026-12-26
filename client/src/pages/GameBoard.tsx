@@ -781,7 +781,7 @@ export default function GameBoard() {
     let max = 1;
     for (const p of gameState?.players ?? []) {
       const steps = mergeForecast(
-        forecastActive(gameState?.activeEffects ?? [], p.gamePlayerId, FORECAST_STEPS),
+        forecastActive(gameState?.activeEffects ?? [], p.gamePlayerId, FORECAST_STEPS, p.chosenSin),
         pendingByPlayer[p.id]
       );
       for (const st of steps) max = Math.max(max, Math.abs(st.net));

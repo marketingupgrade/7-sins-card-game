@@ -94,6 +94,19 @@ describe("forecastActive", () => {
     expect(f.every((s) => s.net === 0)).toBe(true);
   });
 
+  it("shows Lust what its damage over time gives back, and nobody else", () => {
+    expect(forecastActive([effect({})], "gp-a", 2, "lust").map((s) => s.net)).toEqual([7, 14]);
+    expect(forecastActive([effect({})], "gp-a", 2, "wrath").map((s) => s.net)).toEqual([0, 0]);
+  });
+
+  it("counts Temptation for a card you are about to seal: not on the first hit, on every tick after", () => {
+    const lust = { ...player("a"), chosenSin: "lust" as const };
+    const hit = card({ effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }] });
+    const f = forecastPending([{ card: hit, targetPlayerId: "b" }], lust, [lust, player("b")], 2);
+    expect(f.b.map((s) => s.net)).toEqual([-30, -40]);
+    expect(f.a.map((s) => s.net)).toEqual([14, 28]);
+  });
+
   it("credits heal_steal to its caster", () => {
     const f = forecastActive([effect({ effectType: "heal_steal" })], "gp-a", 2);
     expect(f.map((s) => s.net)).toEqual([10, 20]);

@@ -11,13 +11,13 @@
 ### Factions (7 Deadly Sins)
 Each faction has a unique passive ability and 12 cards:
 
-- **Wrath** (Ira) — Passive: VENGEANCE. Reflects damage back to the attacker. Aggressive, high-risk playstyle.
-- **Sloth** (Acedia) — Passive: ENDURANCE. Generates shield and AOE damage from stored energy. Defensive, attrition-based.
-- **Greed** (Avaritia) — Passive: TAX. Damage ticks generate protective shields. Resource accumulation playstyle.
-- **Envy** (Invidia) — Passive: JEALOUSY. Dealing damage deepens the target's worst affliction. Debuff-focused.
-- **Pride** (Superbia) — Passive: HUBRIS. Playing the most expensive card amplifies all effects. High-cost, high-reward.
-- **Lust** (Luxuria) — Passive: TEMPTATION. Damage over time heals you as it hurts them. Sustain and drain.
-- **Gluttony** (Gula) — Passive: DEVOURER. Destroying enemy cards feeds your energy. Disruption and consumption.
+- **Wrath** (Ira) — Passive: VENGEANCE. Reflects 62% of the damage it takes back to the attacker. Aggressive, high-risk playstyle.
+- **Sloth** (Acedia) — Passive: ENDURANCE. Each rite, the corruption it holds gives ward and deals 2.5 damage per point to every rival. Defensive, attrition-based.
+- **Greed** (Avaritia) — Passive: TAX. Half of the third tick of its damage becomes ward. Resource accumulation playstyle.
+- **Envy** (Invidia) — Passive: JEALOUSY. A hit doubles the target's worst curse. Debuff-focused.
+- **Pride** (Superbia) — Passive: HUBRIS. Sealing the most expensive card makes damage, healing and ward 30% stronger. High-cost, high-reward.
+- **Lust** (Luxuria) — Passive: TEMPTATION. Damage over time heals it for 70% of what it deals. Sustain and drain.
+- **Gluttony** (Gula) — Passive: DEVOURER. Burning cards gives corruption, about 2 for every 5 cards. Disruption and consumption.
 
 ### Card Types
 - **Flat cards**: One-time powerful effects (immediate damage, heal, shield)

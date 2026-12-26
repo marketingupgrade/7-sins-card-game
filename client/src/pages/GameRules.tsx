@@ -219,7 +219,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
   const passiveDetails: Record<SinType, { mechanic: string; value: string; trigger: string; synergy: string }> = {
     wrath: {
       mechanic: "Damage Reflection",
-      value: `${(WRATH_VENGEANCE_PCT * 100).toFixed(1)}% of incoming damage reflected`,
+      value: `${(WRATH_VENGEANCE_PCT * 100).toFixed(0)}% of incoming damage reflected`,
       trigger: "Whenever another sinner's damage gets past your shield, on a card's first hit and on every tick after",
       synergy: "Self-damage cards create a glass cannon identity — opponents face reflected damage if they attack, but Wrath also hurts itself.",
     },
@@ -231,19 +231,19 @@ function PassiveCard({ sin }: { sin: SinType }) {
     },
     greed: {
       mechanic: "Damage-to-Shield Conversion",
-      value: `${(GREED_TAX_PCT * 100).toFixed(1)}% of a damage tick becomes shield`,
+      value: `${(GREED_TAX_PCT * 100).toFixed(0)}% of a damage tick becomes shield`,
       trigger: "On the third tick of each damage effect you cast (the first one to land in a later rite)",
       synergy: "Steal effects (energy, heal, shield) combined with passive defense. Greed takes from others while building its own protection.",
     },
     envy: {
       mechanic: "Affliction Amplification",
-      value: `${(ENVY_JEALOUSY_PCT * 100).toFixed(1)}% amplification of target's worst affliction`,
+      value: `+${(ENVY_JEALOUSY_PCT * 100).toFixed(0)}% on the target's worst curse`,
       trigger: "When a card of yours first hits another sinner who already carries an affliction",
       synergy: "More than half of Envy's cards also amplify afflictions directly. Apply afflictions early, then make them worse with every attack.",
     },
     pride: {
       mechanic: "Effect Multiplier",
-      value: `×${PRIDE_HUBRIS_MULT} on every effect of every card you play that rite`,
+      value: `×${PRIDE_HUBRIS_MULT} on the damage, healing and ward of every card you play that rite. Not on corruption or card draw`,
       trigger: "When you seal the costliest card of the rite (ties count). Decided at the reveal, from the sealed cards",
       synergy: "Pride has the highest average card cost. Build corruption, then seal the dearest card on the table: every tick compounds from the amplified value.",
     },
@@ -255,7 +255,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
     },
     gluttony: {
       mechanic: "Energy from Destruction",
-      value: `${GLUTTONY_DEVOURER_ENERGY.toFixed(3)} corruption per card burned, rounded`,
+      value: `${GLUTTONY_DEVOURER_ENERGY} corruption per card burned, rounded: 2 cards give 1, 5 cards give 2`,
       trigger: "When a card of yours burns cards from a rival's discard pile",
       synergy: "Most of Gluttony's cards burn. Each burn removes a rival's card for good and pays for the next burn.",
     },

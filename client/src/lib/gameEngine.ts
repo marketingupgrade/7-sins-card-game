@@ -610,7 +610,7 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
 
     for (const effect of card.effects) {
       const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId, sparedBy(reveal, play.playerId));
-      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue) : effect.baseValue;
+      const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue, effect.type) : effect.baseValue;
 
       for (const target of targets) {
         // Vow of Malice and a betrayal raise damage on a rival.

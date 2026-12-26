@@ -69,7 +69,7 @@ const FAQ_DATA: FAQItem[] = [
   // Factions
   {
     question: "What are the seven sin factions and their abilities?",
-    answer: "The seven factions are: Wrath (aggressive burn, Vengeance passive reflects 2 damage when hit), Sloth (defensive fortress, Inertia passive reduces incoming damage by 1), Greed (resource manipulation, Tithe passive gains +1 energy on 3+ cost cards), Pride (combo superiority, Supremacy passive grants +2 damage at highest HP), Envy (theft and copy, Covet passive copies opponent's last played card), Gluttony (consumption healing, Feast passive heals 2 HP on card defeat), and Lust (charm control, Temptation passive forces opponent discard on charm cards).",
+    answer: "There are seven. Wrath throws part of the damage back at whoever hits it. Sloth turns the corruption it holds into ward and into damage on every rival. Greed turns lasting damage into ward and steals corruption. Envy doubles the worst curse on whoever it hits. Pride is stronger in every rite where it sealed the costliest card. Lust heals from its damage over time. Gluttony burns rivals' cards and gains corruption for it.",
     category: "factions",
   },
   {

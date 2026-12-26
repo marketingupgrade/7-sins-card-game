@@ -232,8 +232,8 @@ function analyzeGame(
       wrath: "Vengeance reflects damage back to attackers. Your strategy is counterintuitive — take hits to deal them. But a dead berserker reflects nothing. Mix damage with enough healing to stay standing.",
       sloth: "Endurance generates shields from your energy × hand size. The lazier you are (hoarding cards, saving corruption), the stronger your walls. Ironic, isn't it?",
       greed: "Tax converts compound damage ticks into personal shields. Play damage cards early so they tick repeatedly, each tick generating wealth. The cathedral's most reliable accountant.",
-      envy: "Jealousy steals a percentage of all healing. Target the self-healers — Lust players are your favorite prey. Their recovery becomes your recovery.",
-      pride: "Hubris multiplies your highest-cost card's effects each round. Always play at least one expensive sin — the multiplier rewards ambition and punishes frugality.",
+      envy: "Jealousy doubles the worst curse on whoever you hit. Put one big curse on a rival, then hit them again: the second blow costs little and doubles the first.",
+      pride: "Hubris makes your damage, healing and ward stronger in every rite where you sealed the costliest card. Save up, then outspend the table.",
       lust: "Temptation heals you when you deal damage. Consistent damage output matters more than burst — more hits, more stolen vitality. The parasite's creed.",
       gluttony: "Devourer converts burned cards into corruption. Use discard effects early and often to fuel increasingly expensive sins. Consume everything. Leave nothing.",
     };

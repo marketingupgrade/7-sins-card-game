@@ -85,6 +85,24 @@ const FACTION_COLORS: Record<string, string> = {
 
 const CHANGELOG: PatchNote[] = [
   {
+    version: "8.1.0",
+    date: "December 2026",
+    title: "Seven Even Sins",
+    summary:
+      "A full balancing pass, measured on the real game instead of a model of it. The gap between the strongest and the weakest sin went from 27 points to 6. Your saved decks still work, but some cards in them have new numbers.",
+    changes: [
+      { category: "breaking", text: "Lust: Temptation heals 70% of your damage over time. It was 1%, which rounded to nothing.", factions: ["Lust"] },
+      { category: "breaking", text: "Pride: Hubris makes damage, healing and ward 30% stronger, was 59%. It no longer doubles the corruption you gain.", factions: ["Pride"] },
+      { category: "breaking", text: "Gluttony: Devourer gives about 2 corruption for every 5 cards burned, was about 2 for every card.", factions: ["Gluttony"] },
+      { category: "breaking", text: "Greed: Tax turns half of a third damage tick into ward, was 6%. Its thefts of corruption are shorter, and its damage and ward are about a quarter lower.", factions: ["Greed"] },
+      { category: "balance", text: "Envy: Jealousy doubles the worst curse, was +48%. Its damage and thefts are about 10% higher.", factions: ["Envy"] },
+      { category: "balance", text: "Sloth: Endurance does 2.5 damage to every rival per corruption held, was 1.", factions: ["Sloth"] },
+      { category: "balance", text: "Greed and Pride cards that gain corruption do so for at most two ticks.", factions: ["Greed", "Pride"] },
+      { category: "feature", text: "The Balance and Matchup pages show measured win rates, including where the game is still uneven: duels." },
+      { category: "fix", text: "The bars that predict the coming rites count a joint strike, vengeance, the knife and parting in peace." },
+    ],
+  },
+  {
     version: "8.0.0",
     date: "December 2026",
     title: "Trust Compounds",

@@ -24,7 +24,7 @@
 Each of the seven deadly sins represents a distinct playstyle with a unique passive ability that triggers automatically during gameplay. Factions are tuned with Monte Carlo simulations, aiming for each to win about 25% of four-player games. Tuning is ongoing.
 
 ### Wrath (Ira) — The Destroyer
-- **Passive: VENGEANCE** — Reflects damage back to the attacker
+- **Passive: VENGEANCE** — Reflects 62% of the damage it takes back to the attacker
 - **Playstyle**: Aggressive berserker. Hit hard, hit fast, make them regret attacking you.
 - **Strengths**: Highest raw damage output, Vengeance passive punishes attackers, many low-cost aggressive cards
 - **Weaknesses**: Low survivability, self-damage cards are risky at low HP, weak shields and healing
@@ -33,7 +33,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Hellfire crimson
 
 ### Sloth (Acedia) — The Enduring
-- **Passive: ENDURANCE** — Generates shield and deals AOE damage each turn based on stored energy
+- **Passive: ENDURANCE** — Each rite, the corruption it holds gives ward and deals 2.5 damage per point to every rival
 - **Playstyle**: Patient tank. Build shields, radiate AOE damage, and outlast everyone.
 - **Strengths**: Strongest passive shields in the game, AOE damage scales with energy reserves, excellent survivability
 - **Weaknesses**: Low direct damage output, slow to build momentum, energy drain cripples passive
@@ -42,7 +42,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Twilight indigo
 
 ### Greed (Avaritia) — The Collector
-- **Passive: TAX** — Damage ticks generate protective shields
+- **Passive: TAX** — Half of the third tick of its damage becomes ward
 - **Playstyle**: Resource engine. Tax everything, hoard energy, and buy your way to victory.
 - **Strengths**: Energy generation and resource advantage, Tax passive creates shields from damage dealt, strong economy
 - **Weaknesses**: Moderate direct damage, relies on compound ticks for Tax value, vulnerable to energy steal
@@ -51,7 +51,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Tarnished gold
 
 ### Envy (Invidia) — The Mimic
-- **Passive: JEALOUSY** — Dealing damage deepens the target's worst affliction
+- **Passive: JEALOUSY** — A hit doubles the target's worst curse
 - **Playstyle**: Saboteur. Steal what they have, amplify what hurts them, and watch them crumble.
 - **Strengths**: Affliction amplification compounds damage, steal and copy opponent advantages, strong disruption
 - **Weaknesses**: Needs existing afflictions to amplify, lower base damage than Wrath, weak self-sustain
@@ -60,7 +60,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Poison emerald
 
 ### Pride (Superbia) — The Exalted
-- **Passive: HUBRIS** — Playing the most expensive card amplifies all effects
+- **Passive: HUBRIS** — Sealing the most expensive card makes damage, healing and ward 30% stronger
 - **Playstyle**: Dominator. Play the biggest card, drain their energy, and assert supremacy.
 - **Strengths**: Hubris multiplier amplifies all effects, strong energy drain shuts down opponents, massive payoffs
 - **Weaknesses**: Expensive cards need energy to function, Hubris only triggers on highest-cost plays, vulnerable when energy-starved
@@ -69,7 +69,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Divine silver-white
 
 ### Lust (Luxuria) — The Temptress
-- **Passive: TEMPTATION** — Damage over time heals you as it hurts them
+- **Passive: TEMPTATION** — Damage over time heals it for 70% of what it deals
 - **Playstyle**: Sustain predator. Drain life from every wound you inflict and never stop.
 - **Strengths**: Temptation passive heals through damage ticks, sustain and drain simultaneously, spread pressure
 - **Weaknesses**: Lowest per-hit damage, healing tied to dealing damage, weak burst potential
@@ -78,7 +78,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Rose pink
 
 ### Gluttony (Gula) — The Devourer
-- **Passive: DEVOURER** — Destroying enemy cards feeds your energy
+- **Passive: DEVOURER** — Burning cards gives corruption, about 2 for every 5 cards
 - **Playstyle**: Consumer. Devour their cards, feast on the chaos, and grow stronger from the wreckage.
 - **Strengths**: Discard burn destroys enemy hands, Devourer passive converts burns to energy, strong AOE and self-healing
 - **Weaknesses**: Discard burn less effective vs large hands, passive value drops in short games, predictable strategy
@@ -96,12 +96,14 @@ Players use Corruption energy to play cards. Each card has an energy cost (0-5).
 - Energy formula: min(2 + (round - 1), 7)
 - Each faction interacts with energy differently through their passive and card effects
 
-### Offerings, Debt, Vows and Pacts
+### Sacrifices, Debt, Vows and Alliances
 Besides cards, a player seals up to two more choices each rite:
 - The void (offering): once per rite, give one card from hand to the void, permanently. It buys one of three things: Fuel (+1 corruption to spend that rite), Sever (the curse on you with the most damage still to come is halved) or Stoke (your strongest curse on a living rival runs one rite longer). Offerings land before any card.
 - Debt: a player may seal cards costing up to 2 corruption more than they hold. Unspent corruption repays debt at the end of each rite; each point still owed bleeds 8 HP in the first rite and more every rite after (8, 8, 16, 24, 40 per point). Debt ignores wards.
 - Vows: at rites 1, 7 and 13 each player may swear one of three vows offered to them, a boon that lasts the rest of the game (for example: +40 HP, draw 2 cards per rite, 25% more damage to rivals, fuel offerings give 2 corruption).
-- Pacts: while three or more players are alive, two players who both ask are bound for 3 rites. Each gains +1 corruption per rite and their area cards pass over each other. Aiming a single-target damage card at a partner is a betrayal: it deals 50% more damage, ends the pact, and bars the betrayer from all future pacts.
+- Alliances: while three or more players are alive, two players who both ask become allies for up to 6 rites. They share one stack that compounds: 10, 20, 40, 70, 120, 200. In any rite after the first, either ally can part in peace (both heal 4, 7, 14, 25, 42 or 70 HP) or backstab: the whole stack hits the other as damage, straight through ward, and the backstabber heals half. A backstabber is a Traitor: nobody can ally with them again, and the one they stabbed hits them 25% harder, plus 10% more every rite, up to 100%.
+- Striking together: allies see each other's sealed target. If both aim a damage card at the same rival, both hit 25% harder.
+- Standing alone: while others are allied, a player without an ally gains +1 corruption every rite.
 - The game ends as soon as one player is left alive.
 
 ### Card System
@@ -247,7 +249,7 @@ The aim is for every faction to win about 25% of four-player games. Balance is t
 - **Expected Value (EV) analysis**: Per-card efficiency metrics
 - **Variance analysis**: Consistency vs high-roll potential per faction
 - **Optimization algorithms**: Automated rebalancing of card values
-- **Status**: Ongoing. Some factions still win more often than others in live play
+- **Status**: Ongoing. In simulated games on the real engine every sin averages 21% to 27%. Duels are still uneven
 
 All balance data is publicly available at /balance and /matchups.
 
