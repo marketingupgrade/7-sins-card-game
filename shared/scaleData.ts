@@ -1,2 +1,24 @@
 /** Generated. HP above or below 333 for each sin in a line-up, in the order of SIN_ORDER. See scales.ts. */
-export const SCALES: Record<string, readonly number[]> = {};
+export const SCALES: Record<string, readonly number[]> = {
+  "wrath+sloth": [-40, 40],
+  "wrath+greed": [-52, 52],
+  "wrath+envy": [-9, 9],
+  "wrath+pride": [-40, 40],
+  "wrath+lust": [-38, 38],
+  "wrath+gluttony": [-43, 43],
+  "sloth+greed": [50, -50],
+  "sloth+envy": [78, -78],
+  "sloth+pride": [30, -30],
+  "sloth+lust": [12, -12],
+  "sloth+gluttony": [57, -57],
+  "greed+envy": [68, -68],
+  "greed+pride": [26, -26],
+  "greed+lust": [20, -20],
+  "greed+gluttony": [12, -12],
+  "envy+pride": [-48, 48],
+  "envy+lust": [-54, 54],
+  "envy+gluttony": [-55, 55],
+  "pride+lust": [-39, 39],
+  "pride+gluttony": [-26, 26],
+  "lust+gluttony": [-14, 14],
+};
