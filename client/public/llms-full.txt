@@ -244,12 +244,10 @@ The game uses a dark fantasy gothic cathedral aesthetic with:
 
 ## 8. Mathematical Balance
 
-The aim is for every faction to win about 25% of four-player games. Balance is tuned through:
-- **Monte Carlo simulations**: Simulated games that show which factions to adjust
-- **Expected Value (EV) analysis**: Per-card efficiency metrics
-- **Variance analysis**: Consistency vs high-roll potential per faction
-- **Optimization algorithms**: Automated rebalancing of card values
-- **Status**: Ongoing. In simulated games on the real engine every sin averages 21% to 27%. Duels are still uneven
+The aim is that every deck wins its fair share: 50% of duels, 33.3% with three players, 25% with four. Balance is reached in two steps:
+- **Cards**: Simulated games measured what each of the 424 cards adds to a deck, and costs and values were moved until cards of one sin were worth about the same
+- **The Scales**: At the start of every game the actual decks play each other tens of thousands of times in a fast copy of the rules, and starting HP is set so that all of them win about equally often
+- **Status**: In simulated games with skilled computer players, no deck in any line-up of sins won more than one point above its share. Real players and phantoms play differently, so real results differ
 
 All balance data is publicly available at /balance and /matchups.
 
@@ -304,7 +302,7 @@ Yes, Practice Mode allows you to play against AI bot opponents that make strateg
 Each faction has a distinct passive ability that triggers automatically, a unique color identity, and 12 cards designed around a specific playstyle (aggressive, defensive, resource-based, debuff-focused, high-cost, sustain, or disruption).
 
 ### How is the game balanced?
-Through Monte Carlo simulations, Expected Value analysis, and automated optimization algorithms. The aim is for every faction to win about 25% of four-player games. Tuning is ongoing, and some factions still win more often than others.
+Before every game the decks at the table are weighed: they play each other tens of thousands of times, and everyone starts with the HP that gives an equal chance. Card numbers were tuned with simulated games so that cards of one sin are worth about the same.
 
 ## Last Updated
 March 2026

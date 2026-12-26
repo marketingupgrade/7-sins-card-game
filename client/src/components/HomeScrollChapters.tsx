@@ -1405,7 +1405,7 @@ const BALANCE_JOURNEY: BalanceMilestone[] = [
   { version: "v4",    story: "Scaled card values to their cost." },
   { version: "v5.11", story: "Tuned passives and card values together for the first time." },
   { version: "v5.12", story: "Retuned fifty-nine cards and all seven passives, on a model that got Lust wrong." },
-  { version: "v8.1", story: "Measured every line-up on the real game, and gave each its own starting HP." },
+  { version: "v8.1", story: "The game weighs the decks at your table before the first rite, and sets everyone's HP." },
 ];
 
 function MilestoneRow({
@@ -1467,8 +1467,8 @@ function ChapterBalance() {
               className="text-sm sm:text-base italic text-zinc-400 max-w-lg mx-auto"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              Four players at the table, so every sin should win a quarter of
-              its games. That is what we tune toward.
+              Four players at the table, so every deck should win a quarter of
+              its games, whatever cards you put in it. That is what we tune toward.
             </p>
           </motion.div>
           <div className="flex flex-col gap-3 mb-8">
@@ -1486,7 +1486,7 @@ function ChapterBalance() {
             style={{ opacity: titleOpacity, fontFamily: "var(--font-body)" }}
             className="text-center text-sm italic text-zinc-400 max-w-xl mx-auto"
           >
-            We are not there yet: duels are still uneven. See every number on{" "}
+            In our tests, no deck of any kind won more than one point above its share. People play in ways a test does not. See every number on{" "}
             <Link href="/balance" className="underline hover:text-zinc-300">
               /balance
             </Link>
