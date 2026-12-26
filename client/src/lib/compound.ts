@@ -26,6 +26,7 @@ import {
   PlayerState,
   getCompoundTickValue,
 } from "@shared/gameTypes";
+import { byShareLeft, hpOf } from "@shared/turnOrder";
 
 /** Effects that take HP from their target. */
 const HARM: ReadonlySet<EffectType> = new Set<EffectType>(["damage", "self_damage", "heal_steal"]);
@@ -121,12 +122,12 @@ export function resolveEffectTargets(
   caster: PlayerState,
   players: readonly PlayerState[],
   targetPlayerId?: string,
-  /** true = what the engine does with no target (lowest-HP enemy); false = what the UI previews. */
+  /** true = what the engine does with no target (enemy with the smallest share of HP left); false = what the UI previews. */
   autoPick = false
 ): PlayerState[] {
   const alive = players.filter((p) => p.isAlive);
   const enemies = alive.filter((p) => p.id !== caster.id);
-  const byHp = [...enemies].sort((a, b) => a.currentHp - b.currentHp || (a.tieRank ?? 0) - (b.tieRank ?? 0));
+  const byHp = [...enemies].sort((a, b) => byShareLeft(hpOf(a), hpOf(b)) || (a.tieRank ?? 0) - (b.tieRank ?? 0));
   switch (effect.targetMode) {
     case "self":
       return [caster];
@@ -136,7 +137,7 @@ export function resolveEffectTargets(
         return t ? [t] : [];
       }
       // Untargeted in a multi-player game: the engine would pick the
-      // lowest-HP enemy, but the UI asks for a target first — show nothing
+      // enemy with the smallest share of HP left, but the UI asks for a target first — show nothing
       // until one is chosen, unless there is only one possible victim.
       if (autoPick) return byHp.slice(0, 1);
       return enemies.length === 1 ? enemies : [];

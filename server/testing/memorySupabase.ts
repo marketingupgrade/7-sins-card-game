@@ -20,7 +20,7 @@ export class MemorySupabase {
   }
 
   newId(): string {
-    return `row-${++this.nextId}`;
+    return `row-${String(++this.nextId).padStart(9, "0")}`; // sorts in the order made
   }
 }
 

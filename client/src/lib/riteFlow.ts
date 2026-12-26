@@ -15,6 +15,7 @@ import { CARD_MAP } from "@shared/cardData";
 import { hubrisPlayerIds } from "@shared/gameTypes";
 import type { CardDefinition, LockedPlay, PlayerState } from "@shared/gameTypes";
 import { leadEffect, resolveEffectTargets } from "./compound";
+import { byShareLeft, hpOf } from "@shared/turnOrder";
 
 export type RitePhase = "pick" | "sealed" | "reveal" | "tally" | "out";
 
@@ -276,8 +277,8 @@ export function orderPlays(plays: readonly LockedPlay[], players: readonly Playe
       if (!!a.skipQueue !== !!b.skipQueue) return a.skipQueue ? -1 : 1;
       const pa = byId.get(a.playerId);
       const pb = byId.get(b.playerId);
-      const hp = (pa?.currentHp ?? 999) - (pb?.currentHp ?? 999);
-      if (hp) return hp;
+      const share = pa && pb ? byShareLeft(hpOf(pa), hpOf(pb)) : 0;
+      if (share) return share;
       const draw = (pa?.tieRank ?? pa?.seatIndex ?? 0) - (pb?.tieRank ?? pb?.seatIndex ?? 0);
       if (draw) return draw;
       return (CARD_MAP[a.cardId]?.cost ?? 0) - (CARD_MAP[b.cardId]?.cost ?? 0);

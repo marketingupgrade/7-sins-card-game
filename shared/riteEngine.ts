@@ -474,7 +474,7 @@ export async function closeRite(sb: Sb, gameId: string, newRound: number): Promi
     sb.from("active_effects").select("*").eq("game_id", gameId),
   ]);
   const players: any[] = playerData || [];
-  // Debts bleed in turn order too: fewest HP first.
+  // Debts bleed in turn order too: smallest share of HP left first.
   const rows: any[] = inTickOrder((rowData || []).filter(isMarkerRow) as any[], inTurnOrder(players, gameId, newRound));
   if (rows.length === 0) return;
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));

@@ -39,7 +39,7 @@ const steps = [
   {
     label: "02 · Reveal",
     heading: "Every hand opens together.",
-    copy: "The arena reads them in priority order: skip-queue cards first, then lowest HP, then the cheapest card within each player. No hidden information. No turn-order baiting.",
+    copy: "The arena reads them in priority order: skip-queue cards first, then whoever has the smallest share of their HP left, then the cheapest card within each player. No hidden information. No turn-order baiting.",
   },
   {
     label: "03 · Compound",
@@ -161,7 +161,7 @@ export default function SchematicExplainer() {
                 <path d="M52 208 L236 208 M228 202 L238 208 L228 214" style={accentStroke} />
                 <rect x="49" y="205" width="6" height="6" style={{ fill: ACCENT }} />
                 <text textAnchor="middle" y="232" x="150" style={dim}>PRIORITY ORDER</text>
-                <text textAnchor="middle" y="252" x="150" style={ghost}>SKIP-QUEUE → LOWEST HP → COST</text>
+                <text textAnchor="middle" y="252" x="150" style={ghost}>SKIP-QUEUE → LEAST HP LEFT → COST</text>
                 <text y="27" x="20" style={corner}>FIG. 02 · SIMULTANEOUS REVEAL</text>
               </g>
 

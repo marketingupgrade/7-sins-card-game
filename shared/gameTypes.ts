@@ -73,8 +73,8 @@ export type EffectType =
 // ─── Target Modes (v4) ──────────────────────────────────────
 /**
  * 4 target modes:
- *   single — Targets lowest-HP enemy (default)
- *   duo    — Targets 2 lowest-HP enemies
+ *   single — Targets the enemy with the smallest share of HP left (default)
+ *   duo    — Targets the 2 enemies with the smallest share of HP left
  *   aoe    — Targets all enemies
  *   self   — Targets the caster
  */
@@ -351,7 +351,7 @@ export function getBaseEnergyForRound(round: number): number {
  *                are "locked in" but hidden from opponents.
  *
  *   RESOLUTION — Cards resolve one-by-one in priority order:
- *                1. Lowest HP plays first (ties: a draw that is new every rite)
+ *                1. Smallest share of HP left plays first (ties: a draw that is new every rite)
  *                2. Within each player's locked cards: lowest cost first
  *                3. Skip-queue cards resolve before normal cards
  *

@@ -510,13 +510,13 @@ export default function GameRules() {
                   phase: "Reveal",
                   icon: (<Icon name="eye" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#ef4444" }} />),
                   time: "Automatic",
-                  description: "Once all are sealed, the cards are shown and land one by one: (1) cards marked FIRST, (2) then the player with the least HP (ties: a new draw every rite, whatever your seat), (3) one player's cards cheapest first. A card's first tick lands here.",
+                  description: "Once all are sealed, the cards are shown and land one by one: (1) cards marked FIRST, (2) then the player with the smallest share of their HP left (ties, such as everyone still whole: a new draw every rite, whatever your seat), (3) one player's cards cheapest first. A card's first tick lands here.",
                 },
                 {
                   phase: "Compound",
                   icon: (<Icon name="sort" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#a78bfa" }} />),
                   time: "Automatic",
-                  description: "Every effect in play lands its next tick, including the cards just revealed, whose second tick lands now. The player with the least HP is dealt with first: if everyone would fall in the same rite, the one with the most HP is left standing. The tally shows what the rite cost each player. Then everyone gains 1 corruption and draws 1 card, and the next rite begins.",
+                  description: "Every effect in play lands its next tick, including the cards just revealed, whose second tick lands now. The player with the smallest share of their HP left is dealt with first: if everyone would fall in the same rite, the one who is best off is left standing. The tally shows what the rite cost each player. Then everyone gains 1 corruption and draws 1 card, and the next rite begins.",
                 },
               ].map((step, i) => (
                 <div
@@ -688,8 +688,8 @@ export default function GameRules() {
           <RuleSection id="targeting" number="VI" title="Target Modes">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
               {[
-                { mode: "One foe", icon: (<Icon name="target" className="w-7 h-7" style={{ color: "#ef4444" }} />), description: "One rival, the one you choose. Left unaimed, the one with the least HP" },
-                { mode: "Two foes", icon: (<div className="flex -space-x-2"><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /></div>), description: "The two rivals with the least HP. You do not choose" },
+                { mode: "One foe", icon: (<Icon name="target" className="w-7 h-7" style={{ color: "#ef4444" }} />), description: "One rival, the one you choose. Left unaimed, the one with the smallest share of their HP left" },
+                { mode: "Two foes", icon: (<div className="flex -space-x-2"><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /></div>), description: "The two rivals with the smallest share of their HP left. You do not choose" },
                 { mode: "Everyone", icon: (<Icon name="swords" className="w-7 h-7" style={{ color: "#f59e0b" }} />), description: "Every rival. You are spared" },
                 { mode: "Self", icon: (<Icon name="self_damage" className="w-7 h-7" style={{ color: "#a78bfa" }} />), description: "You" },
               ].map((t) => (
@@ -804,7 +804,7 @@ export default function GameRules() {
                 <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   If the game reaches rite {FINAL_RECKONING_ROUND}, the <strong className="text-orange-300/80">Final Reckoning</strong> triggers
                   once that rite's cards have landed. Every surviving player plays <strong className="text-orange-300/80">every card left in their hand</strong> at once,
-                  whatever it costs, each aimed at the rival with the least HP. Their first ticks land, and the player with
+                  whatever it costs, each aimed at the rival with the smallest share of their HP left. Their first ticks land, and the player with
                   the <strong className="text-orange-300/80">most HP</strong> wins. Every game ends decisively, and a hand of strong
                   cards kept for the end can still turn it.
                 </p>

@@ -63,7 +63,7 @@ const FAQ_DATA: FAQItem[] = [
   },
   {
     question: "How do I win a match?",
-    answer: "You win by being the last player standing or having the most HP when the 20 rounds are over. Each player starts with 30 HP. Reduce opponents' HP to 0 through attack cards, or outlast them with healing and defense. Different factions excel at different win conditions.",
+    answer: "You win by being the last player standing or having the most HP when the 20 rounds are over. Players start with 333 HP on average: the Scales weigh the decks and give the weaker side more. Reduce opponents' HP to 0 through attack cards, or outlast them with healing and defense. Different factions excel at different win conditions.",
     category: "gameplay",
   },
   // Factions

@@ -85,7 +85,7 @@ describe("a played card is paid for", () => {
     a.effects = [{ type: "draw_reduction", baseValue: 1, duration: 1, targetMode: "single" }];
     b.effects = [{ type: "heal_gain", baseValue: 1, duration: 1, targetMode: "self" }];
     row(0).current_hp = 100; // fewer HP, so seat 0's card lands first
-    row(0).hand = [a.id]; row(1).hand = [b.id]; row(1).discard_pile = [];
+    row(0).hand = [a.id]; row(1).hand = [b.id]; row(1).discard_pile = []; row(1).deck = ["lust_01", "lust_02"];
     row(0).current_energy = row(1).current_energy = 5;
     await lockInCards(GAME, "player-0", [{ cardId: a.id, targetPlayerId: "player-1" }]);
     await lockInCards(GAME, "player-1", [{ cardId: b.id }]);

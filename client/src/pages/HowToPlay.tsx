@@ -326,7 +326,7 @@ function TurnPhaseDiagram() {
       desc: "Once all are sealed, the cards are shown one by one and land. You see who played what on whom.",
       tips: [
         "Cards marked FIRST land before everything else",
-        "Then the sinner with the least HP goes first",
+        "Then the sinner with the smallest share of their HP left goes first",
         "One sinner's cards land cheapest first",
       ],
     },
@@ -428,7 +428,7 @@ function TargetingVisual() {
 
   const modes = {
     single: { label: "One foe", color: "#ef4444", targets: [true, false, false], desc: "You choose the victim: tap a fighter. In a duel there is only one, so it is chosen for you. A sin left unaimed falls on the weakest." },
-    duo: { label: "Two foes", color: "#f59e0b", targets: [true, true, false], desc: "The two rivals with the least HP. You do not choose — the cathedral rewards cruelty." },
+    duo: { label: "Two foes", color: "#f59e0b", targets: [true, true, false], desc: "The two rivals with the smallest share of their HP left. You do not choose — the cathedral rewards cruelty." },
     aoe: { label: "Everyone", color: "#a855f7", targets: [true, true, true], desc: "Every rival suffers. You are spared." },
     self: { label: "You", color: "#22c55e", targets: [false, false, false], desc: "Turn inward — heal your wounds, build your fortress" },
   };
@@ -740,7 +740,7 @@ export default function HowToPlay() {
         { "@type": "HowToStep", position: 1, name: "Choose Your Sin", text: "Pick one of seven sins: Wrath, Sloth, Greed, Pride, Envy, Gluttony or Lust. Each has its own cards and a passive that works by itself. Two to four sinners play; a table starts with 333 HP a head on average, less for the stronger sin and more for the weaker." },
         { "@type": "HowToStep", position: 2, name: "Pick Your Cards", text: "Each rite (round), everyone chooses cards in secret and pays for them with corruption. You start with 2 corruption, gain 1 each rite, and hold up to 7; what you do not spend carries over. Cards cost 0 to 6." },
         { "@type": "HowToStep", position: 3, name: "Seal or Abstain", text: "Seal your cards when you are done, or abstain to play nothing. A card aimed at one foe needs a target. The first sinner to seal starts a short clock for everyone else." },
-        { "@type": "HowToStep", position: 4, name: "Watch the Reveal", text: "When all are sealed the cards are revealed and land one by one: cards marked FIRST, then the sinner with the least HP, cheapest card first." },
+        { "@type": "HowToStep", position: 4, name: "Watch the Reveal", text: "When all are sealed the cards are revealed and land one by one: cards marked FIRST, then the sinner with the smallest share of their HP left, cheapest card first." },
         { "@type": "HowToStep", position: 5, name: "Let Your Sins Compound", text: "A card keeps hitting after you play it. Its first two ticks land in the rite it is played, then one more at the end of every rite, growing by its pattern (Standard: 1, 1, 2, 3, 5). When rite 16 begins, damage already in play is doubled." },
         { "@type": "HowToStep", position: 6, name: "Outlast Everyone", text: "Reduce your rivals to 0 HP to eliminate them. If the game reaches rite 20, the Final Reckoning plays every card left in every hand at once, and the sinner with the most HP wins." },
       ],

@@ -11,7 +11,7 @@
  */
 
 import { startingHp } from "@shared/scales";
-import { inTickOrder, inTurnOrder, tieRank } from "@shared/turnOrder";
+import { byShareLeft, inTickOrder, inTurnOrder, mostHpFirst, tieRank } from "@shared/turnOrder";
 import { getClientSupabase } from "../../../shared/supabaseClient";
 import { getCardById, getDeckForSin } from "../../../shared/cardData";
 import {
@@ -505,7 +505,7 @@ function sealedPlays(players: any[], merged: LockedPlay[]): LockedPlay[] {
 /**
  * Resolve all locked-in plays in priority order:
  * 1. Skip-queue cards first, then normal cards
- * 2. Within each group: lowest HP plays first (ties: a draw that is new every rite, see shared/turnOrder.ts)
+ * 2. Within each group: whoever has the smallest share of their HP left (ties: a draw that is new every rite, see shared/turnOrder.ts)
  * 3. Within each player: lowest cost card first
  */
 async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
@@ -536,13 +536,8 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     if (a.skipQueue && !b.skipQueue) return -1;
     if (!a.skipQueue && b.skipQueue) return 1;
 
-    // Then by player HP (lowest first)
-    const playerA = allPlayers.find((p) => p.player_id === a.playerId);
-    const playerB = allPlayers.find((p) => p.player_id === b.playerId);
-    const hpA = playerA?.current_hp ?? 999;
-    const hpB = playerB?.current_hp ?? 999;
-    if (hpA !== hpB) return hpA - hpB;
-    if (a.playerId !== b.playerId) return tieRank(gameId, game.current_round, a.playerId) - tieRank(gameId, game.current_round, b.playerId);
+    // Then by player, in turn order (allPlayers is sorted that way)
+    if (a.playerId !== b.playerId) return allPlayers.findIndex((p) => p.player_id === a.playerId) - allPlayers.findIndex((p) => p.player_id === b.playerId);
 
     // Within same player: lowest cost first
     const cardA = getCardById(a.cardId);
@@ -897,13 +892,13 @@ function resolveTargets(
         const target = alive.find((p) => p.player_id === targetPlayerId);
         return target ? [target] : [];
       }
-      // Default: lowest HP enemy
+      // Default: the enemy with the smallest share of HP left
       const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
-      return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 1);
+      return enemies.sort(byShareLeft).slice(0, 1);
     }
     case "duo": {
       const enemies = alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
-      return enemies.sort((a, b) => a.current_hp - b.current_hp).slice(0, 2);
+      return enemies.sort(byShareLeft).slice(0, 2);
     }
     case "aoe":
       return alive.filter((p) => p.player_id !== source.player_id && p.player_id !== sparedPlayerId);
@@ -1365,9 +1360,9 @@ async function advanceRound(gameId: string): Promise<void> {
         for (const cardId of hand) {
           const card = getCardById(cardId);
           if (!card) continue;
-          // Find lowest-HP enemy as default target
+          // Aimed at the enemy with the smallest share of HP left
           const enemies = alivePlayers.filter((e: any) => e.id !== p.id && e.is_alive);
-          const target = enemies.sort((a: any, b: any) => a.current_hp - b.current_hp)[0];
+          const target = enemies.sort(byShareLeft)[0];
           if (!target) continue;
           // Apply each card effect directly
           for (const effect of card.effects) {
@@ -1402,7 +1397,7 @@ async function advanceRound(gameId: string): Promise<void> {
       .order("current_hp", { ascending: false });
 
     // Highest HP wins the Reckoning; an exact tie goes by the draw.
-    const sortedByHp = inTurnOrder((postReckoningPlayers || alivePlayers) as any[], gameId, MAX_ROUNDS).reverse();
+    const sortedByHp = mostHpFirst((postReckoningPlayers || alivePlayers) as any[], gameId, MAX_ROUNDS);
     const winner = sortedByHp[0];
     await sb.from("games").update({
       status: "finished",
@@ -1589,7 +1584,7 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
 
   if (!stored) return;
 
-  // Whoever has the most HP is dealt with last: if everyone would fall, they are the one left standing.
+  // Whoever has the largest share of their HP left is dealt with last: if everyone would fall, they are the one left standing.
   const { data: seated } = await sb.from("game_players").select("id, player_id, current_hp").eq("game_id", gameId);
   const effects: any[] = inTickOrder(stored as any[], inTurnOrder((seated || []) as any[], gameId, currentRound));
 
