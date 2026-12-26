@@ -560,6 +560,7 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
   // Offerings land, pacts are struck or broken, corruption is borrowed:
   // all of it before the first card.
   const reveal = await openReveal(sb, gameId, game.current_round, allPlayers, lockedPlays);
+  await readBlocks(gameId);
 
   // Resolve each play in order
   for (const play of sortedPlays) {
@@ -641,7 +642,8 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
         }
 
         // Store compound effect for future ticks
-        if (effect.duration > 1) {
+        if (isBlock(effect.type)) barred.get(gameId)?.add(`${target.id}:${effect.type}`);
+        if (effect.duration > 1 || isBlock(effect.type)) {
           await storeEffect({
             game_id: gameId,
             target_player_id: target.id,
@@ -925,6 +927,28 @@ async function casterRow(gameId?: string, playerId?: string): Promise<any | null
   return data ?? null;
 }
 
+// ─── Helper: what a player is barred from ────────────────────
+/**
+ * "No healing", "no ward", "no corruption": read once when a rite resolves and kept in step after,
+ * so a heal does not cost another round trip. A block lasts as many rites as the card says,
+ * counting the one it lands in, and is lifted when the next rite begins (liftBlocks).
+ */
+const barred = new Map<string, Set<string>>();
+const isBlock = (type: string) => type === "heal_block" || type === "shield_block" || type === "energy_block";
+async function readBlocks(gameId: string): Promise<any[]> {
+  const { data } = await getClientSupabase().from("active_effects").select("*").eq("game_id", gameId).in("effect_type", ["heal_block", "shield_block", "energy_block"]);
+  barred.set(gameId, new Set((data || []).map((e: any) => `${e.target_player_id}:${e.effect_type}`)));
+  return data || [];
+}
+function isBarred(gameId: string | undefined, rowId: string, type: "heal_block" | "shield_block" | "energy_block"): boolean {
+  return !!gameId && !!barred.get(gameId)?.has(`${rowId}:${type}`);
+}
+async function liftBlocks(gameId: string, newRound: number): Promise<void> {
+  const over = (await readBlocks(gameId)).filter((e: any) => newRound - (e.applied_at_round ?? 0) >= (e.duration_rounds ?? 0));
+  for (const e of over) await getClientSupabase().from("active_effects").delete().eq("id", e.id);
+  barred.delete(gameId);
+}
+
 // ─── Helper: store an effect ─────────────────────────────────
 /**
  * Every write to active_effects goes through here so a refused one is seen.
@@ -1013,6 +1037,7 @@ async function applyInstantEffect(
       break;
     }
     case "heal_gain": {
+      if (isBarred(gameId, target.id, "heal_block")) break;
       const newHp = Math.min(target.max_hp ?? STARTING_HP, target.current_hp + roundedValue);
       await sb.from("game_players").update({ current_hp: newHp }).eq("id", target.id);
       target.current_hp = newHp;
@@ -1035,7 +1060,7 @@ async function applyInstantEffect(
           .eq("player_id", sourcePlayerId)
           .eq("game_id", gameId)
           .single();
-        if (sourcePlayer) {
+        if (sourcePlayer && !isBarred(gameId, sourcePlayer.id, "heal_block")) {
           const newSourceHp = Math.min(sourcePlayer.max_hp ?? STARTING_HP, sourcePlayer.current_hp + stolen);
           await sb.from("game_players").update({ current_hp: newSourceHp }).eq("id", sourcePlayer.id);
           if (caster?.id === sourcePlayer.id) caster.current_hp = newSourceHp;
@@ -1045,7 +1070,7 @@ async function applyInstantEffect(
     }
     case "shield_gain": {
       // Shields are stored as active_effects
-      if (gameId) {
+      if (gameId && !isBarred(gameId, target.id, "shield_block")) {
         await storeEffect({
           game_id: gameId,
           target_player_id: target.id,
@@ -1083,7 +1108,7 @@ async function applyInstantEffect(
           }
         }
         const thief = stolen > 0 ? await casterRow(gameId, sourcePlayerId) : null;
-        if (thief) {
+        if (thief && !isBarred(gameId, thief.id, "shield_block")) {
           await storeEffect({
             game_id: gameId,
             target_player_id: thief.id,
@@ -1099,6 +1124,7 @@ async function applyInstantEffect(
       break;
     }
     case "energy_gain": {
+      if (isBarred(gameId, target.id, "energy_block")) break;
       const currentSelfEnergy = target.current_energy ?? 0;
       const newEnergy = Math.min(currentSelfEnergy + roundedValue, MAX_ENERGY);
       await sb.from("game_players").update({ current_energy: newEnergy }).eq("id", target.id);
@@ -1118,7 +1144,7 @@ async function applyInstantEffect(
           .eq("player_id", sourcePlayerId)
           .eq("game_id", gameId)
           .single();
-        if (sourcePlayer) {
+        if (sourcePlayer && !isBarred(gameId, sourcePlayer.id, "energy_block")) {
           const newEnergy = Math.min((sourcePlayer.current_energy ?? 0) + drained, MAX_ENERGY);
           await sb.from("game_players").update({ current_energy: newEnergy }).eq("id", sourcePlayer.id);
           if (caster?.id === sourcePlayer.id) caster.current_energy = newEnergy;
@@ -1126,24 +1152,11 @@ async function applyInstantEffect(
       }
       break;
     }
+    // Blocks do nothing by themselves: whoever plays or ticks one stores it, see isBarred.
     case "energy_block":
     case "heal_block":
-    case "shield_block": {
-      // Blocks are stored as active effects (debuffs)
-      if (gameId) {
-        await storeEffect({
-          game_id: gameId,
-          target_player_id: target.id,
-          source_player_id: (await casterRow(gameId, sourcePlayerId))?.id ?? target.id,
-          effect_type: type,
-          base_value: roundedValue,
-          applied_at_round: 0,
-          duration_rounds: roundedValue,
-          card_id: "block-effect",
-        });
-      }
+    case "shield_block":
       break;
-    }
     case "affliction_amplify": {
       // Increase base value of target's worst affliction
       if (gameId) {
@@ -1189,7 +1202,7 @@ async function applyInstantEffect(
             .eq("player_id", sourcePlayerId)
             .eq("game_id", gameId)
             .single();
-          if (sourcePlayer && sourcePlayer.chosen_sin === "gluttony") {
+          if (sourcePlayer && sourcePlayer.chosen_sin === "gluttony" && !isBarred(gameId, sourcePlayer.id, "energy_block")) {
             const energyGain = Math.round(burnCount * GLUTTONY_DEVOURER_ENERGY);
             const newEnergy = Math.min((sourcePlayer.current_energy ?? 0) + energyGain, MAX_ENERGY);
             await sb.from("game_players").update({ current_energy: newEnergy }).eq("id", sourcePlayer.id);
@@ -1200,6 +1213,7 @@ async function applyInstantEffect(
       break;
     }
     case "energy_regen": {
+      if (isBarred(gameId, target.id, "energy_block")) break;
       // Gain energy over multiple rounds (handled as instant for each tick)
       const currentEnergy = target.current_energy ?? 0;
       const newEnergy = Math.min(currentEnergy + roundedValue, MAX_ENERGY);
@@ -1299,6 +1313,8 @@ async function drawCard(player: any): Promise<void> {
       .from("game_players")
       .update({ hand, deck, discard_pile: discard })
       .eq("id", player.id);
+    // A second draw in a row starts from here, not from the pile as it was.
+    Object.assign(player, { hand, deck, discard_pile: discard });
   }
 }
 
@@ -1443,7 +1459,7 @@ async function advanceRound(gameId: string): Promise<void> {
         const handSize = (freshPlayer.hand || []).length;
         // Shield component: energy × handSize × 0.45 (cap 44)
         const shieldVal = Math.min(Math.round(energy * handSize * SLOTH_ENDURANCE_MULT), SLOTH_ENDURANCE_CAP);
-        if (shieldVal > 0) {
+        if (shieldVal > 0 && !isBarred(gameId, freshPlayer.id, "shield_block")) {
           await storeEffect({
             game_id: gameId,
             target_player_id: freshPlayer.id,
@@ -1467,7 +1483,7 @@ async function advanceRound(gameId: string): Promise<void> {
           }
         }
       }
-      await refreshPlayerEnergy(freshPlayer);
+      if (!isBarred(gameId, freshPlayer.id, "energy_block")) await refreshPlayerEnergy(freshPlayer);
       await drawCard(freshPlayer);
     }
   }
@@ -1481,6 +1497,8 @@ async function advanceRound(gameId: string): Promise<void> {
     const { data: seat } = await sb.from("game_players").select("*").eq("id", rowId).single();
     if (seat && seat.is_alive) await drawCard(seat);
   });
+
+  await liftBlocks(gameId, newRound);
 
   // Reset locked cards on all players and transition back to selection
   for (const p of allPlayers) {
@@ -1583,13 +1601,6 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
 
     // Skip shield/block effects (they're consumed on use, not ticked)
     if (["shield_gain", "heal_block", "shield_block", "energy_block"].includes(effect.effect_type)) {
-      // Check if block has expired
-      if (effect.effect_type.endsWith("_block")) {
-        const roundsActive = currentRound - effect.applied_at_round;
-        if (roundsActive > effect.duration_rounds) {
-          await sb.from("active_effects").delete().eq("id", effect.id);
-        }
-      }
       continue;
     }
 
@@ -1653,7 +1664,7 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
         .single();
       if (sourcePlayer && sourcePlayer.chosen_sin === "greed" && sourcePlayer.is_alive) {
         const shieldAmt = Math.round(tickValue * GREED_TAX_PCT);
-        if (shieldAmt > 0) {
+        if (shieldAmt > 0 && !isBarred(gameId, sourcePlayer.id, "shield_block")) {
           await storeEffect({
             game_id: gameId,
             target_player_id: sourcePlayer.id,

@@ -16,7 +16,7 @@ export const EFFECT_META: Record<EffectType, { name: string; tone: BarTone; hint
   energy_steal: { name: "Drain", tone: "neutral", hint: "Steals corruption from the target" },
   heal_block: { name: "Cursed", tone: "neutral", hint: "The target cannot heal" },
   shield_block: { name: "Shatter", tone: "neutral", hint: "The target cannot gain ward" },
-  energy_block: { name: "Exhaust", tone: "neutral", hint: "The target cannot gain corruption" },
+  energy_block: { name: "Exhaust", tone: "neutral", hint: "The target gains no corruption, except by sacrificing a card" },
   affliction_amplify: { name: "Intensify", tone: "harm", hint: "Makes the worst curse on the target stronger" },
   affliction_transfer: { name: "Redirect", tone: "neutral", hint: "Moves your worst curse to the target" },
   discard_burn: { name: "Devour", tone: "neutral", hint: "Burns cards in the target's discard pile" },

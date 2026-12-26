@@ -65,4 +65,47 @@ describe("a played card is paid for", () => {
     card.effects = before;
     expect(row(0).current_hp).toBe(115);
   });
+
+  it("two draws in a row from a reshuffled pile give two different cards", async () => {
+    const card = ALL_CARDS.find(only("draw_boost"))!; // borrowed for the test, put back below
+    const before = card.effects;
+    card.effects = [{ type: "draw_boost", baseValue: 2, duration: 1, targetMode: "self" }];
+    row(0).deck = [];
+    row(0).discard_pile = ["lust_01", "lust_02", "lust_03"];
+    await play(card, 7);
+    card.effects = before;
+    const all = [...row(0).hand, ...row(0).deck, ...row(0).discard_pile].sort();
+    expect(all).toEqual([card.id, "lust_01", "lust_02", "lust_03"].sort());
+  });
+
+  describe("blocks do what the card says", () => {
+    /** Seat 0 puts this on seat 1 for two rites, seat 1 plays `mine`; then a rite each in which only seat 1 plays. */
+    async function blocked(type: "heal_block" | "energy_block", mine: CardDefinition["effects"][number]) {
+      await newGame(["greed", "greed"]);
+      const [a, b] = ALL_CARDS.filter((c) => c.sin === "greed" && !c.skipQueue && c.cost === 1);
+      const keep = [a.effects, b.effects] as const;
+      a.effects = [{ type, baseValue: 1, duration: 2, targetMode: "single" }];
+      b.effects = [mine];
+      const seen: number[][] = [];
+      row(1).current_hp = 200; // more HP than seat 0, so seat 0's card lands first
+      row(0).current_hp = 100;
+      for (let i = 0; i < 3; i++) {
+        row(0).hand = [a.id]; row(1).hand = [b.id]; row(1).current_energy = 1; row(0).current_energy = 7;
+        await lockInCards(GAME, "player-0", i === 0 ? [{ cardId: a.id, targetPlayerId: "player-1" }] : []);
+        await lockInCards(GAME, "player-1", [{ cardId: b.id }]);
+        seen.push([row(1).current_hp, row(1).current_energy]);
+      }
+      [a.effects, b.effects] = keep;
+      return seen;
+    }
+    it("no healing for two rites, then healing again", async () => {
+      const seen = await blocked("heal_block", { type: "heal_gain", baseValue: 10, duration: 1, targetMode: "self" });
+      expect(seen.map((x) => x[0])).toEqual([200, 200, 210]);
+    });
+    it("no corruption for two rites, not even the rite's own", async () => {
+      const seen = await blocked("energy_block", { type: "energy_regen", baseValue: 1, duration: 1, targetMode: "self" });
+      expect(seen.map((x) => x[1])).toEqual([0, 0, 2]);
+      expect(mem.db.table("active_effects").filter((e) => /_block$/.test(e.effect_type))).toHaveLength(0);
+    });
+  });
 });
