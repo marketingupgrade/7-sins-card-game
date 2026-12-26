@@ -141,6 +141,16 @@ export function resolveEffectTargets(
   }
 }
 
+/** What the table's rules do to a pick, beyond the card itself. */
+export interface PendingRules {
+  /** Damage multiplier against this player (vengeance, a joint strike, Malice). */
+  boost?: (targetId: string) => number;
+  /** An ally: area and duo cards pass over them. */
+  spareId?: string;
+  /** Changes that come from no card: the knife, parting in peace. */
+  extra?: readonly { playerId: string; type: EffectType; value: number }[];
+}
+
 /**
  * What the caster's selected cards would add to every player's forecast if
  * sealed now. Keyed by PlayerState.id. Index 0 = this rite (ticks 0 + 1).
@@ -149,18 +159,23 @@ export function forecastPending(
   plays: readonly PendingPlay[],
   caster: PlayerState | undefined,
   players: readonly PlayerState[],
-  steps = 4
+  steps = 4,
+  rules: PendingRules = {}
 ): Record<string, ForecastStep[]> {
   const out: Record<string, ForecastStep[]> = {};
   if (!caster) return out;
   const stepsFor = (id: string) => (out[id] ??= emptySteps(steps));
 
+  for (const { playerId, type, value } of rules.extra ?? []) if (value) add(stepsFor(playerId)[0], type, value);
+  const unallied = rules.spareId ? players.filter((p) => p.id !== rules.spareId) : players;
+
   for (const { card, targetPlayerId } of plays) {
     for (const effect of card.effects) {
       if (!movesHp(effect.type)) continue;
-      const ticks = effectTicks(effect, card.compoundPattern);
-      const targets = resolveEffectTargets(effect, caster, players, targetPlayerId);
+      const targets = resolveEffectTargets(effect, caster, effect.targetMode === "single" ? players : unallied, targetPlayerId);
       for (const target of targets) {
+        const boost = effect.type === "damage" && target.id !== caster.id ? rules.boost?.(target.id) ?? 1 : 1;
+        const ticks = effectTicks(boost === 1 ? effect : { ...effect, baseValue: Math.round(effect.baseValue * boost) }, card.compoundPattern);
         for (let k = 0; k < steps; k++) {
           // step 0 takes ticks 0 and 1; step k takes tick k + 1
           const value = k === 0 ? ticks[0] + (ticks[1] ?? 0) : ticks[k + 1] ?? 0;

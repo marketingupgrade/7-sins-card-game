@@ -24,6 +24,9 @@ export const SFX_URLS = {
   energy_drain: "/sfx/energy_drain.mp3",
   sword_swing: "/sfx/sword_swing.mp3",
   teleport_in: "/sfx/teleport_in.mp3",
+  // Made for this game: a blade drawn, and the one that lands.
+  knife_draw: "/sfx/knife_draw.mp3",
+  backstab: "/sfx/backstab.mp3",
 } as const;
 
 // Painterly icons ship with the site (client/public/icons): the CDN they used to

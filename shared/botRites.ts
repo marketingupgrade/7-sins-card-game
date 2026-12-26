@@ -7,7 +7,7 @@ import { getCardById } from "./cardData";
 import { MAX_ENERGY, getCompoundTickValue, type CardDefinition } from "./gameTypes";
 import { curseFromRow, curseRemaining, severSaves, severTarget, stokeAdds, stokeTarget, type OfferingChoice, type OfferingMode } from "./offering";
 import { DEBT_LIMIT, VOW_LONG_BURN_RITES, allianceStack, canPact, isMarkerRow, ritesAllied, seatExtrasFromRows, type SeatExtras, type VowId } from "./riteRules";
-import { fuelFor, openVowChoices } from "./riteEngine";
+import { aimsDamageAt, fuelFor, openVowChoices } from "./riteEngine";
 
 export type BotTemper = "aggressive" | "defensive" | "opportunistic" | "balanced";
 
@@ -55,8 +55,13 @@ const VOW_TASTE: Record<BotTemper, VowId[]> = {
 };
 
 const BETRAY_CHANCE: Record<BotTemper, number> = { aggressive: 0.6, opportunistic: 0.5, balanced: 0.25, defensive: 0.1 };
-/** One rite before the end a phantom strikes this much less often: enough that nobody can count on the last rite. */
-const EARLY_STAB = 0.35;
+/** The bigger the stack, the harder it is to resist: how much of that chance applies after 0, 1, 2 … rites allied. */
+const TEMPTATION: readonly number[] = [0, 0, 0.05, 0.15, 0.35, 0.6, 1];
+/** How often a phantom that does not strike ends the alliance in peace, once three rites have passed. */
+const PART_CHANCE: Record<BotTemper, number> = { aggressive: 0.04, opportunistic: 0.08, balanced: 0.12, defensive: 0.2 };
+const PART_FROM = 3;
+/** How often a phantom aims where its ally already aims. */
+const FOLLOW_CHANCE = 0.7;
 
 export interface BotRitePlan {
   /** A vow to swear before sealing. */
@@ -70,6 +75,10 @@ export interface BotRitePlan {
   spare: string | null;
   /** player_id of an ally the bot backstabs this rite. */
   betray: string | null;
+  /** The bot ends its alliance in peace this rite. */
+  part: boolean;
+  /** player_id of the rival its ally already aims damage at: strike together. */
+  follow: string | null;
   /** A card to play on credit, sealed before anything else. */
   borrowFor: string | null;
 }
@@ -94,7 +103,7 @@ export function planBotRite(args: {
   const rivals = alive.filter((p) => p.id !== bot.id);
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   const mine: SeatExtras = seats[bot.id];
-  const plan: BotRitePlan = { vow: null, offering: null, fuel: 0, pactWith: null, spare: null, betray: null, borrowFor: null };
+  const plan: BotRitePlan = { vow: null, offering: null, fuel: 0, pactWith: null, spare: null, betray: null, part: false, follow: null, borrowFor: null };
   if (rivals.length === 0) return plan;
   // A game that began as a duel, not the last two of a larger table.
   const restraint = players.length === 2 ? BOT_DUEL_RESTRAINT : 1;
@@ -149,17 +158,20 @@ export function planBotRite(args: {
   if (mine.pact) {
     const partner = alive.find((p) => p.id === mine.pact!.partnerId);
     if (partner) {
-      const lastRite = round >= mine.pact.untilRound;
       const held = ritesAllied(mine.pact, round);
       const lethal = held > 0 && allianceStack(held) >= partner.current_hp;
       const tempting = partner.id === hpLeader.id || partner.current_hp / Math.max(1, partner.max_hp ?? 1) < 0.3;
-      const nerve = lethal ? Math.max(0.6, BETRAY_CHANCE[temper])
-        : !tempting ? 0
-        : lastRite ? BETRAY_CHANCE[temper]
-        : round === mine.pact.untilRound - 1 ? BETRAY_CHANCE[temper] * EARLY_STAB
-        : 0;
+      const pull = BETRAY_CHANCE[temper] * TEMPTATION[Math.min(held, TEMPTATION.length - 1)];
+      const nerve = lethal ? Math.max(0.6, BETRAY_CHANCE[temper]) : tempting ? pull : pull * 0.4;
       if (nerve > 0 && rivals.length >= 2 && random() < nerve) plan.betray = partner.player_id;
-      else if (rivals.length >= 2) plan.spare = partner.player_id;
+      else if (rivals.length >= 2) {
+        plan.spare = partner.player_id;
+        // Hurt, the heal is worth more than a bigger stack.
+        plan.part = held >= PART_FROM && round < mine.pact.untilRound && random() < PART_CHANCE[temper] * (hpShare < 0.4 ? 2 : 1);
+        const sealed: any[] = Array.isArray(partner.locked_cards) ? partner.locked_cards : [];
+        const aim = sealed.find((play) => rivals.some((r) => r.id !== partner.id && aimsDamageAt(play, r.player_id)));
+        if (aim && random() < FOLLOW_CHANCE) plan.follow = aim.targetPlayerId;
+      }
     }
   } else if (!mine.oathbreaker && alive.length > 2) {
     const asking = mine.pactOffersFrom

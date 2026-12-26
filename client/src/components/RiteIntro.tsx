@@ -25,7 +25,7 @@ import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import { isIntroSeen, markIntroSeen } from "@/lib/guideStore";
 import type { RitePhase } from "@/lib/riteFlow";
-import { HONOUR_HEAL, PACT_RITES, STACK_STEPS, backstabDrain } from "@shared/riteRules";
+import { PACT_RITES, STACK_STEPS, backstabDrain, honourHeal } from "@shared/riteRules";
 import CompoundBars from "./CompoundBars";
 import EffectRune from "./EffectRune";
 import Icon from "./Icon";
@@ -317,17 +317,17 @@ function StepAlly() {
   const last = held >= PACT_RITES;
   const line =
     end === "knife"
-      ? `You take the stack: they lose ${stack} HP and you drain ${backstabDrain(stack)}. No one will ever ally with you again this game.`
+      ? `You take the stack: they lose ${stack} HP and you drain ${backstabDrain(stack)}. No one will ally with you again, and they hit you harder every rite.`
       : end === "faith"
-        ? `You both kept faith to the end. You both heal ${HONOUR_HEAL} HP, and your name stays clean.`
-        : `Rite ${held} together. Either of you could take ${stack} right now. So could they.`;
-  const act = (next: () => void, label: string, icon: "pact" | "betrayal") => (
+        ? `You part in peace. You both heal ${honourHeal(held)} HP, and your name stays clean.`
+        : `Rite ${held} together. You could take ${stack} right now. So could they. Hold, and it grows.`;
+  const act = (next: () => void, label: string, icon: "hourglass" | "pact" | "betrayal") => (
     <button
       type="button"
       onClick={next}
       data-intro-action={icon}
       className="flex-1 min-h-[52px] rounded-lg flex items-center justify-center gap-2 px-2 text-sm font-black"
-      style={{ fontFamily: "var(--font-heading)", background: icon === "pact" ? "oklch(0.8 0.14 85 / 0.14)" : "oklch(0.62 0.22 25 / 0.2)", border: `1.5px solid ${icon === "pact" ? "oklch(0.8 0.14 85 / 0.6)" : "oklch(0.62 0.22 25 / 0.7)"}`, color: icon === "pact" ? GOLD : "oklch(0.85 0.12 30)" }}
+      style={{ fontFamily: "var(--font-heading)", background: icon !== "betrayal" ? "oklch(0.8 0.14 85 / 0.14)" : "oklch(0.62 0.22 25 / 0.2)", border: `1.5px solid ${icon !== "betrayal" ? "oklch(0.8 0.14 85 / 0.6)" : "oklch(0.62 0.22 25 / 0.7)"}`, color: icon !== "betrayal" ? GOLD : "oklch(0.85 0.12 30)" }}
     >
       <Icon name={icon} size={24} />
       {label}
@@ -336,16 +336,17 @@ function StepAlly() {
   return (
     <div className="space-y-3">
       <div className="rounded-xl p-4 flex flex-col items-center" style={{ background: "oklch(1 0 0 / 0.04)" }}>
-        <EffectRune sin="wrath" size="md" live icon={end === "knife" ? "betrayal" : "pact"}>{end === "knife" ? "Backstab" : end === "faith" ? "Faith kept" : `Stack ${stack}`}</EffectRune>
-        <CompoundBars className="mt-3" values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="wrath" live lit={held} size="lg" height={64} colWidth={58} barWidth={40} />
+        <EffectRune sin="wrath" size="md" live icon={end === "knife" ? "betrayal" : "pact"}>{end === "knife" ? "Backstab" : end === "faith" ? `+${honourHeal(held)} HP each` : `Stack ${stack}`}</EffectRune>
+        <CompoundBars className="mt-3" values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="wrath" live lit={held} size="lg" height={64} colWidth={44} barWidth={32} />
       </div>
       <p className="text-[15px] leading-snug text-foreground/85 min-h-[63px]" aria-live="polite">{line}</p>
       <div className="flex gap-2">
         {end
           ? act(() => { setEnd(null); setHeld(1); }, "Try the other way", "pact")
           : <>
-              {act(() => (last ? setEnd("faith") : setHeld(held + 1)), last ? "Keep faith" : "Another rite", "pact")}
-              {act(() => setEnd("knife"), `Backstab ${stack}`, "betrayal")}
+              {!last && act(() => setHeld(held + 1), "Hold", "hourglass")}
+              {act(() => setEnd("faith"), `Part +${honourHeal(held)}`, "pact")}
+              {act(() => setEnd("knife"), `Stab ${stack}`, "betrayal")}
             </>}
       </div>
       <p className="text-xs leading-snug text-foreground/50">

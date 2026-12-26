@@ -29,7 +29,10 @@ type GameSoundEvent =
   | "ui_click"
   | "game_start"
   | "teleport"
-  | "epic_reveal";
+  | "epic_reveal"
+  | "knife_draw"
+  | "backstab"
+  | "faith_kept";
 
 // Map game events to SFX file names (only valid SfxName keys from SFX_URLS)
 const EVENT_TO_SFX: Record<GameSoundEvent, SfxName> = {
@@ -53,6 +56,9 @@ const EVENT_TO_SFX: Record<GameSoundEvent, SfxName> = {
   game_start: "shuffle",
   teleport: "teleport_in",
   epic_reveal: "fire_launch",
+  knife_draw: "knife_draw",
+  backstab: "backstab",
+  faith_kept: "heal_chime",
 };
 
 // Sin-specific damage SFX — maps sin name to the best matching audio SFX
@@ -133,6 +139,8 @@ class SoundEngine {
       "fire_launch",
       "electric_hit",
       "dark_magic",
+      "knife_draw",
+      "backstab",
     ];
 
     for (const name of prioritySounds) {

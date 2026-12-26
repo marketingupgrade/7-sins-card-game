@@ -91,14 +91,16 @@ const CHANGELOG: PatchNote[] = [
     summary:
       "Alliances are a compound effect now: two rivals share one stack that grows every rite, and either of them can take it. Plus an icon set of our own, and a board that says what every choice gives you.",
     changes: [
-      { category: "breaking", text: "Pacts are now Alliances. They last 4 rites and no longer pay corruption. Instead the two of you share a stack: 10, 20, 40, 70. Keep faith to the end and you both heal 25 HP." },
-      { category: "breaking", text: "Backstab: take the whole stack in any rite. It goes straight through ward, and you drain half. You are a Traitor from then on: nobody allies with you, and the one you stabbed hits you 25% harder. This replaces the +50% betrayal card." },
+      { category: "breaking", text: "Pacts are now Alliances. They no longer pay corruption. Instead the two of you share a stack that compounds for up to 6 rites: 10, 20, 40, 70, 120, 200." },
+      { category: "breaking", text: "Backstab: take the whole stack in any rite. It goes straight through ward, and you drain half. You are a Traitor from then on: nobody allies with you, and the one you stabbed hits you 25% harder, plus 10% more every rite. This replaces the +50% betrayal card." },
+      { category: "feature", text: "Part in peace: either ally can end it in any rite. You both heal, from 4 HP after one rite to 70 after six." },
+      { category: "feature", text: "Strike together: you see who your ally aims at once they have sealed. Aim a damage card at the same rival and you both hit 25% harder." },
       { category: "balance", text: "Standing alone pays: while others are allied, whoever has no ally gains +1 corruption every rite." },
       { category: "feature", text: "The stack you share is on the board between you and your rivals, and every alliance made, kept or broken is shown to the whole table." },
       { category: "feature", text: "Our own icons: eighty glyphs drawn for this game, on every card, effect, button and menu." },
       { category: "feature", text: "Sacrifice, Vow and Alliance show what you get as a glowing word in your sin's colour." },
       { category: "feature", text: "A cleaner lobby, a menu instead of loose buttons on phones, and a fifth lesson in the intro: trust." },
-      { category: "balance", text: "Phantoms ally and backstab by temperament. They mostly wait for the last rite, sometimes strike one early, and usually take a stack that kills." },
+      { category: "balance", text: "Phantoms ally and backstab by temperament. The bigger the stack, the harder it is for them to resist. Some part in peace, and most follow your aim." },
     ],
   },
   {

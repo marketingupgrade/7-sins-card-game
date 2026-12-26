@@ -105,6 +105,17 @@ describe("forecastPending", () => {
   const b = player("b");
   const c = player("c", 100);
 
+  it("counts what an alliance does: harder on a shared victim, past the ally, and the knife itself", () => {
+    const [a, b, c, d] = ["a", "b", "c", "d"].map((id) => player(id));
+    const hit = card({ effects: [{ type: "damage", baseValue: 8, duration: 1, targetMode: "single" }] });
+    const f = forecastPending([{ card: hit, targetPlayerId: "c" }], a, [a, b, c, d], 1, { boost: (id) => (id === "c" ? 1.25 : 1) });
+    expect(f.c[0].net).toBe(-10);
+    const wide = card({ effects: [{ type: "damage", baseValue: 5, duration: 1, targetMode: "aoe" }] });
+    const spared = forecastPending([{ card: wide }], a, [a, b, c, d], 1, { spareId: "b", extra: [{ playerId: "a", type: "heal_gain", value: 20 }] });
+    expect(Object.keys(spared).sort()).toEqual(["a", "c", "d"]);
+    expect(spared.a[0].net).toBe(20);
+  });
+
   it("lands ticks 0 and 1 in the rite the card is played", () => {
     const f = forecastPending([{ card: card({}), targetPlayerId: "b" }], a, [a, b], 4);
     // 5 + 10 now, then 20, then 40

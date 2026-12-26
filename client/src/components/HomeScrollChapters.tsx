@@ -53,7 +53,7 @@ import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import type { SinType } from "@shared/gameTypes";
 import { SinCrest } from "@/components/SinCrest";
 import CompoundBars from "@/components/CompoundBars";
-import { HONOUR_HEAL, STACK_STEPS } from "@shared/riteRules";
+import { HEAL_STEPS, STACK_STEPS } from "@shared/riteRules";
 import Icon from "@/components/Icon";
 
 // ─── Brand-book palette + selling pitches ───────────────────────────────────
@@ -1362,17 +1362,17 @@ function ChapterTrust() {
         </p>
         <div className="flex items-center justify-center gap-2 sm:gap-12">
           <TrustFace sin="envy" name="You" />
-          {([["sm:hidden", 32, 26], ["hidden sm:block", 42, 32]] as const).map(([show, col, bar]) => (
+          {([["sm:hidden", 27, 21], ["hidden sm:block", 46, 36]] as const).map(([show, col, bar]) => (
             <div key={show} className={show}>
-              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="envy" size="lg" height={92} colWidth={col} barWidth={bar} />
+              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `${i + 1}`)} sin="envy" size="lg" height={92} colWidth={col} barWidth={bar} />
             </div>
           ))}
           <TrustFace sin="greed" name="Your ally" />
         </div>
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
           {([
-            { icon: "pact", tint: "#d4a854", title: "Keep faith", line: `Hold for all ${STACK_STEPS.length} rites and you both heal ${HONOUR_HEAL} HP.` },
-            { icon: "betrayal", tint: "#ef4444", title: "Backstab", line: `Take up to ${STACK_STEPS[STACK_STEPS.length - 1]} HP off them, straight through ward, and drain half. The whole table sees it. You are a Traitor from then on.` },
+            { icon: "pact", tint: "#d4a854", title: "Part in peace", line: `End it whenever you like. The longer you held, the more you both heal: up to ${HEAL_STEPS[HEAL_STEPS.length - 1]} HP. Until then, aim at the same rival and you both hit harder.` },
+            { icon: "betrayal", tint: "#ef4444", title: "Backstab", line: `Take up to ${STACK_STEPS[STACK_STEPS.length - 1]} HP off them, straight through ward, and drain half. The whole table sees it. You are a Traitor from then on, and their vengeance compounds too.` },
           ] as const).map((way) => (
             <div key={way.title} className="flex items-start gap-4 rounded-xl p-5" style={{ background: `linear-gradient(135deg, ${way.tint}1f, transparent)`, border: `1px solid ${way.tint}55` }}>
               <Icon name={way.icon} size={48} glow={way.tint} style={{ color: way.tint }} />

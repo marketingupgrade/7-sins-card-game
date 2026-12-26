@@ -18,7 +18,7 @@ import type { CardDefinition } from "../shared/gameTypes";
 import { curseRemaining, severSaves, severTarget, stokeAdds, stokeTarget, type Curse } from "../shared/offering";
 import {
   GRUDGE_MULT,
-  HONOUR_HEAL,
+  HEAL_STEPS, JOINT_MULT, vengeanceMult,
   STACK_STEPS,
   allianceStack,
   DEBT_BLEED,
@@ -216,10 +216,10 @@ describe("alliance and backstab", () => {
     for (const s of ["a", "b", "c", "d"] as const) Object.assign(row(s), { hand: [], deck: [], current_hp: 200, max_hp: 333, chosen_sin: null });
   };
 
-  it("compounds: 10, 20, 40, 70, and no further", () => {
-    expect([0, 1, 2, 3, 4, 9].map(allianceStack)).toEqual([0, 10, 20, 40, 70, 70]);
-    expect(STACK_STEPS).toEqual([10, 20, 40, 70]);
-    expect(HONOUR_HEAL).toBe(25);
+  it("compounds: 10, 20, 40, 70, 120, 200, and no further", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 9].map(allianceStack)).toEqual([0, 10, 20, 40, 70, 120, 200, 200]);
+    expect(STACK_STEPS).toEqual([10, 20, 40, 70, 120, 200]);
+    expect(HEAL_STEPS).toEqual([4, 7, 14, 25, 42, 70]);
   });
 
   it("starts when both ask in the same rite; whoever stands alone gains corruption", async () => {
@@ -257,7 +257,7 @@ describe("alliance and backstab", () => {
     expect(row("c").current_hp).toBeLessThan(hp.c);
   });
 
-  it.each([[0, 10], [1, 20], [2, 40], [3, 70]])("a backstab after %i quiet rites takes a stack of %i", async (rites, stack) => {
+  it.each([[0, 10], [1, 20], [2, 40], [3, 70], [4, 120]])("a backstab after %i quiet rites takes a stack of %i", async (rites, stack) => {
     quiet();
     await allied(rites);
     const hp = { a: row("a").current_hp, b: row("b").current_hp };
@@ -315,21 +315,80 @@ describe("alliance and backstab", () => {
     }
   });
 
+  it("vengeance compounds: harder every rite, up to double", async () => {
+    expect([1, 2, 3, 8, 9, 20].map(vengeanceMult).map((m) => +m.toFixed(2))).toEqual([1.25, 1.35, 1.45, 1.95, 2, 2]);
+    quiet();
+    await allied();
+    await rite({ a: stab });
+    await rite();
+    await rite();
+    const card = strike(2);
+    Object.assign(row("b"), { hand: [card.id], current_energy: 7 });
+    await rite({ b: [{ cardId: card.id, targetPlayerId: pid("a") }] });
+    const stored = effects().find((e) => e.card_id === card.id && e.target_player_id === row("a").id);
+    expect(stored?.base_value).toBe(Math.round(card.effects[0].baseValue * vengeanceMult(3)));
+  });
+
+  it("either ally can part in peace: both heal by how long they held, and both are free again", async () => {
+    quiet();
+    await allied(2);
+    const hp = { a: row("a").current_hp, b: row("b").current_hp };
+    await rite({ b: { cards: [], extras: { part: true } } });
+    expect(row("a").current_hp).toBe(hp.a + HEAL_STEPS[2]);
+    expect(row("b").current_hp).toBe(hp.b + HEAL_STEPS[2]);
+    expect(marker(PACT_MARK, "a")).toBeUndefined();
+    expect(marker(PACT_MARK, "b")).toBeUndefined();
+    expect(marker(OATHBREAKER_MARK, "b")).toBeUndefined();
+    await rite({ a: ask("a", "c"), c: ask("c", "a") });
+    expect(marker(PACT_MARK, "a")).toBeDefined();
+  });
+
+  it("a knife beats a handshake", async () => {
+    quiet();
+    await allied(2);
+    const hp = { a: row("a").current_hp, b: row("b").current_hp };
+    await rite({ a: { cards: [], extras: { part: true } }, b: stab });
+    expect(row("a").current_hp).toBe(hp.a - 40);
+    expect(row("b").current_hp).toBe(hp.b + 20);
+    expect(marker(OATHBREAKER_MARK, "b")).toBeDefined();
+  });
+
+  it("allies who aim at the same rival both hit harder; aiming apart they do not", async () => {
+    quiet();
+    await allied();
+    const card = strike(2);
+    const base = card.effects[0].baseValue;
+    const aim = (to: Seat) => [{ cardId: card.id, targetPlayerId: pid(to) }];
+    const arm = () => { for (const s of ["a", "b", "d"] as const) Object.assign(row(s), { hand: [card.id], current_energy: 7 }); };
+    const landed = (by: Seat, on: Seat) => effects().filter((e) => e.card_id === card.id && e.source_player_id === row(by).id && e.target_player_id === row(on).id).map((e) => e.base_value);
+    arm();
+    await rite({ a: aim("c"), b: aim("d") });
+    expect(landed("a", "c")).toEqual([base]);
+    arm();
+    await rite({ a: aim("d"), b: aim("c"), d: aim("c") });
+    expect(landed("d", "c")).toEqual([base]);
+    arm();
+    await rite({ a: aim("c"), b: aim("c") });
+    expect(landed("a", "c")).toContain(Math.round(base * JOINT_MULT));
+    expect(landed("b", "c")).toContain(Math.round(base * JOINT_MULT));
+  });
+
   it("kept to the end, it heals both and leaves no mark", async () => {
     quiet();
-    await allied(3);
+    await allied(5);
     const hp = { a: row("a").current_hp, b: row("b").current_hp, c: row("c").current_hp };
     expect(marker(PACT_MARK, "a")).toBeDefined();
     await rite();
     expect(marker(PACT_MARK, "a")).toBeUndefined();
-    expect(row("a").current_hp).toBe(hp.a + HONOUR_HEAL);
-    expect(row("b").current_hp).toBe(hp.b + HONOUR_HEAL);
+    expect(row("a").current_hp).toBe(hp.a + HEAL_STEPS[5]);
+    expect(row("b").current_hp).toBe(hp.b + HEAL_STEPS[5]);
     expect(row("c").current_hp).toBe(hp.c);
     expect(marker(OATHBREAKER_MARK, "a")).toBeUndefined();
   });
 
   it("cannot backstab without an ally", async () => {
     await expect(lockInCards(GAME, pid("a"), [], { backstab: true })).rejects.toThrow(/no ally/i);
+    await expect(lockInCards(GAME, pid("a"), [], { part: true })).rejects.toThrow(/no ally/i);
   });
 });
 

@@ -78,11 +78,11 @@ import GameMenu from "@/components/GameMenu";
 import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
 import RiteTray, { type TraySheet } from "@/components/RiteTray";
-import { backstabLine, debtLine, extrasLine, extrasOf, notesForRite, offeringOptions, pactStanding, riteNotes, spendView, type RiteNote } from "@/lib/riteView";
+import { allyOf, backstabLine, debtLine, extrasLine, extrasOf, notesForRite, offeringOptions, pactStanding, pendingRules, riteNotes, spendView, type RiteNote } from "@/lib/riteView";
 import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
 import type { OfferingChoice } from "@shared/offering";
 import { selectionSeconds, type VowId } from "@shared/riteRules";
-import { openVowChoices } from "@shared/riteEngine";
+import { aimsDamageAt, openVowChoices } from "@shared/riteEngine";
 import CardHoverPreview from "@/components/CardHoverPreview";
 const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 const BattleLog = lazy(() => import("@/components/BattleLog"));
@@ -130,7 +130,10 @@ export default function GameBoard() {
   // Sealed with the cards: a card given to the void, an ally asked for, a knife drawn.
   const [offering, setOffering] = useState<OfferingChoice | null>(null);
   const [pactWith, setPactWith] = useState<string | null>(null);
-  const [backstab, setBackstab] = useState(false);
+  // Allied, each rite: hold, part in peace, or take the stack. One at a time.
+  const [ending, setEnding] = useState<null | "part" | "backstab">(null);
+  const backstab = ending === "backstab";
+  const part = ending === "part";
   const [traySheet, setTraySheet] = useState<TraySheet>(null);
   const [showBalanceSheet, setShowBalanceSheet] = useState(false);
 
@@ -454,7 +457,7 @@ export default function GameBoard() {
       setSelectedCards([]);
       setOffering(null);
       setPactWith(null);
-      setBackstab(false);
+      setEnding(null);
       setTraySheet(null);
       // Reset turn timer
       setTurnTimerActive(false);
@@ -741,6 +744,12 @@ export default function GameBoard() {
     return myCards.some((c) => c.cost <= spendable);
   }, [myCards, spendable]);
 
+  // The rivals your picks put damage on, for striking together with an ally.
+  const myAims = useMemo(() => {
+    const plays = selectedCards.length > 0 ? selectedCards : myPlayer?.lockedCards ?? [];
+    return (gameState?.players ?? []).filter((p) => plays.some((play) => aimsDamageAt(play, p.id))).map((p) => p.id);
+  }, [selectedCards, myPlayer?.lockedCards, gameState?.players]);
+
   // ── Compound forecast: what the current selection would stack on everyone ──
   const pendingByPlayer = useMemo(
     () => {
@@ -760,10 +769,11 @@ export default function GameBoard() {
         }),
         myPlayer,
         gameState?.players ?? [],
-        FORECAST_STEPS
+        FORECAST_STEPS,
+        myPlayer && !isShowingResolution ? pendingRules(myPlayer, gameState?.players ?? [], gameState?.currentRound ?? 1, myAims, ending) : undefined
       );
     },
-    [selectedCards, myPlayer, gameState?.players, isShowingResolution]
+    [selectedCards, myPlayer, gameState?.players, gameState?.currentRound, isShowingResolution, myAims, ending]
   );
   // One bar scale for every panel, so the tallest bar on the table is the
   // player in the most trouble.
@@ -807,11 +817,11 @@ export default function GameBoard() {
       energy: myPlayer?.currentEnergy ?? 0,
       energyLeft: energyRemaining,
       borrowing: spend.borrowing,
-      extrasReady: !!offering || !!pactWith || backstab,
+      extrasReady: !!offering || !!pactWith || !!ending,
       waitingOn: alivePlayers.filter((p) => p.id !== playerId && !p.hasLockedIn).map((p) => p.username),
       manyFoes: alivePlayers.length > 2,
     }),
-    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, spend.borrowing, offering, pactWith, backstab, alivePlayers, playerId]
+    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, spend.borrowing, offering, pactWith, ending, alivePlayers, playerId]
   );
   const prompt = useMemo(() => promptFor(promptContext), [promptContext]);
 
@@ -870,6 +880,11 @@ export default function GameBoard() {
     return turnsOn ? backstabLine(ally.username, standing.stack) : null;
   }, [myPlayer, gameState, selectedCards, backstab]);
 
+  const parting = (() => {
+    const ally = part ? allyOf(myPlayer, gameState?.players ?? []) : undefined;
+    const standing = ally && myPlayer ? pactStanding(myPlayer, ally, gameState!.players, gameState!.currentRound) : null;
+    return ally && standing?.kind === "partner" ? { name: ally.username, heal: standing.heal } : null;
+  })();
   // Phones show one line of guidance at a time: the most pressing one.
   const lastPicked = selectedCards.length ? CARD_MAP[selectedCards[selectedCards.length - 1].cardId] : undefined;
   const phoneLine = ((): PromptLine => {
@@ -881,7 +896,7 @@ export default function GameBoard() {
     if (lastPicked) return { text: orderedEffects(lastPicked).map((e) => effectSentence(e, lastPicked.compoundPattern)).join(" "), tone: "card", rune: { sin: lastPicked.sin, text: effectRune(orderedEffects(lastPicked)[0], lastPicked.compoundPattern) } };
     if (debt) return { text: debt, tone: "cost" };
     const given = offering && myPlayer ? offeringOptions(myPlayer, gameState?.players ?? [], gameState?.activeEffects ?? []).find((o) => o.mode === offering.mode) : undefined;
-    const extras = extrasLine(offering ? CARD_MAP[offering.cardId]?.name : undefined, given?.buys, gameState?.players.find((p) => p.id === pactWith)?.username);
+    const extras = extrasLine(offering ? CARD_MAP[offering.cardId]?.name : undefined, given?.buys, gameState?.players.find((p) => p.id === pactWith)?.username, parting);
     if (extras) return { text: extras, tone: "plain", rune: given ? { sin: myPlayer?.chosenSin, text: given.rune } : undefined };
     if (tip) return { text: tip.text, tone: "tip" };
     if (gameState?.aiWhisperer && aiWhisper) return { text: `“${aiWhisper}”`, tone: "plain" };
@@ -997,7 +1012,8 @@ export default function GameBoard() {
   const moment = moments[0] ?? null;
   useEffect(() => {
     if (!moment?.moment) return;
-    soundEngine.play("dark_magic");
+    const { kind } = moment.moment;
+    soundEngine.play(kind === "backstab" ? "backstab" : kind === "honoured" ? "faith_kept" : kind === "joint" ? "damage_generic" : "dark_magic");
     const timer = setTimeout(() => setMoments((queue) => queue.slice(1)), MOMENT_MS[moment.moment.kind]);
     return () => clearTimeout(timer);
   }, [moment]);
@@ -1022,7 +1038,7 @@ export default function GameBoard() {
       soundEngine.play("card_play");
 
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith, backstab });
+      const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith, backstab, part });
       // The last seal resolves the whole rite before it returns. If the board
       // has already moved to the next rite by then, this seal is history:
       // marking it now would leave the new rite stuck on "Sealed".
@@ -1042,14 +1058,14 @@ export default function GameBoard() {
       // The engine says why in plain words (a curse ended, a pact closed, the cost).
       const why = typeof err?.message === "string" && err.message.length < 90 ? err.message : "";
       addMessage(why ? `${why}. Change your seal and try again.` : "Even sin has rules, mortal. Try again.", "info");
-      if (why) { setOffering(null); setPactWith(null); setBackstab(false); }
+      if (why) { setOffering(null); setPactWith(null); setEnding(null); }
       // Usually means our view is stale (the round moved on without us) —
       // resync so the board shows the real phase instead of a dead button.
       refetch();
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, selectedCards, offering, pactWith, backstab, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
+  }, [gameId, playerId, selectedCards, offering, pactWith, backstab, part, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   const handlePassLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -1058,7 +1074,7 @@ export default function GameBoard() {
       soundEngine.play("turn_pass");
       // Abstaining plays no cards; an offering or a pact asked for is still sealed.
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, [], { offering, pactWith, backstab });
+      const result = await lockInCards(gameId, playerId, [], { offering, pactWith, backstab, part });
       if (roundRef.current === round) setHasLockedIn(true);
       setTraySheet(null);
       addMessage("Choosing to do nothing? Bold strategy.", "action");
@@ -1075,7 +1091,7 @@ export default function GameBoard() {
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
+  }, [gameId, playerId, offering, pactWith, backstab, part, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   // Keep refs in sync for turn timer auto-lock
   useEffect(() => {
@@ -1163,7 +1179,9 @@ export default function GameBoard() {
       pactWith={pactWith}
       onPactWith={setPactWith}
       backstab={backstab}
-      onBackstab={setBackstab}
+      onBackstab={(on) => { if (on) soundEngine.play("knife_draw"); setEnding(on ? "backstab" : null); }}
+      part={part}
+      onPart={(on) => setEnding(on ? "part" : null)}
       spend={spend}
       warning={betrayalWarning}
       sheet={traySheet}
@@ -1366,7 +1384,7 @@ export default function GameBoard() {
                 />
               ))}
             </div>
-            {myPlayer && <AllianceBand me={myPlayer} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} />}
+            {myPlayer && <AllianceBand me={myPlayer} players={gameState.players} round={displayRound} myAims={myAims} onOpen={() => setTraySheet({ kind: "pact" })} />}
             {myPlayer && (
               <div data-tutorial="player-panel">
                 <PlayerHud
@@ -1393,7 +1411,7 @@ export default function GameBoard() {
             const me = fighter!.id === myPlayer?.id;
             return (
               <div key={fighter!.id} data-tutorial={me ? "player-panel" : undefined} className={`shrink-0 ${me && !sideBySide ? "mt-auto" : ""}`}>
-                {me && <AllianceBand me={fighter!} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} dense={phoneSize === "s"} className={phoneSize === "s" ? "mb-1" : "mb-1.5"} />}
+                {me && <AllianceBand me={fighter!} players={gameState.players} round={displayRound} myAims={myAims} onOpen={() => setTraySheet({ kind: "pact" })} dense={phoneSize === "s"} className={phoneSize === "s" ? "mb-1" : "mb-1.5"} />}
                 <MobilePlayerBar
                   player={shown(fighter!)}
                   spot={spotFor(fighter!)}
@@ -1451,7 +1469,7 @@ export default function GameBoard() {
           onHideTips={hideTips}
           timer={isMyTurn && turnTimerActive && !hasLockedIn ? { seconds: turnTimerSeconds, total: configuredTimer } : null}
           canAct={isMyTurn}
-          canSeal={(selectedCards.length > 0 || !!offering || !!pactWith || backstab) && !needsTargetPick}
+          canSeal={(selectedCards.length > 0 || !!offering || !!pactWith || !!ending) && !needsTargetPick}
           nudgeAbstain={!canAffordAnyCard && selectedCards.length === 0}
           busy={isLockingIn}
           onSeal={handleLockIn}
@@ -1606,7 +1624,7 @@ export default function GameBoard() {
             {riteTray}
             <PhoneActions
               state={isMyTurn ? "pick" : phase === "sealed" ? "sealed" : "idle"}
-              hasPick={selectedCards.length > 0 || !!offering || !!pactWith || backstab}
+              hasPick={selectedCards.length > 0 || !!offering || !!pactWith || !!ending}
               needsTarget={needsTargetPick}
               busy={isLockingIn}
               onSeal={handleLockIn}

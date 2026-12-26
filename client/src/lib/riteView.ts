@@ -3,6 +3,8 @@
  * Pure, so the numbers and the words are tested without a browser.
  */
 
+import { aimsDamageAt } from "@shared/riteEngine";
+import type { PendingRules } from "./compound";
 import { CARD_MAP } from "@shared/cardData";
 import { MAX_ENERGY, type ActiveEffect, type PlayerState } from "@shared/gameTypes";
 import {
@@ -20,7 +22,11 @@ import {
   VOW_KINDLING_FUEL,
   VOWS,
   VOW_LONG_BURN_RITES,
-  HONOUR_HEAL,
+  JOINT_MULT,
+  PACT_RITES,
+  VOW_MALICE_MULT,
+  honourHeal,
+  vengeanceMult,
   allianceStack,
   backstabDrain,
   canPact,
@@ -169,7 +175,7 @@ export function debtLine(view: SpendView, owedNow: number): string | null {
 }
 
 export type PactStanding =
-  | { kind: "partner"; ritesLeft: number; held: number; stack: number }
+  | { kind: "partner"; ritesLeft: number; held: number; stack: number; heal: number }
   | { kind: "theyAsk" }
   | { kind: "youAsked" }
   | { kind: "open" }
@@ -181,7 +187,7 @@ export function pactStanding(me: PlayerState, rival: PlayerState, players: reado
   const theirs = extrasOf(rival);
   if (mine.pact?.partnerId === rival.gamePlayerId) {
     const held = ritesAllied(mine.pact, round);
-    return { kind: "partner", ritesLeft: Math.max(0, mine.pact.untilRound - round + 1), held, stack: allianceStack(held) };
+    return { kind: "partner", ritesLeft: Math.max(0, mine.pact.untilRound - round + 1), held, stack: allianceStack(held), heal: honourHeal(held) };
   }
   if (mine.oathbreaker) return { kind: "closed", why: "You are a Traitor. No one will ally with you again." };
   if (theirs.oathbreaker) return { kind: "closed", why: "A Traitor. No alliance." };
@@ -194,11 +200,69 @@ export function pactStanding(me: PlayerState, rival: PlayerState, players: reado
   return { kind: "open" };
 }
 
+/** "+25%": what two allies gain by aiming at the same rival. */
+export const JOINT_LABEL = `+${Math.round((JOINT_MULT - 1) * 100)}%`;
+
+/** The seat you are allied with, if any. */
+export function allyOf(me: PlayerState | null | undefined, players: readonly PlayerState[]): PlayerState | undefined {
+  const id = me && extrasOf(me).pact?.partnerId;
+  return id ? players.find((p) => p.gamePlayerId === id && p.isAlive) : undefined;
+}
+
+/**
+ * The rival your ally has sealed a damage card against. Allies see each
+ * other's aim, so they can strike together. A card aimed at you is not shown.
+ */
+export function allyAim(me: PlayerState | null | undefined, players: readonly PlayerState[], round: number): PlayerState | null {
+  const ally = allyOf(me, players);
+  if (!me || !ally || !ally.hasLockedIn || ritesAllied(extrasOf(me).pact, round) < 1) return null;
+  return players.find((p) => p.isAlive && p.id !== me.id && p.id !== ally.id && ally.lockedCards.some((play) => aimsDamageAt(play, p.id))) ?? null;
+}
+
+/**
+ * What the alliance rules add to the forecast of your picks, so the bars show
+ * what will really land. The same numbers as `revealBase` in the engine.
+ */
+export function pendingRules(
+  me: PlayerState,
+  players: readonly PlayerState[],
+  round: number,
+  myAims: readonly string[],
+  ending: null | "part" | "backstab",
+): PendingRules {
+  const mine = extrasOf(me);
+  const ally = ritesAllied(mine.pact, round) >= 1 ? allyOf(me, players) : undefined;
+  const stabs = !!ally && (ending === "backstab" || myAims.includes(ally.id));
+  const joint = ally && !stabs && ending !== "part" ? allyAim(me, players, round)?.id : undefined;
+  const stack = allianceStack(ritesAllied(mine.pact, round));
+  const heal = honourHeal(ritesAllied(mine.pact, round));
+  return {
+    spareId: stabs || ending === "part" ? undefined : ally?.id,
+    boost: (id) => {
+      const seat = players.find((p) => p.id === id)?.gamePlayerId ?? "";
+      const since = mine.betrayedAt?.[seat];
+      return (
+        (mine.vows.includes("malice") ? VOW_MALICE_MULT : 1) *
+        (since === undefined ? 1 : vengeanceMult(round - since)) *
+        (id === joint && myAims.includes(id) ? JOINT_MULT : 1)
+      );
+    },
+    extra: !ally
+      ? []
+      : stabs
+        ? [{ playerId: ally.id, type: "damage", value: stack }, { playerId: me.id, type: "heal_gain", value: backstabDrain(stack) }]
+        : ending === "part"
+          ? [{ playerId: ally.id, type: "heal_gain", value: heal }, { playerId: me.id, type: "heal_gain", value: heal }]
+          : [],
+  };
+}
+
 /** What will be sealed besides cards, as one sentence. Null when there is nothing. */
-export function extrasLine(cardName: string | undefined, buys: string | undefined, allyName: string | undefined): string | null {
+export function extrasLine(cardName: string | undefined, buys: string | undefined, allyName: string | undefined, part?: { name: string; heal: number } | null): string | null {
   const parts = [
     cardName && buys ? `sacrifice ${cardName} for ${buys}` : "",
     allyName ? `ask ${allyName} to ally with you` : "",
+    part ? `part from ${part.name} in peace: +${part.heal} HP each` : "",
   ].filter(Boolean);
   return parts.length ? `You will ${parts.join(" and ")}.` : null;
 }
@@ -225,7 +289,7 @@ export interface RiteNote {
   /** Who and what, next to the rune. */
   who: string;
   /** An alliance made, kept or broken: the moment the board stops for. */
-  moment?: { kind: "allied" | "honoured" | "backstab"; a: string; b: string; stack?: number; drained?: number; mutual?: boolean };
+  moment?: { kind: "allied" | "honoured" | "backstab" | "joint"; a: string; b: string; stack?: number; drained?: number; mutual?: boolean; heal?: number; on?: string };
 }
 
 export interface RiteLogEntry {
@@ -302,12 +366,23 @@ export function riteNotes(entries: readonly RiteLogEntry[], players: readonly Pl
         const pair = [who, String(d.partner)].sort().join("+") + `@${entry.round_number}`;
         if (struck.has(pair)) return;
         struck.add(pair);
-        push("pact", "Allied", `${subject} and ${name(d.partner)}`, `${subject} and ${name(d.partner)} are allies for ${d.rites ?? 3} rites.`, involvesMe, { kind: "allied", a: who, b: String(d.partner) });
+        push("pact", "Allied", `${subject} and ${name(d.partner)}`, `${subject} and ${name(d.partner)} are allies. ${involvesMe ? "Your" : "Their"} trust compounds for up to ${d.rites ?? PACT_RITES} rites.`, involvesMe, { kind: "allied", a: who, b: String(d.partner) });
       } else if (d.kind === "honoured") {
         const pair = `kept${[who, String(d.partner)].sort().join("+")}@${entry.round_number}`;
         if (struck.has(pair)) return;
         struck.add(pair);
-        push("pact", `+${d.heal ?? HONOUR_HEAL} HP`, `${subject} and ${name(d.partner)} kept faith`, `${subject} and ${name(d.partner)} honoured the alliance: +${d.heal ?? HONOUR_HEAL} HP each.`, involvesMe, { kind: "honoured", a: who, b: String(d.partner) });
+        const heal = Number(d.heal ?? 0);
+        push(
+          "pact",
+          heal ? `+${heal} HP` : "Parted",
+          d.early ? `${subject} parted from ${name(d.partner)}` : `${subject} and ${name(d.partner)} kept faith`,
+          d.early ? `${subject} parted from ${name(d.partner)} in peace${heal ? `: +${heal} HP each.` : "."}` : `${subject} and ${name(d.partner)} kept faith to the end: +${heal} HP each.`,
+          involvesMe,
+          { kind: "honoured", a: who, b: String(d.partner), heal },
+        );
+      } else if (d.kind === "joint") {
+        const on = name(d.on);
+        push("pact", `+${d.percent}% damage`, `${subject} and ${name(d.partner)} on ${on}`, `${subject} and ${name(d.partner)} struck ${on} together: +${d.percent}% damage.`, involvesMe || d.on === me, { kind: "joint", a: who, b: String(d.partner), on: String(d.on) });
       } else if (d.kind === "offered" && involvesMe) {
         push("pact", "Alliance offered", mine ? `You asked ${name(d.partner)}` : `${subject} asks you`, mine ? `You asked ${name(d.partner)} to ally with you. They have one rite to accept.` : `${subject} asks you to ally. Accept this rite and it starts.`, true);
       }

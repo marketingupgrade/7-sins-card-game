@@ -7,7 +7,7 @@ import type { ActiveEffect, PlayerState } from "../shared/gameTypes";
 import { ALL_CARDS } from "../shared/cardData";
 import { DEBT_LIMIT, emptySeatExtras, selectionSeconds, VOW_RITE_EXTRA_SECONDS, type SeatExtras } from "../shared/riteRules";
 import { planBotRite } from "../shared/botRites";
-import { debtLine, notesForRite, offeringOptions, pactStanding, riteNotes, spendView } from "../client/src/lib/riteView";
+import { debtLine, notesForRite, offeringOptions, allyAim, pactStanding, pendingRules, riteNotes, spendView } from "../client/src/lib/riteView";
 
 const extras = (over: Partial<SeatExtras> = {}): SeatExtras => ({ ...emptySeatExtras(), ...over });
 
@@ -147,13 +147,60 @@ describe("where an alliance stands", () => {
 
   it("counts the rites an alliance has left and the stack it holds", () => {
     const { me, rival, all } = three({ pact: { partnerId: "gp-rival", sinceRound: 2, untilRound: 6 } }, { pact: { partnerId: "gp-me", sinceRound: 2, untilRound: 6 } });
-    expect(pactStanding(me, rival, all, 4)).toEqual({ kind: "partner", ritesLeft: 3, held: 2, stack: 20 });
+    expect(pactStanding(me, rival, all, 4)).toEqual({ kind: "partner", ritesLeft: 3, held: 2, stack: 20, heal: 7 });
     expect(pactStanding(me, all[2], all, 4).kind).toBe("closed");
   });
 
   it("shuts out a traitor", () => {
     const { me, rival, all } = three({}, { oathbreaker: true });
     expect(pactStanding(me, rival, all, 3)).toMatchObject({ kind: "closed", why: "A Traitor. No alliance." });
+  });
+});
+
+describe("what your ally aims at", () => {
+  const pact = { sinceRound: 2, untilRound: 8 };
+  const me = player("me", { extras: extras({ pact: { partnerId: "gp-ally", ...pact } }) });
+  const ally = (targetPlayerId: string, hasLockedIn = true) =>
+    player("ally", { hasLockedIn, extras: extras({ pact: { partnerId: "gp-me", ...pact } }), lockedCards: [{ playerId: "ally", gamePlayerId: "gp-ally", cardId: damageCard.id, targetPlayerId, skipQueue: false }] });
+  const rest = [player("x"), player("y")];
+
+  it("is shown once they have sealed, but never when it is you", () => {
+    expect(allyAim(me, [me, ally("x"), ...rest], 4)?.id).toBe("x");
+    expect(allyAim(me, [me, ally("x", false), ...rest], 4)).toBeNull();
+    expect(allyAim(me, [me, ally("me"), ...rest], 4)).toBeNull();
+    expect(allyAim(rest[0], [me, ally("y"), ...rest], 4)).toBeNull();
+  });
+});
+
+describe("the forecast under an alliance", () => {
+  const pact = { sinceRound: 2, untilRound: 8 };
+  const base = { pact: { partnerId: "gp-ally", ...pact } };
+  const ally = player("ally", { hasLockedIn: true, lockedCards: [{ playerId: "ally", gamePlayerId: "gp-ally", cardId: damageCard.id, targetPlayerId: "x", skipQueue: false }] });
+  const table = (me: ReturnType<typeof player>) => [me, ally, player("x"), player("y")];
+
+  it("boosts the rival you both aim at, and only that one", () => {
+    const me = player("me", { extras: extras(base) });
+    const rules = pendingRules(me, table(me), 5, ["x", "y"], null);
+    expect(rules.boost!("x")).toBe(1.25);
+    expect(rules.boost!("y")).toBe(1);
+    expect(rules.spareId).toBe("ally");
+    expect(pendingRules(me, table(me), 5, ["y"], null).boost!("x")).toBe(1);
+  });
+
+  it("shows the knife and the parting before they are sealed", () => {
+    const me = player("me", { extras: extras(base) });
+    expect(pendingRules(me, table(me), 5, [], "backstab").extra).toEqual([
+      { playerId: "ally", type: "damage", value: 40 },
+      { playerId: "me", type: "heal_gain", value: 20 },
+    ]);
+    expect(pendingRules(me, table(me), 5, ["ally"], null).extra![0]).toMatchObject({ playerId: "ally", value: 40 });
+    expect(pendingRules(me, table(me), 5, [], "part").extra!.map((e) => e.value)).toEqual([14, 14]);
+  });
+
+  it("counts vengeance and Malice", () => {
+    const me = player("me", { extras: extras({ vows: ["malice"], betrayedBy: ["gp-x"], betrayedAt: { "gp-x": 3 } }) });
+    expect(pendingRules(me, table(me), 5, ["x"], null).boost!("x")).toBeCloseTo(1.25 * 1.35);
+    expect(pendingRules(me, table(me), 5, ["y"], null).boost!("y")).toBe(1.25);
   });
 });
 
@@ -207,9 +254,9 @@ describe("the rite's notes", () => {
     ];
     const seen = riteNotes(log, all, "me");
     expect(seen.map((n) => n.text)).toEqual([
-      "You and RIVAL are allies for 4 rites.",
+      "You and RIVAL are allies. Your trust compounds for up to 4 rites.",
       "THIRD backstabbed RIVAL for the whole stack: 40 damage. THIRD drained 20 HP. They are a Traitor now.",
-      "You and RIVAL honoured the alliance: +25 HP each.",
+      "You and RIVAL kept faith to the end: +25 HP each.",
       "You and THIRD backstabbed each other in the same rite: 20 damage each.",
     ]);
     expect(seen.map((n) => n.moment?.kind)).toEqual(["allied", "backstab", "honoured", "backstab"]);
@@ -290,6 +337,27 @@ describe("what a phantom does with the new rules", () => {
     expect(plan({ round: 3, rows }).betray).toBeNull();
     const weak = [seat("bot"), seat("human", { current_hp: 10 }), seat("bot2")];
     expect(plan({ round: 3, rows, players: weak }).betray).toBe("human");
+  });
+
+  it("finds a bigger stack harder to resist, and sometimes parts in peace", () => {
+    const at = (round: number, roll: number) => {
+      const rows = [marker("~pact", "bot", "human", { duration_rounds: 6, applied_at_round: 2 }), marker("~pact", "human", "bot", { duration_rounds: 6, applied_at_round: 2 })];
+      return plan({ round, rows, temper: "aggressive", bot: seat("bot", { hand: [] }), random: () => roll });
+    };
+    expect([3, 4, 5, 6, 7, 8].map((round) => at(round, 0.25).betray)).toEqual([null, null, null, null, "human", "human"]);
+    expect(at(6, 0.22).betray).toBeNull();
+    expect(at(6, 0.2).betray).toBe("human");
+    const calm = [marker("~pact", "bot", "human", { duration_rounds: 6, applied_at_round: 2 }), marker("~pact", "human", "bot", { duration_rounds: 6, applied_at_round: 2 })];
+    expect(plan({ round: 5, rows: calm, temper: "defensive", bot: seat("bot", { hand: [] }), random: () => 0.1 })).toMatchObject({ betray: null, part: true });
+    expect(plan({ round: 4, rows: calm, temper: "defensive", bot: seat("bot", { hand: [] }), random: () => 0.1 }).part).toBe(false);
+  });
+
+  it("aims where its ally already aims", () => {
+    const rows = [marker("~pact", "bot", "human", { duration_rounds: 6, applied_at_round: 2 }), marker("~pact", "human", "bot", { duration_rounds: 6, applied_at_round: 2 })];
+    const human = seat("human", { locked_cards: [{ playerId: "human", cardId: damageCard.id, targetPlayerId: "bot2" }] });
+    expect(plan({ round: 3, rows, players: [seat("bot"), human, seat("bot2")], random: () => 0.5 }).follow).toBe("bot2");
+    const onMe = seat("human", { locked_cards: [{ playerId: "human", cardId: damageCard.id, targetPlayerId: "bot" }] });
+    expect(plan({ round: 3, rows, players: [seat("bot"), onMe, seat("bot2")], random: () => 0.5 }).follow).toBeNull();
   });
 
   it("borrows for a strong card it cannot pay for, but never while it already owes", () => {

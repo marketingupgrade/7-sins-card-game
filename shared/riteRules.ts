@@ -179,26 +179,42 @@ export function vowOptions(seed: string, slot: number, taken: readonly VowId[]):
  * share one STACK that grows on the same curve as the cards, 10, 20, 40, 70.
  * Meanwhile their duo and area cards pass over each other.
  *
- *   Honour it: after its last rite both heal a share of the full stack.
- *   BACKSTAB:  in any rite either of them can take it. The whole stack hits
- *              the ally, straight through ward, and the backstabber drains
- *              half. They are a Traitor from then on: nobody can ally with
- *              them, and the one they stabbed hits them harder.
- *   If both stab in the same rite both are hit and neither drains.
+ * Every rite each of them chooses again:
+ *
+ *   HOLD:      do nothing. The stack grows.
+ *   PART:      end it in peace. Both heal a share of the stack as it stands.
+ *              Held for all its rites, an alliance ends this way by itself.
+ *   BACKSTAB:  take it. The whole stack hits the ally, straight through ward,
+ *              and the backstabber drains half. They are a Traitor from then
+ *              on: nobody can ally with them.
+ *
+ * A knife beats a handshake: if one parts and the other stabs, it is a stab.
+ * If both stab in the same rite both are hit and neither drains.
+ *
+ * STRIKE TOGETHER. Two allies who aim damage at the same rival in the same
+ * rite both hit that rival harder.
+ *
+ * VENGEANCE COMPOUNDS. The one who was stabbed hits the traitor harder, and
+ * harder again every rite after.
  *
  * STAND ALONE. While others are allied, whoever is not gains corruption.
  *
  * The numbers were set by simulation: four seats of the same sin and the same
- * skill, 2,800 games each (give or take 0.8 points), so 25% is even. Against
- * a loyal table, refusing every alliance wins 23%, stabbing at once 22%,
- * stabbing at the end 26%. Against late backstabbers, stabbing a rite before
- * them wins 27%, staying loyal 24%, refusing 24%.
+ * skill, 1,500 games per pairing (give or take 1.1 points), so 25% is even.
+ * One seat plays one habit against three who all hold, all stab at 70, or mix
+ * everything: refusing every alliance wins 24 / 25 / 24%, holding to the end
+ * 24% against stabbers and 23% in the mix, stabbing at once 19 / 23 / 26%, at
+ * 40 25 / 27 / 27%, at 200 25 / 24 / 26%, parting at 70 24 / 24 / 26%.
  */
-export const PACT_RITES = 4;
+export const PACT_RITES = 6;
 export const STACK_BASE = 10;
 export const HONOUR_SHARE = 0.35;
 export const BACKSTAB_DRAIN = 0.5;
+/** Damage multiplier when two allies aim at the same rival in one rite. */
+export const JOINT_MULT = 1.25;
 export const GRUDGE_MULT = 1.25;
+export const GRUDGE_STEP = 0.1;
+export const GRUDGE_MAX = 2;
 export const LONE_INCOME = 1;
 
 /** The stack two allies share after this many rites together. */
@@ -208,10 +224,18 @@ export function allianceStack(ritesHeld: number): number {
   return total;
 }
 
-/** The stack rite by rite: [10, 20, 40, 70]. */
+/** The stack rite by rite: [10, 20, 40, 70, 120, 200]. */
 export const STACK_STEPS: readonly number[] = Array.from({ length: PACT_RITES }, (_, i) => allianceStack(i + 1));
-/** HP each ally heals when the alliance is honoured to the end. */
-export const HONOUR_HEAL = Math.round(allianceStack(PACT_RITES) * HONOUR_SHARE);
+/** HP each ally heals when the alliance ends in peace after this many rites. */
+export function honourHeal(ritesHeld: number): number {
+  return Math.round(allianceStack(ritesHeld) * HONOUR_SHARE);
+}
+/** What parting in peace is worth, rite by rite: [4, 7, 14, 25, 42, 70]. */
+export const HEAL_STEPS: readonly number[] = STACK_STEPS.map((_, i) => honourHeal(i + 1));
+/** How much harder the stabbed hit the traitor, this many rites after the knife. */
+export function vengeanceMult(ritesSince: number): number {
+  return Math.min(GRUDGE_MAX, GRUDGE_MULT + GRUDGE_STEP * Math.max(0, ritesSince - 1));
+}
 /** HP a backstab gives the one who does it. */
 export function backstabDrain(stack: number): number {
   return Math.round(stack * BACKSTAB_DRAIN);
@@ -231,6 +255,18 @@ export interface SealedBackstab {
 export function sealedBackstabOf(lockedCards: unknown): SealedBackstab | null {
   if (!Array.isArray(lockedCards)) return null;
   return lockedCards.find((e) => !!e && typeof e === "object" && typeof e.backstab === "string" && typeof e.playerId === "string") ?? null;
+}
+
+/** Sealed with the cards: "we end this in peace". */
+export interface SealedPart {
+  part: string; // the ally's player_id
+  playerId: string;
+  gamePlayerId: string;
+}
+
+export function sealedPartOf(lockedCards: unknown): SealedPart | null {
+  if (!Array.isArray(lockedCards)) return null;
+  return lockedCards.find((e) => !!e && typeof e === "object" && typeof e.part === "string" && typeof e.playerId === "string") ?? null;
 }
 
 /** Sealed with the cards: "I ask (or accept) this player as my ally". */
@@ -265,10 +301,12 @@ export interface SeatExtras {
   oathbreaker: boolean;
   /** Row ids of the players who backstabbed this seat. Damage on them is raised. */
   betrayedBy: string[];
+  /** The rite each of them did it in. */
+  betrayedAt: Record<string, number>;
 }
 
 export function emptySeatExtras(): SeatExtras {
-  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false, betrayedBy: [] };
+  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false, betrayedBy: [], betrayedAt: {} };
 }
 
 /** Read every seat's extras out of the game's active_effects rows (snake_case). */
@@ -291,7 +329,11 @@ export function seatExtrasFromRows(rows: readonly any[], seatRowIds: readonly st
     } else if (cardId === OATHBREAKER_MARK) {
       seat.oathbreaker = true;
       // The marker names the one who was stabbed.
-      if (row.source_player_id !== row.target_player_id) out[row.source_player_id]?.betrayedBy.push(row.target_player_id);
+      const victim = row.source_player_id !== row.target_player_id ? out[row.source_player_id] : undefined;
+      if (victim) {
+        victim.betrayedBy.push(row.target_player_id);
+        victim.betrayedAt[row.target_player_id] = row.applied_at_round ?? 0;
+      }
     } else {
       const vow = vowIdOfMarker(cardId);
       if (vow && !seat.vows.includes(vow)) seat.vows.push(vow);

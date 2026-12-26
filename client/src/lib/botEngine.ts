@@ -327,8 +327,9 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
     currentHand = currentHand.filter((_, i) => i !== at);
   }
 
-  /** An ally is passed over, unless this is the rite the bot stabs them. */
+  /** An ally's own victim comes first: striking together hits harder. An ally is passed over, unless this is the rite the bot stabs them. */
   const aimAt = (wanted: string | undefined): string | undefined => {
+    if (ritePlan.follow) return ritePlan.follow;
     if (!ritePlan.spare || wanted !== ritePlan.spare) return wanted;
     const others = enemies.filter((p: any) => p.player_id !== ritePlan.spare);
     return others.sort((a: any, b: any) => a.current_hp - b.current_hp)[0]?.player_id ?? wanted;
@@ -370,6 +371,7 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
       offering: ritePlan.offering,
       pactWith: ritePlan.pactWith,
       backstab: !!ritePlan.betray,
+      part: ritePlan.part,
     });
     return {
       action: selections.length > 0 ? "play" : "pass",

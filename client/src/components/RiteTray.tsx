@@ -13,9 +13,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@/components/icons";
 import type { ActiveEffect, CardDefinition, PlayerState } from "@shared/gameTypes";
 import type { OfferingChoice, OfferingMode } from "@shared/offering";
-import { GRUDGE_MULT, HONOUR_HEAL, PACT_RITES, STACK_STEPS, VOWS, VOW_RITES, backstabDrain, type VowId } from "@shared/riteRules";
+import { GRUDGE_MULT, GRUDGE_STEP, HEAL_STEPS, PACT_RITES, STACK_STEPS, VOWS, VOW_RITES, backstabDrain, type VowId } from "@shared/riteRules";
 import { openVowChoices } from "@shared/riteEngine";
-import { debtLine, extrasOf, offeringOptions, pactStanding, type SpendView } from "@/lib/riteView";
+import { JOINT_LABEL, debtLine, extrasOf, offeringOptions, pactStanding, type SpendView } from "@/lib/riteView";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { effectSentence, orderedEffects } from "@/lib/cardText";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
@@ -44,6 +44,9 @@ interface RiteTrayProps {
   /** You take the shared stack this rite. */
   backstab: boolean;
   onBackstab: (on: boolean) => void;
+  /** You end the alliance in peace this rite. */
+  part: boolean;
+  onPart: (on: boolean) => void;
   spend: SpendView;
   /** A line the player must read before sealing (a backstab). */
   warning?: string | null;
@@ -145,7 +148,7 @@ export function Sheet({ title, lead, color, onClose, children, name }: { title: 
 }
 
 const RiteTray = memo(function RiteTray({
-  gameId, me, players, effects, round, canAct, hand, offering, onOffering, pactWith, onPactWith, backstab, onBackstab, spend, warning, sheet, onSheet, onSwear, phone,
+  gameId, me, players, effects, round, canAct, hand, offering, onOffering, pactWith, onPactWith, backstab, onBackstab, part, onPart, spend, warning, sheet, onSheet, onSwear, phone,
 }: RiteTrayProps) {
   const mine = extrasOf(me);
   const vowChoices = useMemo(() => openVowChoices(gameId, me.gamePlayerId, round, mine.vows), [gameId, me.gamePlayerId, round, mine.vows]);
@@ -198,14 +201,26 @@ const RiteTray = memo(function RiteTray({
           />
           {vowChoices.length > 0 && <Extra name="vow" icon="vow" sin={sin} lit title="Vow" rune="Gain a power" onClick={() => onSheet({ kind: "vow" })} />}
           {/* With a vow open the row is full: the alliance is still one tap away on the board. */}
-          {pactsPossible && !(ally && vowChoices.length > 0) && (
+          {ally && vowChoices.length === 0 && (
+            <Extra
+              name="part"
+              icon="pact"
+              sin={sin}
+              lit={part}
+              title={part ? "Parting" : "Part in peace"}
+              rune={`+${ally.heal} HP each`}
+              onClick={() => onPart(!part)}
+              onClear={part ? () => onPart(false) : undefined}
+            />
+          )}
+          {pactsPossible && !ally && (
             <Extra
               name="pact"
               icon="pact"
               sin={sin}
               lit={!!pactWith || !!asking}
-              title={pactWith ? `Ally ${pactName}` : partner ? partner.rival.username : asking ? `${asking.rival.username} asks` : "Alliance"}
-              rune={pactWith ? "Asked on seal" : ally ? `${ally.ritesLeft} ${ally.ritesLeft === 1 ? "rite" : "rites"} left` : "Gain an ally"}
+              title={pactWith ? `Ally ${pactName}` : asking ? `${asking.rival.username} asks` : "Alliance"}
+              rune={pactWith ? "Asked on seal" : "Gain an ally"}
               onClick={() => onSheet({ kind: "pact" })}
               onClear={pactWith ? () => onPactWith(null) : undefined}
             />
@@ -382,22 +397,31 @@ const RiteTray = memo(function RiteTray({
             key="pact"
             name="pact"
             title={partner ? `Allied with ${partner.rival.username}` : "Alliance: gain an ally"}
-            lead={partner ? "Your cards that hit several rivals skip each other." : `Team up with one rival for ${PACT_RITES} rites. Your cards that hit several rivals skip each other.`}
+            lead={`Aim at the same rival and you both hit ${JOINT_LABEL} harder. Your cards that hit several rivals skip each other.`}
             color={accent.core}
             onClose={() => onSheet(null)}
           >
             <div className="flex flex-col items-center pt-1 pb-3">
-              <span className="mb-1 text-[14px] text-foreground/65">{ally ? "The stack you two share" : "Every rite together, your shared stack grows"}</span>
-              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `Rite ${i + 1}`)} lit={ally ? ally.held : STACK_STEPS.length} sin={sin as SinName} live size="lg" height={72} colWidth={62} barWidth={46} />
+              <span className="mb-1 text-[14px] text-foreground/65">{ally ? (ally.held < PACT_RITES ? `The stack you two share. Next rite: ${STACK_STEPS[ally.held]}` : "The stack you two share, at its peak") : "Every rite together, your shared stack grows"}</span>
+              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `Rite ${i + 1}`)} lit={ally ? ally.held : STACK_STEPS.length} sin={sin as SinName} live size="lg" height={72} colWidth={50} barWidth={38} />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Outcome sin={sin} icon="pact" title="Keep faith" rune={`+${HONOUR_HEAL} HP each`}>
-                {ally ? `If you both hold for ${ally.ritesLeft} more ${ally.ritesLeft === 1 ? "rite" : "rites"}.` : `If you both hold for ${PACT_RITES} rites.`}
+              <Outcome
+                sin={sin}
+                icon="pact"
+                title="Part in peace"
+                chosen="Parting"
+                rune={ally ? `+${ally.heal} HP each` : "Heal together"}
+                picked={part}
+                onClick={ally && canAct ? () => { onPart(!part); if (!part) onSheet(null); } : undefined}
+              >
+                {ally ? (ally.held < PACT_RITES ? `Next rite: +${HEAL_STEPS[ally.held]}. No hard feelings.` : "This rite it happens by itself.") : `From +${HEAL_STEPS[0]} up to +${HEAL_STEPS[PACT_RITES - 1]} HP each.`}
               </Outcome>
               <Outcome
                 sin={sin}
                 icon="betrayal"
                 title="Backstab"
+                chosen="Knife drawn"
                 rune={ally ? `${ally.stack} damage` : "Take the stack"}
                 picked={backstab}
                 onClick={ally && canAct ? () => { onBackstab(!backstab); if (!backstab) onSheet(null); } : undefined}
@@ -406,7 +430,7 @@ const RiteTray = memo(function RiteTray({
               </Outcome>
             </div>
             <p className="mt-2.5 text-[14px] leading-snug text-foreground/70">
-              Either of you can strike first, in any rite. A backstabber is a Traitor: no one allies with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}% harder.
+              Or do nothing and let it grow. Either of you can end it in any rite, and a knife beats a handshake. A backstabber is a Traitor: no one allies with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}% harder, plus {Math.round(GRUDGE_STEP * 100)}% more every rite.
             </p>
 
             {!partner && (
@@ -476,7 +500,7 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
 }
 
 /** One of the two ways an alliance ends. */
-function Outcome({ sin, icon, title, rune, picked, onClick, children }: { sin: string; icon: IconName; title: string; rune: string; picked?: boolean; onClick?: () => void; children: ReactNode }) {
+function Outcome({ sin, icon, title, chosen, rune, picked, onClick, children }: { sin: string; icon: IconName; title: string; chosen?: string; rune: string; picked?: boolean; onClick?: () => void; children: ReactNode }) {
   const { core, glow } = runeOf(sin);
   const Tag = onClick ? "button" : "div";
   return (
@@ -490,7 +514,7 @@ function Outcome({ sin, icon, title, rune, picked, onClick, children }: { sin: s
       }}
     >
       <Icon name={icon} size={44} glow={glow} style={{ color: core }} />
-      <span className="mt-1.5 text-[15px] font-bold text-foreground/90" style={{ fontFamily: "var(--font-heading)" }}>{picked ? "Knife drawn" : title}</span>
+      <span className="mt-1.5 text-[15px] font-bold text-foreground/90" style={{ fontFamily: "var(--font-heading)" }}>{picked ? chosen ?? title : title}</span>
       <EffectRune sin={sin} live={!!onClick} className="my-0.5 !text-[15px]">{rune}</EffectRune>
       <span className="text-[13px] leading-snug text-foreground/70">{children}</span>
     </Tag>

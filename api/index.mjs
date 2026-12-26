@@ -7423,11 +7423,14 @@ function vowIdOfMarker(cardId) {
   const id = cardId.slice(VOW_MARK.length);
   return VOW_IDS.includes(id) ? id : null;
 }
-var PACT_RITES = 4;
+var PACT_RITES = 6;
 var STACK_BASE = 10;
 var HONOUR_SHARE = 0.35;
 var BACKSTAB_DRAIN = 0.5;
+var JOINT_MULT = 1.25;
 var GRUDGE_MULT = 1.25;
+var GRUDGE_STEP = 0.1;
+var GRUDGE_MAX = 2;
 var LONE_INCOME = 1;
 function allianceStack(ritesHeld) {
   let total = 0;
@@ -7435,7 +7438,13 @@ function allianceStack(ritesHeld) {
   return total;
 }
 var STACK_STEPS = Array.from({ length: PACT_RITES }, (_, i) => allianceStack(i + 1));
-var HONOUR_HEAL = Math.round(allianceStack(PACT_RITES) * HONOUR_SHARE);
+function honourHeal(ritesHeld) {
+  return Math.round(allianceStack(ritesHeld) * HONOUR_SHARE);
+}
+var HEAL_STEPS = STACK_STEPS.map((_, i) => honourHeal(i + 1));
+function vengeanceMult(ritesSince) {
+  return Math.min(GRUDGE_MAX, GRUDGE_MULT + GRUDGE_STEP * Math.max(0, ritesSince - 1));
+}
 function backstabDrain(stack) {
   return Math.round(stack * BACKSTAB_DRAIN);
 }
@@ -7446,6 +7455,10 @@ function sealedBackstabOf(lockedCards) {
   if (!Array.isArray(lockedCards)) return null;
   return lockedCards.find((e) => !!e && typeof e === "object" && typeof e.backstab === "string" && typeof e.playerId === "string") ?? null;
 }
+function sealedPartOf(lockedCards) {
+  if (!Array.isArray(lockedCards)) return null;
+  return lockedCards.find((e) => !!e && typeof e === "object" && typeof e.part === "string" && typeof e.playerId === "string") ?? null;
+}
 function isSealedPact(entry) {
   const e = entry;
   return !!e && typeof e === "object" && typeof e.pact === "string" && typeof e.playerId === "string";
@@ -7455,7 +7468,7 @@ function sealedPactOf(lockedCards) {
   return lockedCards.find(isSealedPact) ?? null;
 }
 function emptySeatExtras() {
-  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false, betrayedBy: [] };
+  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false, betrayedBy: [], betrayedAt: {} };
 }
 function seatExtrasFromRows(rows, seatRowIds) {
   const out = {};
@@ -7475,7 +7488,11 @@ function seatExtrasFromRows(rows, seatRowIds) {
       if (from) from.pactOfferTo = row.target_player_id;
     } else if (cardId === OATHBREAKER_MARK) {
       seat.oathbreaker = true;
-      if (row.source_player_id !== row.target_player_id) out[row.source_player_id]?.betrayedBy.push(row.target_player_id);
+      const victim = row.source_player_id !== row.target_player_id ? out[row.source_player_id] : void 0;
+      if (victim) {
+        victim.betrayedBy.push(row.target_player_id);
+        victim.betrayedAt[row.target_player_id] = row.applied_at_round ?? 0;
+      }
     } else {
       const vow = vowIdOfMarker(cardId);
       if (vow && !seat.vows.includes(vow)) seat.vows.push(vow);
@@ -7576,10 +7593,15 @@ function fuelFor(extras) {
 function curses(rows) {
   return rows.filter((r) => !isMarkerRow(r)).map(curseFromRow);
 }
-function turnsOn(play, partnerPlayerId) {
-  if (play.targetPlayerId !== partnerPlayerId) return false;
+function aimsDamageAt(play, targetPlayerId) {
+  if (play.targetPlayerId !== targetPlayerId) return false;
   const card = getCardById(play.cardId);
   return !!card && card.effects.some((e) => e.targetMode === "single" && e.type === "damage");
+}
+function sharedTargets(a, b, plays) {
+  const aims = (who) => plays.filter((play) => play.playerId === who && !!play.targetPlayerId && play.targetPlayerId !== a && play.targetPlayerId !== b && aimsDamageAt(play, play.targetPlayerId)).map((play) => play.targetPlayerId);
+  const theirs = aims(b);
+  return aims(a).filter((t2, i, all) => all.indexOf(t2) === i && theirs.includes(t2));
 }
 async function openReveal(sb, gameId, round, players, lockedPlays) {
   const { data } = await sb.from("active_effects").select("*").eq("game_id", gameId);
@@ -7640,7 +7662,7 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
     if (!pact) continue;
     const ally = alive.find((x) => x.id === pact.partnerId);
     if (!ally) continue;
-    const meant = !!sealedBackstabOf(p.locked_cards) || lockedPlays.some((play) => play.playerId === p.player_id && turnsOn(play, ally.player_id));
+    const meant = !!sealedBackstabOf(p.locked_cards) || lockedPlays.some((play) => play.playerId === p.player_id && aimsDamageAt(play, ally.player_id));
     if (meant) stabs.push({ by: p, on: ally, stack: allianceStack(ritesAllied(pact, round)) });
   }
   const fresh = /* @__PURE__ */ new Set();
@@ -7671,6 +7693,28 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
     rows = rows.filter((r) => !dead.includes(r));
   }
   seats = seatExtrasFromRows(rows, ids);
+  const parted = /* @__PURE__ */ new Set();
+  for (const p of alive) {
+    const pact = seats[p.id]?.pact;
+    if (!pact || parted.has(p.id) || !sealedPartOf(p.locked_cards)) continue;
+    const ally = alive.find((x) => x.id === pact.partnerId && x.is_alive);
+    if (!ally || !p.is_alive) continue;
+    const held = ritesAllied(pact, round);
+    const heal = honourHeal(held);
+    for (const x of [p, ally]) {
+      parted.add(x.id);
+      if (heal <= 0) continue;
+      x.current_hp = Math.min(x.max_hp ?? Infinity, (x.current_hp ?? 0) + heal);
+      await sb.from("game_players").update({ current_hp: x.current_hp }).eq("id", x.id);
+    }
+    await log(sb, gameId, p.id, round, "pact", { kind: "honoured", partner: ally.id, heal, rites: held, early: true });
+  }
+  if (parted.size > 0) {
+    const over = rows.filter((r) => r.card_id === PACT_MARK && parted.has(r.target_player_id));
+    for (const r of over) if (r.id) await sb.from("active_effects").delete().eq("id", r.id);
+    rows = rows.filter((r) => !over.includes(r));
+    seats = seatExtrasFromRows(rows, ids);
+  }
   const asks = alive.map((p) => ({ p, ask: sealedPactOf(p.locked_cards) })).filter((x) => !!x.ask);
   const struck = /* @__PURE__ */ new Set();
   for (const { p, ask } of asks) {
@@ -7729,20 +7773,37 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
       if (partner) partnerOf.set(p.player_id, partner.player_id);
     }
   }
-  const grudges = /* @__PURE__ */ new Set();
+  const joint = /* @__PURE__ */ new Set();
+  for (const p of players) {
+    const mate = partnerOf.get(p.player_id);
+    if (!mate || p.player_id > mate) continue;
+    const other = players.find((x) => x.player_id === mate);
+    for (const target of sharedTargets(p.player_id, mate, lockedPlays)) {
+      const rival = players.find((x) => x.player_id === target);
+      if (!rival?.is_alive || !p.is_alive || !other?.is_alive) continue;
+      joint.add(`${p.player_id}>${target}`);
+      joint.add(`${mate}>${target}`);
+      await log(sb, gameId, p.id, round, "pact", { kind: "joint", partner: other.id, on: rival.id, percent: Math.round((JOINT_MULT - 1) * 100) });
+    }
+  }
+  const grudges = /* @__PURE__ */ new Map();
   for (const p of players) {
     for (const rowId of seats[p.id]?.betrayedBy ?? []) {
       const traitor = players.find((x) => x.id === rowId);
-      if (traitor && !fresh.has(`${p.id}>${rowId}`)) grudges.add(`${p.player_id}>${traitor.player_id}`);
+      if (traitor && !fresh.has(`${p.id}>${rowId}`)) {
+        grudges.set(`${p.player_id}>${traitor.player_id}`, vengeanceMult(round - (seats[p.id].betrayedAt[rowId] ?? round)));
+      }
     }
   }
-  return { malice, partnerOf, grudges };
+  return { malice, partnerOf, grudges, joint };
 }
 function revealBase(ctx, base, effectType, casterPlayerId, targetPlayerId) {
   if (effectType !== "damage" || casterPlayerId === targetPlayerId) return base;
   let out = base;
   if (ctx.malice.has(casterPlayerId)) out *= VOW_MALICE_MULT;
-  if (ctx.grudges.has(`${casterPlayerId}>${targetPlayerId}`)) out *= GRUDGE_MULT;
+  const aim = `${casterPlayerId}>${targetPlayerId}`;
+  out *= ctx.grudges.get(aim) ?? 1;
+  if (ctx.joint.has(aim)) out *= JOINT_MULT;
   return Math.round(out);
 }
 function sparedBy(ctx, casterPlayerId) {
@@ -7797,10 +7858,11 @@ async function closeRite(sb, gameId, newRound) {
       const partner = byId.get(row.source_player_id);
       const over = newRound > (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0);
       if (over && seat?.is_alive && partner?.is_alive && aliveCount > 2) {
-        const hp = Math.min(seat.max_hp ?? Infinity, (seat.current_hp ?? 0) + HONOUR_HEAL);
+        const heal = honourHeal(row.duration_rounds ?? 0);
+        const hp = Math.min(seat.max_hp ?? Infinity, (seat.current_hp ?? 0) + heal);
         seat.current_hp = hp;
         await sb.from("game_players").update({ current_hp: hp }).eq("id", seat.id);
-        await log(sb, gameId, seat.id, newRound - 1, "pact", { kind: "honoured", partner: partner.id, heal: HONOUR_HEAL });
+        await log(sb, gameId, seat.id, newRound - 1, "pact", { kind: "honoured", partner: partner.id, heal, rites: row.duration_rounds ?? 0 });
       }
       if (over || !seat?.is_alive || !partner?.is_alive || aliveCount <= 2) {
         await sb.from("active_effects").delete().eq("id", row.id);

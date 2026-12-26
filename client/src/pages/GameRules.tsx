@@ -44,7 +44,7 @@ import {
 } from "@shared/gameTypes";
 import { ALL_CARDS } from "@shared/cardData";
 import { OFFERING_FUEL } from "@shared/offering";
-import { DEBT_BLEED, DEBT_LIMIT, GRUDGE_MULT, HONOUR_HEAL, LONE_INCOME, PACT_RITES, STACK_STEPS, VOWS, VOW_IDS, VOW_RITES, debtBleed } from "@shared/riteRules";
+import { DEBT_BLEED, DEBT_LIMIT, GRUDGE_MAX, GRUDGE_MULT, GRUDGE_STEP, HEAL_STEPS, JOINT_MULT, LONE_INCOME, PACT_RITES, STACK_STEPS, VOWS, VOW_IDS, VOW_RITES, debtBleed } from "@shared/riteRules";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SinCrest } from "@/components/SinCrest";
@@ -565,20 +565,30 @@ export default function GameRules() {
                 <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   <strong className="text-white/85">Alliance.</strong> While three or more players are alive, you may ask
                   one rival to ally when you seal. It starts if they ask you in the same rite, or answer in the next one,
-                  and runs for {PACT_RITES} rites. The two of you share one stack that compounds: {STACK_STEPS.join(", ")}.
-                  Cards that hit everyone, or pick their own victim, pass over your ally. Keep faith to the end and you
-                  both heal {HONOUR_HEAL} HP.
+                  and runs for up to {PACT_RITES} rites. The two of you share one stack that compounds: {STACK_STEPS.join(", ")}.
+                  Cards that hit everyone, or pick their own victim, pass over your ally.
+                </p>
+                <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <strong className="text-white/85">Strike together.</strong> You see who your ally aims at once they have
+                  sealed. If you both aim a damage card at the same rival in one rite, both of you hit that rival{" "}
+                  {Math.round((JOINT_MULT - 1) * 100)}% harder.
+                </p>
+                <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <strong className="text-white/85">Part in peace.</strong> In any rite after the first, either of you can
+                  end it. You both heal, and the longer you held the more: {HEAL_STEPS.join(", ")} HP. After {PACT_RITES} rites
+                  this happens by itself. You may ally again afterwards.
                 </p>
                 <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   <strong className="text-white/85">Backstab.</strong> From the rite after you ally, either of you can take
                   the whole stack: it hits the other as damage, straight through ward, and the backstabber heals half of
                   it. Aiming a damage card at your ally counts as a backstab too. The one who did it is a Traitor: nobody
                   can ally with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}%
-                  harder for the rest of the game. If you both stab in the same rite, both are hit and nobody heals.
+                  harder, and {Math.round(GRUDGE_STEP * 100)}% more every rite after that, up to {Math.round((GRUDGE_MAX - 1) * 100)}%.
+                  A knife beats a handshake: if one parts and the other stabs, it is a stab. If you both stab in the same rite, both are hit and nobody heals.
                 </p>
                 <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   <strong className="text-white/85">Stand alone.</strong> While others are allied, anyone without an ally
-                  gains +{LONE_INCOME} corruption every rite. An alliance ends without a payout when an ally falls or only
+                  gains +{LONE_INCOME} corruption every rite. An alliance ends without healing anyone when an ally falls or only
                   two players remain.
                 </p>
               </div>
