@@ -17,9 +17,16 @@ export const LOWEST_START = 60;
 /** The last looks, right on the answer, by number of players. The last one is the longest and is cut short on a slow device. */
 export const LAST_LOOKS: Record<number, readonly (readonly [games: number, jitter: number])[]> = {
   2: [[30000, 1.4], [120000, 1.4]],
-  3: [[40000, 5], [50000, 3], [110000, 1.4]],
+  3: [[30000, 5], [40000, 3], [90000, 1.4]],
   4: [[30000, 5], [30000, 3], [60000, 1.4]],
 };
+
+/**
+ * With three players the margin is the smallest and one hit point can shift the odds by half a point, so there the
+ * answer itself is tried out: this many games with exactly that HP, and again with better HP if it was off by more
+ * than `off` (up to `tries` times). The best one counts.
+ */
+const TRY_OUT: Record<number, { games: number; off: number; tries: number }> = { 3: { games: 80000, off: 0.003, tries: 4 } };
 
 /** How much 1 HP moves the odds, roughly, by number of players: only where the fit starts. */
 const PER_HP: Record<number, number> = { 2: 0.009, 3: 0.012, 4: 0.015 };
@@ -168,14 +175,38 @@ export async function weigh(players: number, play: PlayGames, guess?: readonly n
   // so these looks are read together: the first ones tell what it is worth here, the last one settles it.
   const last = LAST_LOOKS[players] ?? LAST_LOOKS[2];
   const near: Int16Array[] = [];
+  const check = TRY_OUT[players];
   for (let i = 0; i < last.length; i++) {
     const [games, jitter] = last[i];
     const at = fairHp(hp, worth);
     const seen = await play(at, Math.round(i === last.length - 1 ? games * share() : games), jitter, asked++);
     near.push(...seen);
-    const fit = players > 2 ? fitOdds(near, at, worth, 1) : fitOdds(seen, at, worth);
+    const fit = players > 2 ? fitOdds(near, at, worth, check ? 0.5 : 1) : fitOdds(seen, at, worth);
     hp = evenHp(at, fit, STARTING_HP, 60);
-    if (players > 2 && i === last.length - 2) worth = fit.perHp;
+    if (players > 2 && !check && i === last.length - 2) worth = fit.perHp;
   }
-  return fairHp(hp, worth);
+  const answer = fairHp(hp, worth);
+  if (!check) return answer;
+
+  let best = answer;
+  let least = Infinity;
+  let next = answer;
+  for (let i = 0; i < check.tries; i++) {
+    const seen = await play(next, Math.round(check.games * share()), 0, asked++);
+    const wins = new Array(players).fill(0);
+    let games = 0;
+    for (const s of seen) for (let o = 0; o < s.length; o += players + 1) if (s[o] >= 0) { wins[s[o]]++; games++; }
+    const off = Math.max(...wins.map((w) => Math.abs(w / games - 1 / players)));
+    if (off < least) { least = off; best = next; }
+    if (off <= check.off) break;
+    // Everything seen so far together says where to go; at least one hit point, or nothing would change.
+    near.push(...seen);
+    const moved = fairHp(evenHp(next, fitOdds(near, next, worth, 0.5), STARTING_HP, 20), worth);
+    if (moved.every((v, k) => v === next[k])) {
+      moved[wins.indexOf(Math.max(...wins))]--;
+      moved[wins.indexOf(Math.min(...wins))]++;
+    }
+    next = moved;
+  }
+  return best;
 }

@@ -752,7 +752,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_59", name: "Heavy Eyelids", sin: "sloth",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
     description: "Even sloth can sting.",
   },
 ];
