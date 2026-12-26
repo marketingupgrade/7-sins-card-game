@@ -15,7 +15,7 @@
 
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -84,6 +84,23 @@ const FACTION_COLORS: Record<string, string> = {
 // Add new entries at the TOP of this array (newest first)
 
 const CHANGELOG: PatchNote[] = [
+  {
+    version: "8.0.0",
+    date: "December 2026",
+    title: "Trust Compounds",
+    summary:
+      "Alliances are a compound effect now: two rivals share one stack that grows every rite, and either of them can take it. Plus an icon set of our own, and a board that says what every choice gives you.",
+    changes: [
+      { category: "breaking", text: "Pacts are now Alliances. They last 4 rites and no longer pay corruption. Instead the two of you share a stack: 10, 20, 40, 70. Keep faith to the end and you both heal 25 HP." },
+      { category: "breaking", text: "Backstab: take the whole stack in any rite. It goes straight through ward, and you drain half. You are a Traitor from then on: nobody allies with you, and the one you stabbed hits you 25% harder. This replaces the +50% betrayal card." },
+      { category: "balance", text: "Standing alone pays: while others are allied, whoever has no ally gains +1 corruption every rite." },
+      { category: "feature", text: "The stack you share is on the board between you and your rivals, and every alliance made, kept or broken is shown to the whole table." },
+      { category: "feature", text: "Our own icons: eighty glyphs drawn for this game, on every card, effect, button and menu." },
+      { category: "feature", text: "Sacrifice, Vow and Alliance show what you get as a glowing word in your sin's colour." },
+      { category: "feature", text: "A cleaner lobby, a menu instead of loose buttons on phones, and a fifth lesson in the intro: trust." },
+      { category: "balance", text: "Phantoms ally and backstab by temperament. They mostly wait for the last rite, sometimes strike one early, and usually take a stack that kills." },
+    ],
+  },
   {
     version: "7.2.0",
     date: "December 2026",

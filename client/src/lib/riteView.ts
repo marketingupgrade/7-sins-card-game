@@ -1,5 +1,5 @@
 /**
- * What the board says about the OFFERING, DEBT, VOWS and PACTS.
+ * What the board says about the OFFERING, DEBT, VOWS, ALLIANCE and BACKSTAB.
  * Pure, so the numbers and the words are tested without a browser.
  */
 
@@ -17,16 +17,22 @@ import {
 } from "@shared/offering";
 import {
   DEBT_LIMIT,
-  OFFERING_LABEL,
   VOW_KINDLING_FUEL,
+  VOWS,
   VOW_LONG_BURN_RITES,
+  HONOUR_HEAL,
+  allianceStack,
+  backstabDrain,
   canPact,
   debtBleed,
+  emptySeatExtras,
+  ritesAllied,
   type SeatExtras,
+  type VowId,
 } from "@shared/riteRules";
 import { OFFERING_FUEL } from "@shared/offering";
 
-const NO_EXTRAS: SeatExtras = { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false };
+const NO_EXTRAS: SeatExtras = emptySeatExtras();
 export const extrasOf = (p: PlayerState | null | undefined): SeatExtras => p?.extras ?? NO_EXTRAS;
 
 /** Corruption a fuel offering gives this player. */
@@ -36,44 +42,59 @@ export function fuelGain(me: PlayerState | null | undefined): number {
 
 export interface OfferingOption {
   mode: OfferingMode;
+  /** What you get, in plain words. */
   label: string;
+  /** The size of it, right now: "+1", "−32". Empty when there is nothing to act on. */
+  tag: string;
   /** False when there is nothing for this use to act on. */
   available: boolean;
-  /** One line: what it does right now, with the number. */
+  /** One line: what it does right now, with the numbers. */
   detail: string;
+  /** The choice as a glowing label, once made. */
+  rune: string;
+  /** What the card is traded for, as it reads after "for". */
+  buys: string;
 }
 
-/** The three uses of an offering, as they stand for this player right now. */
+/** The three things a sacrificed card can buy, as they stand for this player right now. */
 export function offeringOptions(me: PlayerState, players: readonly PlayerState[], effects: readonly ActiveEffect[]): OfferingOption[] {
   const mine = extrasOf(me);
   const curses = effects.map(curseFromEffect);
   const alive = new Set(players.filter((p) => p.isAlive).map((p) => p.gamePlayerId));
   const cut = severTarget(curses, me.gamePlayerId);
   const feed = stokeTarget(curses, me.gamePlayerId, alive);
-  const nameOf = (effectId: string) => CARD_MAP[effects.find((e) => e.id === effectId)?.cardId ?? ""]?.name ?? "a curse";
+  const nameOf = (effectId: string) => CARD_MAP[effects.find((e) => e.id === effectId)?.cardId ?? ""]?.name ?? "A curse";
   const fuel = fuelGain(me);
-  const atLimit = me.currentEnergy >= MAX_ENERGY;
+  const now = me.currentEnergy;
+  const then = Math.min(now + fuel, MAX_ENERGY);
 
   const options: OfferingOption[] = [
     {
       mode: "fuel",
-      label: OFFERING_LABEL.fuel,
+      label: "Gain corruption",
+      tag: `+${fuel}`,
       available: true,
-      detail: atLimit ? `You already hold ${MAX_ENERGY} corruption, the most you can.` : `+${fuel} corruption to spend this rite.`,
+      detail: then === now ? `You already hold ${MAX_ENERGY}, the most you can.` : `You can spend ${then} this rite instead of ${now}.`,
+      rune: `Gain ${fuel} corruption`,
+      buys: `+${fuel} corruption`,
     },
   ];
 
   if (cut) {
     const ends = mine.vows.includes("clean_cut");
-    const saved = ends ? curseRemaining(cut) : severSaves(cut);
+    const coming = curseRemaining(cut);
+    const saved = ends ? coming : severSaves(cut);
     options.push({
       mode: "sever",
-      label: OFFERING_LABEL.sever,
+      label: ends ? "End a curse on you" : "Halve a curse on you",
+      tag: `−${saved}`,
       available: true,
-      detail: `${ends ? "Ends" : "Halves"} ${nameOf(cut.id)} on you: ${saved} less damage to come.`,
+      detail: `${nameOf(cut.id)} still has ${coming} damage to deal you. ${ends ? "It stops now." : `That drops to ${coming - saved}.`}`,
+      rune: ends ? "End a curse" : "Halve a curse",
+      buys: `${saved} less damage to you`,
     });
   } else {
-    options.push({ mode: "sever", label: OFFERING_LABEL.sever, available: false, detail: "No curse is running on you." });
+    options.push({ mode: "sever", label: "Halve a curse on you", tag: "", available: false, detail: "Nothing is hurting you over time right now.", rune: "", buys: "" });
   }
 
   if (feed) {
@@ -83,12 +104,15 @@ export function offeringOptions(me: PlayerState, players: readonly PlayerState[]
     for (let i = 0; i < rites; i++) added += stokeAdds({ ...feed, duration: feed.duration + i });
     options.push({
       mode: "stoke",
-      label: OFFERING_LABEL.stoke,
+      label: "Extend a curse on a rival",
+      tag: `+${added}`,
       available: true,
-      detail: `${nameOf(feed.id)} on ${rival} runs ${rites === 1 ? "1 more rite" : `${rites} more rites`}: +${added} damage.`,
+      detail: `${nameOf(feed.id)} hits ${rival} ${rites === 1 ? "one more time" : `${rites} more times`}, for ${added} extra damage.`,
+      rune: "Extend a curse",
+      buys: `${added} more damage to ${rival}`,
     });
   } else {
-    options.push({ mode: "stoke", label: OFFERING_LABEL.stoke, available: false, detail: "None of your curses is running on a rival." });
+    options.push({ mode: "stoke", label: "Extend a curse on a rival", tag: "", available: false, detail: "None of your cards is hurting a rival over time right now.", rune: "", buys: "" });
   }
   return options;
 }
@@ -134,37 +158,54 @@ export function spendView(me: PlayerState | null | undefined, offering: Offering
 /** One line on borrowing or on a debt still open; null when there is neither. */
 export function debtLine(view: SpendView, owedNow: number): string | null {
   if (view.borrowing > 0) {
-    return `Borrowing ${view.borrowing} corruption. It bleeds ${view.bleed} HP when this rite ends, and more every rite you still owe.`;
+    return `${view.borrowing} more than you have. The debt costs ${view.bleed} HP this rite, and more each rite until it is paid.`;
   }
   if (owedNow > 0) {
     return view.owedAfter === 0
-      ? `You owe ${owedNow}. The corruption you are leaving unspent pays it off.`
-      : `You owe ${owedNow}. Unspent corruption pays it; what is left bleeds ${view.bleed} HP when this rite ends.`;
+      ? `You owe ${owedNow} corruption. What you leave unspent this rite pays it off.`
+      : `You owe ${owedNow} corruption. Leave some unspent to pay it, or lose ${view.bleed} HP this rite.`;
   }
   return null;
 }
 
 export type PactStanding =
-  | { kind: "partner"; ritesLeft: number }
+  | { kind: "partner"; ritesLeft: number; held: number; stack: number }
   | { kind: "theyAsk" }
   | { kind: "youAsked" }
   | { kind: "open" }
   | { kind: "closed"; why: string };
 
-/** Where a pact with this rival stands, from your seat. */
+/** Where an alliance with this rival stands, from your seat. */
 export function pactStanding(me: PlayerState, rival: PlayerState, players: readonly PlayerState[], round: number): PactStanding {
   const mine = extrasOf(me);
   const theirs = extrasOf(rival);
-  if (mine.pact?.partnerId === rival.gamePlayerId) return { kind: "partner", ritesLeft: Math.max(0, mine.pact.untilRound - round + 1) };
-  if (mine.oathbreaker) return { kind: "closed", why: "You broke a pact. No one will bind themselves to you again." };
-  if (theirs.oathbreaker) return { kind: "closed", why: "An oathbreaker. No pact." };
-  if (mine.pact) return { kind: "closed", why: "You are already bound." };
-  if (theirs.pact) return { kind: "closed", why: "Already bound to another." };
+  if (mine.pact?.partnerId === rival.gamePlayerId) {
+    const held = ritesAllied(mine.pact, round);
+    return { kind: "partner", ritesLeft: Math.max(0, mine.pact.untilRound - round + 1), held, stack: allianceStack(held) };
+  }
+  if (mine.oathbreaker) return { kind: "closed", why: "You are a Traitor. No one will ally with you again." };
+  if (theirs.oathbreaker) return { kind: "closed", why: "A Traitor. No alliance." };
+  if (mine.pact) return { kind: "closed", why: "You already have an ally." };
+  if (theirs.pact) return { kind: "closed", why: "Already has an ally." };
   const alive = players.filter((p) => p.isAlive).length;
-  if (!canPact(mine, theirs, alive)) return { kind: "closed", why: "No pacts when only two remain." };
+  if (!canPact(mine, theirs, alive)) return { kind: "closed", why: "No alliances when only two remain." };
   if (mine.pactOffersFrom.includes(rival.gamePlayerId)) return { kind: "theyAsk" };
   if (mine.pactOfferTo === rival.gamePlayerId) return { kind: "youAsked" };
   return { kind: "open" };
+}
+
+/** What will be sealed besides cards, as one sentence. Null when there is nothing. */
+export function extrasLine(cardName: string | undefined, buys: string | undefined, allyName: string | undefined): string | null {
+  const parts = [
+    cardName && buys ? `sacrifice ${cardName} for ${buys}` : "",
+    allyName ? `ask ${allyName} to ally with you` : "",
+  ].filter(Boolean);
+  return parts.length ? `You will ${parts.join(" and ")}.` : null;
+}
+
+/** What a backstab does right now, said before the seal. */
+export function backstabLine(allyName: string, stack: number): string {
+  return `You backstab ${allyName}: ${stack} damage through ward, and you drain ${backstabDrain(stack)}. No one will ally with you again.`;
 }
 
 /* ─── What the rite's extras did, in words ─────────────────────── */
@@ -178,6 +219,13 @@ export interface RiteNote {
   text: string;
   /** The viewer is part of it. */
   mine: boolean;
+  /** What it did, as a glowing label ("+1 corruption"), and whose sin lights it. */
+  rune: string;
+  sin?: string | null;
+  /** Who and what, next to the rune. */
+  who: string;
+  /** An alliance made, kept or broken: the moment the board stops for. */
+  moment?: { kind: "allied" | "honoured" | "backstab"; a: string; b: string; stack?: number; drained?: number; mutual?: boolean };
 }
 
 export interface RiteLogEntry {
@@ -192,7 +240,7 @@ const NOTE_TYPES = new Set(["offering", "debt", "vow", "pact", "betrayal"]);
 
 /**
  * The lines the tally and the battle log show for offerings, debt, vows and
- * pacts. A pact that was only offered is shown to its two players alone.
+ * alliances. An alliance only asked for is shown to its two players alone.
  */
 export function riteNotes(entries: readonly RiteLogEntry[], players: readonly PlayerState[], viewerId?: string | null): RiteNote[] {
   const bySeat = new Map(players.map((p) => [p.gamePlayerId, p] as const));
@@ -209,38 +257,59 @@ export function riteNotes(entries: readonly RiteLogEntry[], players: readonly Pl
     const mine = who === me;
     const subject = cap(name(who));
     const their = mine ? "your" : "their";
-    const push = (tone: RiteNoteTone, text: string, involvesMe = mine) =>
-      notes.push({ id: entry.id ?? `${entry.round_number}-${i}`, round: entry.round_number, tone, text, mine: involvesMe });
+    const sin = bySeat.get(who)?.chosenSin;
+    const push = (tone: RiteNoteTone, rune: string, by: string, text: string, involvesMe = mine, moment?: RiteNote["moment"]) =>
+      notes.push({ moment, id: entry.id ?? `${entry.round_number}-${i}`, round: entry.round_number, tone, text, mine: involvesMe, rune, sin, who: by });
 
     if (entry.action_type === "offering") {
       const card = d.cardName ?? "a card";
       const curse = CARD_MAP[d.curseCardId ?? ""]?.name ?? "a curse";
-      const fellBack = d.asked && d.asked !== d.mode ? ` Nothing was left to ${d.asked}, so it burned as fuel.` : "";
+      const fellBack = d.asked && d.asked !== d.mode ? ` No curse was left to ${d.asked === "sever" ? "halve" : "extend"}, so it gave corruption instead.` : "";
       if (d.mode === "sever") {
-        push("void", `${subject} gave ${card} to the void and ${d.ended ? "ended" : "halved"} ${curse}: ${d.value} damage avoided.`);
+        push("void", d.ended ? "Curse ended" : "Curse halved", `${subject} sacrificed ${card}`, `${subject} sacrificed ${card} and ${d.ended ? "ended" : "halved"} ${curse}: ${d.value} damage avoided.`);
       } else if (d.mode === "stoke") {
         const on = name(d.curseOn);
-        push("void", `${subject} gave ${card} to the void and stoked ${curse} on ${on}: +${d.value} damage.`, mine || d.curseOn === me);
+        push("void", `+${d.value} damage`, `${subject} extended ${curse}`, `${subject} sacrificed ${card} and extended ${curse} on ${on}: +${d.value} damage.`, mine || d.curseOn === me);
       } else {
-        push("void", `${subject} gave ${card} to the void: +${d.value} corruption.${fellBack}`);
+        push("void", `+${d.value} corruption`, `${subject} sacrificed ${card}`, `${subject} sacrificed ${card}: +${d.value} corruption.${fellBack}`);
       }
     } else if (entry.action_type === "debt") {
-      if (d.kind === "borrowed") push("debt", `${subject} borrowed ${d.borrowed} corruption.`);
-      else if (d.kind === "cleared") push("debt", `${subject} paid off ${their} debt.`);
-      else if (d.kind === "bled") push("debt", `${mine ? "Your" : `${subject}'s`} debt bled ${d.bleed} HP. ${d.owed} still owed.`);
+      if (d.kind === "borrowed") push("debt", "In debt", `${subject} borrowed ${d.borrowed}`, `${subject} borrowed ${d.borrowed} corruption.`);
+      else if (d.kind === "cleared") push("debt", "Debt paid", subject, `${subject} paid off ${their} debt.`);
+      else if (d.kind === "bled") push("debt", `−${d.bleed} HP`, `${mine ? "Your" : `${subject}'s`} debt`, `${mine ? "Your" : `${subject}'s`} debt bled ${d.bleed} HP. ${d.owed} still owed.`);
     } else if (entry.action_type === "vow") {
-      push("vow", `${subject} swore the ${d.name ?? "a vow"}.`);
+      push("vow", VOWS[d.vow as VowId]?.perk ?? "New power", `${subject} took a vow`, `${subject} swore the ${d.name ?? "a vow"}.`);
     } else if (entry.action_type === "betrayal") {
-      push("betray", `${subject} betrayed ${name(d.partner)}. The pact is broken.`, mine || d.partner === me);
+      const on = name(d.partner);
+      const stack = Number(d.stack ?? 0);
+      const pair = `stab${[who, String(d.partner)].sort().join("+")}@${entry.round_number}`;
+      if (d.mutual) {
+        if (struck.has(pair)) return;
+        struck.add(pair);
+      }
+      const drained = d.drained ? ` ${subject} drained ${d.drained} HP.` : "";
+      push(
+        "betray",
+        stack ? `Backstab −${stack} HP` : "Backstab",
+        d.mutual ? `${subject} and ${on} stabbed each other` : `${subject} backstabbed ${on}`,
+        d.mutual ? `${subject} and ${on} backstabbed each other in the same rite: ${stack} damage each.` : `${subject} backstabbed ${on}${stack ? ` for the whole stack: ${stack} damage.` : "."}${drained} ${mine ? "You are" : "They are"} a Traitor now.`,
+        mine || d.partner === me,
+        { kind: "backstab", a: who, b: String(d.partner), stack, drained: Number(d.drained ?? 0), mutual: !!d.mutual },
+      );
     } else if (entry.action_type === "pact") {
       const involvesMe = mine || d.partner === me;
       if (d.kind === "struck") {
         const pair = [who, String(d.partner)].sort().join("+") + `@${entry.round_number}`;
         if (struck.has(pair)) return;
         struck.add(pair);
-        push("pact", `${subject} and ${name(d.partner)} struck a pact for ${d.rites ?? 3} rites.`, involvesMe);
+        push("pact", "Allied", `${subject} and ${name(d.partner)}`, `${subject} and ${name(d.partner)} are allies for ${d.rites ?? 3} rites.`, involvesMe, { kind: "allied", a: who, b: String(d.partner) });
+      } else if (d.kind === "honoured") {
+        const pair = `kept${[who, String(d.partner)].sort().join("+")}@${entry.round_number}`;
+        if (struck.has(pair)) return;
+        struck.add(pair);
+        push("pact", `+${d.heal ?? HONOUR_HEAL} HP`, `${subject} and ${name(d.partner)} kept faith`, `${subject} and ${name(d.partner)} honoured the alliance: +${d.heal ?? HONOUR_HEAL} HP each.`, involvesMe, { kind: "honoured", a: who, b: String(d.partner) });
       } else if (d.kind === "offered" && involvesMe) {
-        push("pact", mine ? `You offered ${name(d.partner)} a pact. It stands for one rite.` : `${subject} offers you a pact. Ask back this rite and it is struck.`, true);
+        push("pact", "Alliance offered", mine ? `You asked ${name(d.partner)}` : `${subject} asks you`, mine ? `You asked ${name(d.partner)} to ally with you. They have one rite to accept.` : `${subject} asks you to ally. Accept this rite and it starts.`, true);
       }
     }
   });

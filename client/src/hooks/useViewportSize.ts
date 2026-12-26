@@ -20,3 +20,12 @@ export function useViewportSize() {
   }, []);
   return size;
 }
+
+/** Height taken by the phone's own bars in the app (0 in a browser). */
+export function safeAreaHeight(): number {
+  if (typeof document === "undefined") return 0;
+  const root = document.getElementById("root");
+  if (!root) return 0;
+  const style = getComputedStyle(root);
+  return (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+}

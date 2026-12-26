@@ -15,10 +15,9 @@ import { API_BASE, siteOrigin } from "@/lib/platform";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Link, useSearch } from "wouter";
 import { motion } from "framer-motion";
-import { ChevronLeft, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, Search, SlidersHorizontal } from "@/components/icons";
 import { ALL_CARDS } from "@shared/cardData";
 import type { CardDefinition, CardTier, EffectType, SinType } from "@shared/gameTypes";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { SIN_HEX_COLORS as SIN_COLORS } from "@/lib/sinColors";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
 import { DECK_SIZE as MAX_DECK_SIZE, leaningPlan, plansForPool, roleFor, roleProgress, suggestCards, type PlanId } from "@/lib/deckPlans";
@@ -30,6 +29,7 @@ import { toneColor } from "@/components/CompoundBars";
 import DeckCardTile from "@/components/deck/DeckCardTile";
 import DeckGuide, { PlanPicker, PlanStrip } from "@/components/deck/DeckGuide";
 import { Choices, DeckCardSheet, Dialog } from "@/components/deck/DeckSheets";
+import { SinCrest } from "@/components/SinCrest";
 
 // ─── Constants ──────────────────────────────────────────────
 const GUEST_MAX_DECKS = 1;
@@ -503,7 +503,7 @@ export default function DeckBuilder() {
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 mb-3 transition-all duration-300 group-hover:scale-110"
                     style={{ borderColor: `${color}40` }}
                   >
-                    <img src={SIN_ARCHETYPE_ICONS[sin]} alt={sin} className="w-full h-full object-cover" />
+                    <SinCrest sin={sin} className="w-full h-full" />
                   </div>
 
                   <h3 className="text-base sm:text-lg font-bold tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)", color }}>
@@ -546,7 +546,7 @@ export default function DeckBuilder() {
                       className="flex items-center gap-3 p-3 rounded-lg border border-white/5 bg-black/30 hover:bg-black/50 transition-all group"
                     >
                       <div className="w-10 h-10 rounded-full overflow-hidden border shrink-0" style={{ borderColor: `${color}30` }}>
-                        <img src={SIN_ARCHETYPE_ICONS[deck.faction]} alt="Sin faction icon" className="w-full h-full object-cover" />
+                        <SinCrest sin={deck.faction} className="w-full h-full" />
                       </div>
 
                       <div className="min-w-0 flex-1">
@@ -632,7 +632,7 @@ export default function DeckBuilder() {
           <button onClick={leaveBuilder} aria-label="Back to all sins" className="shrink-0 w-10 h-11 flex items-center justify-center rounded-lg text-foreground/70 hover:bg-white/5">
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <img src={SIN_ARCHETYPE_ICONS[selectedFaction]} alt={SIN_LABELS[selectedFaction]} className="shrink-0 w-9 h-9 rounded-full object-cover" style={{ border: `2px solid ${sinColor}` }} />
+          <SinCrest sin={selectedFaction} className="shrink-0 w-9 h-9" />
           <input
             type="text"
             value={deckName}

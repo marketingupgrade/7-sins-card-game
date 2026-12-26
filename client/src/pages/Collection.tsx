@@ -11,7 +11,6 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ALL_CARDS } from "@shared/cardData";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
-import { SIN_ARCHETYPE_ICONS, getEffectIconUrl } from "@/lib/iconUtils";
 import {
   CardDefinition,
   SinType,
@@ -23,6 +22,8 @@ import {
 } from "@shared/gameTypes";
 import { getCardTargetMode } from "@/lib/targetModeUtils";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest, EffectGlyph } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 
 // ─── Constants ──────────────────────────────────────────────
 const SINS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -120,11 +121,7 @@ const MiniCard = memo(function MiniCard({
             className="w-full h-full flex items-center justify-center"
             style={{ background: `${sinColor}15` }}
           >
-            <img
-              src={SIN_ARCHETYPE_ICONS[card.sin]}
-              alt={card.sin}
-              className="w-10 h-10 opacity-40"
-            />
+            <SinCrest sin={card.sin} className="w-10 h-10" />
           </div>
         )}
         {/* Cost badge */}
@@ -168,9 +165,7 @@ const MiniCard = memo(function MiniCard({
             <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all
                             ${isCompared ? 'bg-amber-500 border-amber-400 scale-110' : 'bg-black/60 border-white/30'}`}>
               {isCompared && (
-                <svg className="w-3.5 h-3.5 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+                <Icon name="check" className="w-3.5 h-3.5 text-black" />
               )}
             </div>
           </div>
@@ -247,7 +242,7 @@ function CardDetailModal({
               className="w-full h-full flex items-center justify-center"
               style={{ background: `${sinColor}20` }}
             >
-              <img src={SIN_ARCHETYPE_ICONS[card.sin]} alt={card.sin} className="w-20 h-20 opacity-30" />
+              <SinCrest sin={card.sin} className="w-20 h-20" />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
@@ -343,13 +338,7 @@ function CardDetailModal({
                   className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5"
                 >
                   <div className="flex items-center gap-2">
-                    {getEffectIconUrl(eff.type, card.sin) && (
-                      <img
-                        src={getEffectIconUrl(eff.type, card.sin)!}
-                        alt={eff.type}
-                        className="w-5 h-5 opacity-70"
-                      />
-                    )}
+                    <EffectGlyph type={eff.type} sin={card.sin} className="w-5 h-5" />
                     <span className="text-sm font-medium text-white/80">
                       {EFFECT_LABELS[eff.type] || eff.type}
                     </span>
@@ -622,9 +611,7 @@ export default function Collection() {
                   ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.15)]'
                   : 'bg-white/5 border-white/10 text-white/40 hover:bg-white/10 hover:text-white/60'}`}
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-              </svg>
+              <Icon name="scales" className="w-4 h-4" />
               {compareMode ? `Compare (${compareIds.length}/${MAX_COMPARE})` : 'Compare'}
             </button>
             {/* Search */}
@@ -659,11 +646,7 @@ export default function Collection() {
             className="sm:hidden flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10
                        text-xs font-semibold uppercase tracking-wider text-white/60 hover:bg-white/10 transition-all"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="8" y1="12" x2="20" y2="12" />
-              <line x1="12" y1="18" x2="20" y2="18" />
-            </svg>
+            <Icon name="filter" size={16} />
             Filters
             {hasActiveFilters && (
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
@@ -839,7 +822,7 @@ export default function Collection() {
                                hover:border-white/20 transition-all duration-200 group cursor-pointer`}
                   >
                     <div className="flex items-center gap-1.5 mb-1">
-                      <img src={SIN_ARCHETYPE_ICONS[sin]} alt={sin} className="w-4 h-4 opacity-60" />
+                      <SinCrest sin={sin} className="w-4 h-4" />
                       <span
                         className="text-xs font-bold uppercase tracking-wider"
                         style={{ color: SIN_COLORS[sin] }}
@@ -940,7 +923,7 @@ export default function Collection() {
                             <img src={artUrl} alt={card.name} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center" style={{ background: `${sinColor}15` }}>
-                              <img src={SIN_ARCHETYPE_ICONS[card.sin]} alt={card.sin} className="w-6 h-6 opacity-40" />
+                              <SinCrest sin={card.sin} className="w-6 h-6" />
                             </div>
                           )}
                         </div>
@@ -966,9 +949,7 @@ export default function Collection() {
                           onClick={() => toggleCompare(card.id)}
                           className="shrink-0 w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/30 hover:text-red-400 hover:border-red-400/30 transition-colors"
                         >
-                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                          </svg>
+                          <Icon name="close" className="w-3 h-3" />
                         </button>
                       </div>
 
@@ -999,9 +980,7 @@ export default function Collection() {
                           return (
                             <div key={i} className="flex items-center justify-between text-[10px] px-2 py-1.5 rounded bg-white/[0.03]">
                               <div className="flex items-center gap-1.5">
-                                {getEffectIconUrl(eff.type, card.sin) && (
-                                  <img src={getEffectIconUrl(eff.type, card.sin)!} alt={eff.type} className="w-3.5 h-3.5 opacity-60" />
-                                )}
+                                <EffectGlyph type={eff.type} sin={card.sin} className="w-3.5 h-3.5" />
                                 <span className="text-white/60 font-medium">{EFFECT_LABELS[eff.type] || eff.type}</span>
                               </div>
                               <div className="flex items-center gap-2 text-white/40">

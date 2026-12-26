@@ -13,24 +13,25 @@ import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import type { SinType, PlayerState, CardDefinition } from "@shared/gameTypes";
 import { getCompoundTickValue } from "@shared/gameTypes";
-import { getEffectIconUrl, SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { NOTE_COLOR, notesForRite, type RiteNote } from "@/lib/riteView";
+import Icon, { type IconName } from "./Icon";
+import { SinCrest, EffectGlyph } from "./SinCrest";
 
 /* ─── Effect Visual Config ─────────────────────────────────── */
-const EFFECT_VISUALS: Record<string, { icon: string; color: string; label: string }> = {
-  damage:              { icon: "⚔️", color: "#ef4444", label: "DMG" },
-  self_damage:         { icon: "💥", color: "#f97316", label: "SELF-DMG" },
-  heal_gain:           { icon: "💚", color: "#22c55e", label: "HEAL" },
-  heal_steal:          { icon: "🩸", color: "#a855f7", label: "SIPHON" },
-  shield_gain:         { icon: "🛡️", color: "#3b82f6", label: "SHIELD" },
-  shield_steal:        { icon: "💎", color: "#06b6d4", label: "CRACK" },
-  energy_gain:         { icon: "⚡", color: "#eab308", label: "ENERGY" },
-  energy_steal:        { icon: "🔋", color: "#f59e0b", label: "DRAIN" },
-  heal_block:          { icon: "🚫", color: "#dc2626", label: "CURSED" },
-  shield_block:        { icon: "💔", color: "#9333ea", label: "SHATTER" },
-  energy_block:        { icon: "🔇", color: "#6b7280", label: "EXHAUST" },
-  affliction_amplify:  { icon: "☠️", color: "#dc2626", label: "INTENSIFY" },
-  affliction_transfer: { icon: "↪️", color: "#f59e0b", label: "REDIRECT" },
+const EFFECT_VISUALS: Record<string, { color: string; label: string }> = {
+  damage:              { color: "#ef4444", label: "DMG" },
+  self_damage:         { color: "#f97316", label: "SELF-DMG" },
+  heal_gain:           { color: "#22c55e", label: "HEAL" },
+  heal_steal:          { color: "#a855f7", label: "SIPHON" },
+  shield_gain:         { color: "#3b82f6", label: "SHIELD" },
+  shield_steal:        { color: "#06b6d4", label: "CRACK" },
+  energy_gain:         { color: "#eab308", label: "ENERGY" },
+  energy_steal:        { color: "#f59e0b", label: "DRAIN" },
+  heal_block:          { color: "#dc2626", label: "CURSED" },
+  shield_block:        { color: "#9333ea", label: "SHATTER" },
+  energy_block:        { color: "#6b7280", label: "EXHAUST" },
+  affliction_amplify:  { color: "#dc2626", label: "INTENSIFY" },
+  affliction_transfer: { color: "#f59e0b", label: "REDIRECT" },
 };
 
 const SIN_COLORS: Record<string, string> = {
@@ -153,11 +154,7 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
               }}
             >
               <div className="flex items-center gap-2">
-                <img
-                  src="https://game-icons.net/icons/ffffff/000000/1x1/lorc/scroll-unfurled.svg"
-                  alt="" aria-hidden="true"
-                  className="w-5 h-5 opacity-70"
-                />
+                <Icon name="log" className="w-5 h-5 text-candle" />
                 <h2
                   className="text-lg font-black tracking-wider text-candle"
                   style={{ fontFamily: "var(--font-heading)" }}
@@ -172,9 +169,7 @@ export default function BattleLog({ isOpen, onClose, logEntries, players, curren
                 onClick={onClose}
                 className="p-1.5 rounded-lg hover:bg-candle/10 transition-colors text-candle/60 hover:text-candle"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
+                <Icon name="close" size={18} />
               </button>
             </div>
 
@@ -447,7 +442,7 @@ function CardPlayEntry({
                     border: `1px solid ${visual.color}30`,
                   }}
                 >
-                  <span className="text-[9px]">{visual.icon}</span>
+                  <Icon name={eff.type as IconName} size={12} />
                   {visual.label} {eff.value}
                 </span>
               );
@@ -496,7 +491,6 @@ function CardPlayEntry({
 function CardHoverTooltip({ card, anchorEl }: { card: CardDefinition; anchorEl: HTMLElement }) {
   const sinColor = SIN_COLORS[card.sin] || "#ef4444";
   const art = CARD_ART_URLS[card.id];
-  const sinIcon = SIN_ARCHETYPE_ICONS[card.sin];
   const rect = anchorEl.getBoundingClientRect();
 
   // Position to the left of the battle log panel, vertically centered on the anchor
@@ -534,7 +528,7 @@ function CardHoverTooltip({ card, anchorEl }: { card: CardDefinition; anchorEl: 
             <div>
               <h3 className="text-sm font-black text-candle" style={{ fontFamily: "var(--font-heading)" }}>{card.name}</h3>
               <div className="flex items-center gap-1.5 mt-0.5">
-                {sinIcon && <img src={sinIcon} alt="" aria-hidden="true" className="w-3.5 h-3.5" />}
+                <SinCrest sin={card.sin} className="w-3.5 h-3.5" />
                 <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: sinColor }}>{card.sin}</span>
                 <span className="text-[10px] text-candle/40 uppercase">{card.tier}</span>
               </div>
@@ -549,14 +543,9 @@ function CardHoverTooltip({ card, anchorEl }: { card: CardDefinition; anchorEl: 
           {/* Effects */}
           <div className="space-y-1.5">
             {card.effects.map((eff, i) => {
-              const iconUrl = getEffectIconUrl(eff.type, card.sin);
               return (
                 <div key={i} className="flex items-start gap-1.5">
-                  {iconUrl ? (
-                    <img src={iconUrl} alt="" aria-hidden="true" className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  ) : (
-                    <span className="text-xs mt-0.5">✦</span>
-                  )}
+                  <EffectGlyph type={eff.type} sin={card.sin} className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold" style={{ color: sinColor }}>
@@ -619,13 +608,12 @@ const EFFECT_DESCS: Record<string, string> = {
 };
 
 const PATTERN_LABELS: Record<string, string> = {
-  standard: "◆ Steady", aggressive: "🔥 Volatile", slowburn: "⌛ Patient",
+  standard: "Steady", aggressive: "Volatile", slowburn: "Patient",
 };
 
 function CardPreviewPopup({ card, onClose }: { card: CardDefinition; onClose: () => void }) {
   const art = CARD_ART_URLS[card.id];
   const sinColor = SIN_COLORS[card.sin] || "#ef4444";
-  const sinIcon = SIN_ARCHETYPE_ICONS[card.sin];
 
   return (
     <motion.div
@@ -660,7 +648,7 @@ function CardPreviewPopup({ card, onClose }: { card: CardDefinition; onClose: ()
             <div>
               <h3 className="text-lg font-black text-candle" style={{ fontFamily: "var(--font-heading)" }}>{card.name}</h3>
               <div className="flex items-center gap-2 mt-0.5">
-                {sinIcon && <img src={sinIcon} alt="" aria-hidden="true" className="w-4 h-4" />}
+                <SinCrest sin={card.sin} className="w-4 h-4" />
                 <span className="text-xs uppercase tracking-wider font-bold" style={{ color: sinColor }}>{card.sin}</span>
                 <span className="text-xs text-candle/40 uppercase">{card.tier}</span>
                 <span className="text-xs text-candle/40">{PATTERN_LABELS[card.compoundPattern] || card.compoundPattern}</span>
@@ -676,14 +664,9 @@ function CardPreviewPopup({ card, onClose }: { card: CardDefinition; onClose: ()
           {/* Effects */}
           <div className="space-y-2">
             {card.effects.map((eff, i) => {
-              const iconUrl = getEffectIconUrl(eff.type, card.sin);
               return (
                 <div key={i} className="flex items-start gap-2">
-                  {iconUrl ? (
-                    <img src={iconUrl} alt="Card effect icon" className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                  ) : (
-                    <span className="text-sm mt-0.5">✦</span>
-                  )}
+                  <EffectGlyph type={eff.type} sin={card.sin} className="w-5 h-5 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold" style={{ color: sinColor }}>

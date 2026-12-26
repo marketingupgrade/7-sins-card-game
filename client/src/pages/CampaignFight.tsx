@@ -23,7 +23,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import "@/lib/reducedMotion";
-import { ChevronRight, FastForward, Loader2, Swords } from "lucide-react";
+import { ChevronRight, FastForward, Loader2, Swords } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 
@@ -33,7 +33,6 @@ import { useCampaignProgress, setActiveCampaignMission } from "@/hooks/useCampai
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { usePlayerId } from "@/hooks/usePlayerId";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import {
   getMissionById,
   getMissionDifficulty,
@@ -41,6 +40,8 @@ import {
   type CampaignMission,
 } from "@shared/campaignData";
 import type { SinType } from "@shared/gameTypes";
+import { SinCrest } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 
 const lazyGameEngine = () => import("@/lib/gameEngine");
 const lazyBotEngine = () => import("@/lib/botEngine");
@@ -339,8 +340,9 @@ export default function CampaignFight() {
                     title={`Difficulty: ${diff.label} (${diff.stars}/5)`}
                   >
                     <span aria-hidden="true" style={{ color: diff.accent }} className="text-[11px] tracking-tighter">
-                      {"★".repeat(diff.stars)}
-                      <span className="opacity-30">{"★".repeat(5 - diff.stars)}</span>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                <Icon key={n} name="skull" size={12} className={`inline-block ${n > diff.stars ? "opacity-25" : ""}`} />
+              ))}
                     </span>
                     <span
                       className="text-[10px] tracking-[0.25em]"
@@ -434,12 +436,7 @@ export default function CampaignFight() {
                   transition={{ delay: 0.2 }}
                 >
                   <div className="flex items-center gap-2 mb-3">
-                    <img
-                      src={SIN_ARCHETYPE_ICONS[mission.sin]}
-                      alt=""
-                      aria-hidden="true"
-                      className="w-4 h-4 opacity-70"
-                    />
+                    <SinCrest sin={mission.sin} className="w-4 h-4" />
                     <span
                       className="text-[10px] tracking-[0.3em] text-zinc-500"
                       style={{ fontFamily: "var(--font-heading)" }}

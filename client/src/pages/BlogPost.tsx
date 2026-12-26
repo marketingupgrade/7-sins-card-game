@@ -9,7 +9,7 @@
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { ChevronLeft, Clock, Calendar, Tag } from "lucide-react";
+import { ChevronLeft, Clock, Calendar, Tag } from "@/components/icons";
 import DOMPurify from "dompurify";
 
 const CATEGORY_LABELS: Record<string, string> = {

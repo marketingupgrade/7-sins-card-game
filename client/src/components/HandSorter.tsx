@@ -18,7 +18,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpDown, Zap, Layers, Sparkles } from "lucide-react";
+import { ArrowUpDown, Zap, Layers, Sparkles } from "@/components/icons";
 import type { CardDefinition } from "@shared/gameTypes";
 
 export type SortMode = "default" | "cost" | "type" | "recommended";

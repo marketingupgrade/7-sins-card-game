@@ -56,7 +56,7 @@ export interface PromptContext {
   energyLeft: number;
   /** Corruption the current selection borrows. */
   borrowing?: number;
-  /** Something besides cards is ready to seal: an offering, a pact asked for. */
+  /** Something besides cards is ready to seal: an offering, an ally asked for. */
   extrasReady?: boolean;
   /** Names of living players who have not sealed yet (not counting you). */
   waitingOn: readonly string[];
@@ -131,9 +131,9 @@ export interface GuideContext extends PromptContext {
   passive?: string;
   /** A vow can be sworn right now. */
   vowOpen?: boolean;
-  /** A rival's pact offer is waiting for an answer. */
+  /** A rival's offer to ally is waiting for an answer. */
   pactOffered?: boolean;
-  /** Pacts exist in this game (more than two players alive). */
+  /** Alliances exist in this game (more than two players alive). */
   pactsPossible?: boolean;
 }
 
@@ -157,17 +157,17 @@ const TIPS: TipRule[] = [
   },
   {
     id: "r1-pick",
-    text: "Tap a card to play it. The bars on a card are what it does each rite: it keeps hitting after you play it.",
+    text: "Tap a card to pick it. Its bars show what it does each rite: it keeps working after you play it.",
     when: (c) => c.round === 1 && c.phase === "pick" && c.selectedCount === 0 && c.canAffordAny,
   },
   {
     id: "r1-picked",
-    text: "Striped bars on the fighters show what your pick adds. Play more if you can pay for them, then seal.",
+    text: "Striped bars show what your pick adds. Pick more if you can pay for it, then seal.",
     when: (c) => c.round === 1 && c.phase === "pick" && c.selectedCount > 0,
   },
   {
     id: "r1-sealed",
-    text: "Everyone picks in secret. Once all are sealed, the cards are revealed together.",
+    text: "Everyone picks in secret. Once all have sealed, the cards are revealed together.",
     when: (c) => c.round === 1 && c.phase === "sealed",
   },
   {
@@ -183,19 +183,19 @@ const TIPS: TipRule[] = [
   {
     id: "vow-open",
     once: true,
-    text: "A vow is waiting. Tap Swear a vow and pick one of three boons: it is yours for the rest of the game.",
+    text: "A vow is open. Tap Take a vow and choose one free bonus. It lasts the whole game.",
     when: (c) => c.phase === "pick" && !!c.vowOpen && c.round >= 2,
   },
   {
     id: "pact-offered",
     once: true,
-    text: "A rival offers you a pact. Tap Pact and accept: you both gain corruption every rite and your area cards pass over each other.",
+    text: "A rival asks to ally. You build one stack together. Honour it and you both heal, or stab first.",
     when: (c) => c.phase === "pick" && !!c.pactOffered,
   },
   {
     id: "borrowing",
     once: true,
-    text: "You are sealing more than you hold. The difference is a debt: it bleeds HP at the end of every rite until corruption you leave unspent pays it back.",
+    text: "You are spending more than you have. That debt costs HP every rite until unspent corruption pays it.",
     when: (c) => c.phase === "pick" && (c.borrowing ?? 0) > 0,
   },
   {
@@ -206,7 +206,7 @@ const TIPS: TipRule[] = [
   },
   {
     id: "r2-pick",
-    text: "Last rite's cards are still working. Each fighter's bars show what lands on them now and over the next three rites.",
+    text: "Last rite's cards still work. The bars beside each fighter show the HP they lose now and next.",
     when: (c) => c.round === 2 && c.phase === "pick" && c.selectedCount === 0 && c.anythingCompounding,
   },
   {
@@ -240,13 +240,13 @@ const TIPS: TipRule[] = [
   {
     id: "offer",
     once: true,
-    text: "Once a rite you can give a card to the void: for corruption now, to halve the worst curse on you, or to make one of your curses burn longer.",
+    text: "A card you don't need? Sacrifice it for corruption, or to halve the worst curse on you.",
     when: (c) => c.round >= 4 && c.round <= 9 && c.phase === "pick" && c.selectedCount === 0,
   },
   {
     id: "pact",
     once: true,
-    text: "Pacts: ask a rival. If they ask back, you are bound for three rites, each gaining 1 corruption a rite. Aim a card at your partner and you betray them.",
+    text: "Ally with a rival and share a stack that grows every rite. Keep faith, or take it all: Backstab.",
     when: (c) => c.round >= 5 && c.round <= 12 && c.phase === "pick" && !!c.pactsPossible && c.selectedCount === 0,
   },
 ];
@@ -259,7 +259,7 @@ export function guideTip(c: GuideContext, seen: ReadonlySet<string> = new Set())
   for (const rule of TIPS) {
     if (rule.once && seen.has(rule.id)) continue;
     if (!rule.when(c)) continue;
-    if (rule.id === "r2-passive") return { id: rule.id, text: `Your sin works on its own: ${c.passive}` };
+    if (rule.id === "r2-passive") return { id: rule.id, text: `Your sin's own power: ${c.passive}` };
     return { id: rule.id, text: rule.text };
   }
   return null;

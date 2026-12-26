@@ -13,16 +13,17 @@ import { siteOrigin } from "@/lib/platform";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
-import { RotateCcw, BookOpen, Loader2 } from "lucide-react";
+import { RotateCcw, BookOpen, Loader2 } from "@/components/icons";
 import PostGameAnalysis from "./PostGameAnalysis";
 import TypewriterText from "./TypewriterText";
 import { trpc } from "@/lib/trpc";
-import { ICON_URLS } from "@/lib/assetUrls";
 import type { PlayerState, SinType } from "@shared/gameTypes";
 import { CARD_MAP } from "@shared/cardData";
 import { getGameLog } from "@/lib/gameEngine";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
+import { riteNotes } from "@/lib/riteView";
 import { FACTION_PORTRAITS_HD } from "@/lib/factionPortraits";
+import { SinCrest } from "@/components/SinCrest";
+import Icon, { type IconName } from "@/components/Icon";
 const VictoryConfetti = lazy(() => import("./VictoryConfetti"));
 
 interface GameOverScreenProps {
@@ -182,7 +183,7 @@ function generateBattleChronicle(
   }
 }
 
-interface KeyMoment { icon: string; text: string; color: string; }
+interface KeyMoment { icon: IconName; text: string; color: string; }
 
 function generateKeyMoments(players: PlayerState[], currentPlayerId: string, stats: PostGameStats, currentRound: number): KeyMoment[] {
   const moments: KeyMoment[] = [];
@@ -190,22 +191,34 @@ function generateKeyMoments(players: PlayerState[], currentPlayerId: string, sta
   const lowestHpPlayer = [...players].sort((a, b) => a.currentHp - b.currentHp)[0];
   if (lowestHpPlayer && lowestHpPlayer.id !== currentPlayerId) {
     const hpLost = lowestHpPlayer.maxHp - lowestHpPlayer.currentHp;
-    if (hpLost > 15) moments.push({ icon: "\u2694\uFE0F", text: `${lowestHpPlayer.username} took ${hpLost} total damage — the arena's punching bag.`, color: "#ef4444" });
+    if (hpLost > 15) moments.push({ icon: "damage", text: `${lowestHpPlayer.username} took ${hpLost} total damage — the arena's punching bag.`, color: "#ef4444" });
   }
-  if (me?.isAlive && me.currentHp <= 10) moments.push({ icon: "\u{1F9E1}", text: `Survived with just ${me.currentHp} HP. Living on borrowed time.`, color: "#f59e0b" });
+  if (me?.isAlive && me.currentHp <= 10) moments.push({ icon: "heart", text: `Survived with just ${me.currentHp} HP. Living on borrowed time.`, color: "#f59e0b" });
   if (stats.cardsPlayed > 0 && stats.totalDamageDealt > 0) {
     const efficiency = Math.round(stats.totalDamageDealt / stats.cardsPlayed);
-    if (efficiency >= 5) moments.push({ icon: "\u{1F4A5}", text: `${efficiency} average damage per card — every play was a calculated sin.`, color: "#e8200e" });
+    if (efficiency >= 5) moments.push({ icon: "swords", text: `${efficiency} average damage per card — every play was a calculated sin.`, color: "#e8200e" });
   }
-  if (stats.totalHealingDone > 15) moments.push({ icon: "\u2728", text: `Healed ${stats.totalHealingDone} HP total. The cockroach strategy pays off.`, color: "#22c55e" });
-  if (stats.totalShieldApplied > 10) moments.push({ icon: "\u{1F6E1}\uFE0F", text: `Applied ${stats.totalShieldApplied} ward — an impenetrable fortress of sin.`, color: "#3b82f6" });
-  if (currentRound >= 16) moments.push({ icon: "\u{1F525}", text: `Survived past round 16 — when afflictions double and the weak are purged.`, color: "#9055e8" });
-  if (stats.compoundingEffectsUsed >= 4) moments.push({ icon: "\u{1F300}", text: `${stats.compoundingEffectsUsed} stacking effects triggered. Patience is the deadliest sin.`, color: "#ec4899" });
+  if (stats.totalHealingDone > 15) moments.push({ icon: "heal_gain", text: `Healed ${stats.totalHealingDone} HP total. The cockroach strategy pays off.`, color: "#22c55e" });
+  if (stats.totalShieldApplied > 10) moments.push({ icon: "shield_gain", text: `Applied ${stats.totalShieldApplied} ward — an impenetrable fortress of sin.`, color: "#3b82f6" });
+  if (currentRound >= 16) moments.push({ icon: "affliction_amplify", text: `Survived past round 16 — when afflictions double and the weak are purged.`, color: "#9055e8" });
+  if (stats.compoundingEffectsUsed >= 4) moments.push({ icon: "corruption", text: `${stats.compoundingEffectsUsed} stacking effects triggered. Patience is the deadliest sin.`, color: "#ec4899" });
   const eliminated = players.filter(p => !p.isAlive).length;
-  if (eliminated >= 3) moments.push({ icon: "\u{1F480}", text: `${eliminated} sinners eliminated. The arena ran red.`, color: "#888" });
-  if (moments.length === 0) moments.push({ icon: "\u{1F3B4}", text: `${stats.cardsPlayed} cards played across ${currentRound} rounds of unholy combat.`, color: "#888" });
-  if (moments.length === 1) moments.push({ icon: "\u231B", text: `The battle lasted ${currentRound} rounds. Every round was a gamble.`, color: "#666" });
+  if (eliminated >= 3) moments.push({ icon: "skull", text: `${eliminated} sinners eliminated. The arena ran red.`, color: "#888" });
+  if (moments.length === 0) moments.push({ icon: "deck", text: `${stats.cardsPlayed} cards played across ${currentRound} rounds of unholy combat.`, color: "#888" });
+  if (moments.length === 1) moments.push({ icon: "hourglass", text: `The battle lasted ${currentRound} rounds. Every round was a gamble.`, color: "#666" });
   return moments.slice(0, 4);
+}
+
+/** Who kept faith and who did not: the part of a game people talk about. */
+function treacheryMoments(log: readonly any[], players: PlayerState[], currentPlayerId: string): KeyMoment[] {
+  const notes = riteNotes(log, players, currentPlayerId).filter((n) => n.moment && n.moment.kind !== "allied");
+  // The viewer's own first, then the biggest knives.
+  notes.sort((a, b) => Number(b.mine) - Number(a.mine) || (b.moment?.stack ?? 0) - (a.moment?.stack ?? 0));
+  return notes.slice(0, 3).map((n) => ({
+    icon: n.moment!.kind === "backstab" ? "betrayal" : "pact",
+    text: `Rite ${n.round}: ${n.text}`,
+    color: SIN_COLORS[n.sin ?? "wrath"] ?? "#ef4444",
+  }));
 }
 
 function saveProfileStats(players: PlayerState[], currentPlayerId: string, isWinner: boolean, stats: PostGameStats) {
@@ -292,7 +305,7 @@ function EmberParticle({ color, delay }: { color: string; delay: number }) {
 // ─── Stat Card ───────────────────────────────────────────────────────────────
 
 function StatCard({ icon, value, label, color, delay }: {
-  icon: string; value: number | string; label: string; color: string; delay: number;
+  icon: IconName; value: number | string; label: string; color: string; delay: number;
 }) {
   return (
     <motion.div
@@ -309,7 +322,7 @@ function StatCard({ icon, value, label, color, delay }: {
           boxShadow: `inset 0 1px 0 rgba(255,255,255,0.05)`,
         }}
       >
-        <img src={icon} alt={label} className="w-6 h-6 object-contain mx-auto mb-2 opacity-70" />
+        <Icon name={icon} className="w-8 h-8 mx-auto mb-2" style={{ color }} />
         <p className="text-3xl font-black tracking-tight" style={{ fontFamily: "var(--font-heading)", color }}>
           {value}
         </p>
@@ -626,8 +639,11 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
   );
 
   const keyMoments = useMemo(
-    () => generateKeyMoments(players, currentPlayerId, stats, currentRound),
-    [players, currentPlayerId, stats, currentRound]
+    () => {
+      const knives = treacheryMoments(logEntries, players, currentPlayerId);
+      return [...knives, ...generateKeyMoments(players, currentPlayerId, stats, currentRound)].slice(0, Math.max(4, knives.length + 1));
+    },
+    [logEntries, players, currentPlayerId, stats, currentRound]
   );
 
   const shareText = useMemo(
@@ -797,9 +813,9 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                     Your Performance
                   </motion.p>
                   <div className="grid grid-cols-3 gap-3">
-                    <StatCard icon={ICON_URLS.damage_wrath} value={stats.cardsPlayed} label="Cards Played" color="#f59e0b" delay={2.1} />
-                    <StatCard icon={ICON_URLS.damage_greed} value={stats.totalDamageDealt} label="Damage Dealt" color="#ef4444" delay={2.3} />
-                    <StatCard icon={ICON_URLS.heal_generic} value={stats.totalHealingDone} label="HP Mended" color="#22c55e" delay={2.5} />
+                    <StatCard icon="damage" value={stats.cardsPlayed} label="Cards Played" color="#f59e0b" delay={2.1} />
+                    <StatCard icon="swords" value={stats.totalDamageDealt} label="Damage Dealt" color="#ef4444" delay={2.3} />
+                    <StatCard icon="heal_gain" value={stats.totalHealingDone} label="HP Mended" color="#22c55e" delay={2.5} />
                   </div>
                   {(stats.totalShieldApplied > 0 || stats.compoundingEffectsUsed > 0) && (
                     <motion.div
@@ -810,13 +826,13 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                     >
                       {stats.totalShieldApplied > 0 && (
                         <span className="flex items-center gap-1.5">
-                          <img src={ICON_URLS.shield_generic} alt="" aria-hidden="true" className="w-3.5 h-3.5 object-contain opacity-50" />
+                          <Icon name="shield_gain" className="w-3.5 h-3.5" />
                           {stats.totalShieldApplied} ward applied
                         </span>
                       )}
                       {stats.compoundingEffectsUsed > 0 && (
                         <span className="flex items-center gap-1.5">
-                          <img src={ICON_URLS.energy_generic} alt="" aria-hidden="true" className="w-3.5 h-3.5 object-contain opacity-50" />
+                          <Icon name="energy_gain" className="w-3.5 h-3.5" />
                           {stats.compoundingEffectsUsed} stacking effects
                         </span>
                       )}
@@ -905,7 +921,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                         borderColor: `${moment.color}15`,
                       }}
                     >
-                      <span className="text-sm mt-0.5" style={{ color: moment.color }}>{moment.icon}</span>
+                      <Icon name={moment.icon} className="w-5 h-5 mt-0.5" style={{ color: moment.color }} />
                       <p className="text-xs text-white/50 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                         {moment.text}
                       </p>
@@ -951,12 +967,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                       <span className="text-white/30 text-sm font-mono w-6 text-center" style={{ fontFamily: "var(--font-heading)" }}>
                         {i === 0 ? "\u{1F451}" : `#${i + 1}`}
                       </span>
-                      <img
-                        src={SIN_ARCHETYPE_ICONS[(p.chosenSin as SinType) || 'wrath']}
-                        alt={p.chosenSin || 'sin'}
-                        className="w-7 h-7 object-contain"
-                        style={{ filter: p.isAlive ? `drop-shadow(0 0 4px ${SIN_COLORS[p.chosenSin || 'wrath']})` : 'grayscale(1) opacity(0.3)' }}
-                      />
+                      <SinCrest sin={(p.chosenSin) || 'wrath'} className="w-7 h-7" />
                       <div>
                         <span
                           className="font-bold text-sm"

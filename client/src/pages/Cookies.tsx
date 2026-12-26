@@ -9,7 +9,7 @@
  */
 
 import { Link } from "wouter";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 

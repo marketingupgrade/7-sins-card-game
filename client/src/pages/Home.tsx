@@ -22,10 +22,8 @@ import {
   LogIn,
   Swords,
   Github,
-} from "lucide-react";
+} from "@/components/icons";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
-import { ICON_URLS } from "@/lib/assetUrls";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import GlitchTitle from "@/components/GlitchTitle";
 import type { SinType } from "@shared/gameTypes";
 // HeroBabylonScene removed from homepage for performance (Babylon.js = 3MB+ bundle)
@@ -40,6 +38,8 @@ import CampaignContinueTile from "@/components/CampaignContinueTile";
 // gzipped. Do not "tidy" this into a static import.
 const HomeScrollChapters = lazy(() => import("@/components/HomeScrollChapters"));
 import { useRoomEntry } from "@/hooks/useRoomEntry";
+import { SinCrest } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 // Dynamic import for code splitting - defers cardData (90KB) + supabase from initial load
 // Dynamic imports for audio engines - only needed after user interaction
 let _soundEngine: any = null;
@@ -459,7 +459,7 @@ export default function Home() {
                       boxShadow: `0 0 20px color-mix(in oklch, var(--color-${currentSin.color}) 30%, transparent)`,
                     }}
                   >
-                    <img src={SIN_ARCHETYPE_ICONS[currentSin.key]} alt="" aria-hidden="true" className="w-4 h-4" />
+                    <SinCrest sin={currentSin.key} className="w-4 h-4" />
                     {isCreating ? "OPENING THE GATES..." : "CREATE GAME"}
                   </motion.button>
 
@@ -630,7 +630,7 @@ export default function Home() {
               <div className="flex items-center justify-center gap-4 mt-4 text-xs tracking-[0.1em] text-white/30 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                 <span className="flex items-center gap-1"><Users className="w-3 h-3" /> 2-4</span>
                 <span className="text-white/10">&middot;</span>
-                <span className="flex items-center gap-1"><img src={ICON_URLS.energy_generic} alt="" aria-hidden="true" className="w-3 h-3 object-contain" /> Real-time</span>
+                <span className="flex items-center gap-1"><Icon name="energy_gain" className="w-3 h-3" /> Real-time</span>
                 <span className="text-white/10">&middot;</span>
                 <span className="flex items-center gap-1"><Bot className="w-3 h-3" /> Bots</span>
               </div>

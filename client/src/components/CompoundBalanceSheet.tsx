@@ -7,13 +7,13 @@
  */
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronRight } from "lucide-react";
-import { ICON_URLS } from "@/lib/assetUrls";
+import { X, ChevronRight } from "@/components/icons";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import type { SinType } from "@shared/gameTypes";
 import { ActiveEffect, getCompoundTickValue, CompoundPattern, PlayerState } from "@shared/gameTypes";
 import { CARD_MAP } from "@shared/cardData";
 import { isBot } from "@/lib/botEngine";
+import Icon, { type IconName } from "@/components/Icon";
 
 interface CompoundBalanceSheetProps {
   activeEffects: ActiveEffect[];
@@ -39,30 +39,30 @@ interface ProjectedTick {
   isCurrentTick: boolean;
 }
 
-const EFFECT_CONFIG: Record<string, { iconUrl: string; label: string; colorClass: string; bgClass: string; borderClass: string }> = {
+const EFFECT_CONFIG: Record<string, { icon: IconName; label: string; colorClass: string; bgClass: string; borderClass: string }> = {
   damage: {
-    iconUrl: ICON_URLS.damage_wrath,
+    icon: "damage",
     label: "DMG",
     colorClass: "text-wrath",
     bgClass: "bg-wrath/10",
     borderClass: "border-wrath/20",
   },
   heal: {
-    iconUrl: ICON_URLS.heal_generic,
+    icon: "heal_gain",
     label: "HEAL",
     colorClass: "text-envy-glow",
     bgClass: "bg-envy-glow/10",
     borderClass: "border-envy-glow/20",
   },
   shield: {
-    iconUrl: ICON_URLS.shield_generic,
+    icon: "shield_gain",
     label: "SHIELD",
     colorClass: "text-candle",
     bgClass: "bg-candle/10",
     borderClass: "border-candle/20",
   },
   debuff: {
-    iconUrl: ICON_URLS.debuff_wrath,
+    icon: "affliction_amplify",
     label: "DEBUFF",
     colorClass: "text-sloth",
     bgClass: "bg-sloth/10",
@@ -159,7 +159,7 @@ export default function CompoundBalanceSheet({
           <div className="px-4 pt-4 pb-3 border-b border-border/20">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-2">
-                <img src={ICON_URLS.buff_generic} alt="effects" className="w-4 h-4 object-contain" />
+                <Icon name="corruption" className="w-4 h-4" />
                 <h3
                   className="text-xs font-bold text-foreground tracking-[0.2em] uppercase"
                   style={{ fontFamily: "var(--font-heading)" }}
@@ -211,17 +211,17 @@ export default function CompoundBalanceSheet({
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {summary.damage > 0 && (
                           <span className="text-wrath font-bold flex items-center gap-0.5">
-                            <img src={ICON_URLS.damage_wrath} alt="dmg" className="w-2.5 h-2.5 object-contain" />-{summary.damage}
+                            <Icon name="damage" className="w-2.5 h-2.5" />-{summary.damage}
                           </span>
                         )}
                         {summary.healing > 0 && (
                           <span className="text-envy-glow font-bold flex items-center gap-0.5">
-                            <img src={ICON_URLS.heal_generic} alt="heal" className="w-2.5 h-2.5 object-contain" />+{summary.healing}
+                            <Icon name="heal_gain" className="w-2.5 h-2.5" />+{summary.healing}
                           </span>
                         )}
                         {summary.shielding > 0 && (
                           <span className="text-candle font-bold flex items-center gap-0.5">
-                            <img src={ICON_URLS.shield_generic} alt="shield" className="w-2.5 h-2.5 object-contain" />+{summary.shielding}
+                            <Icon name="shield_gain" className="w-2.5 h-2.5" />+{summary.shielding}
                           </span>
                         )}
                       </div>
@@ -236,7 +236,7 @@ export default function CompoundBalanceSheet({
           <div className="flex-1 overflow-y-auto px-4 py-3">
             {sortedRounds.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
-                <img src={ICON_URLS.energy_generic} alt="empty" className="w-8 h-8 object-contain opacity-50 mb-3" />
+                <Icon name="energy_gain" className="w-8 h-8 mb-3" />
                 <p
                   className="text-xs text-muted-foreground/70"
                   style={{ fontFamily: "var(--font-body)" }}
@@ -297,7 +297,7 @@ export default function CompoundBalanceSheet({
                             >
                               {/* Effect Icon */}
                               <div className={`flex-shrink-0 ${config.colorClass}`}>
-                                <img src={config.iconUrl} alt={config.label} className="w-3 h-3 object-contain" loading="lazy" />
+                                <Icon name={config.icon} className="w-3 h-3 object-contain" />
                               </div>
 
                               {/* Target & Details */}
@@ -310,7 +310,7 @@ export default function CompoundBalanceSheet({
                                     {pt.targetName}
                                   </span>
                                   <span className="text-[7px] px-1 py-0 rounded bg-greed-glow/15 text-greed-glow border border-greed-glow/20 font-bold uppercase flex items-center gap-0.5">
-                                    <span className="w-2 h-2 inline-block text-[8px]">⏱</span>
+                                    <Icon name="hourglass" size={9} />
                                     Tick {pt.tickIndex + 1}/{pt.totalTicks}
                                   </span>
                                 </div>

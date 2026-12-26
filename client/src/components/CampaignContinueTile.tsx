@@ -11,7 +11,7 @@
  */
 
 import { motion } from "framer-motion";
-import { ArrowRight, Swords } from "lucide-react";
+import { ArrowRight, Swords } from "@/components/icons";
 import { Link } from "wouter";
 import { useMemo } from "react";
 

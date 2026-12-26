@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { BookOpen, Castle, Layers, Library, Swords } from "lucide-react";
+import { BookOpen, Castle, Layers, Library, Swords } from "@/components/icons";
 import type { SinType } from "@shared/gameTypes";
 import EmberField from "@/components/EmberField";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";

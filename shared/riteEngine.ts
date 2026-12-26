@@ -34,10 +34,11 @@ import {
   type SealedOffering,
 } from "./offering";
 import {
-  BETRAYAL_MULT,
+  GRUDGE_MULT,
+  HONOUR_HEAL,
+  LONE_INCOME,
   DEBT_MARK,
   OATHBREAKER_MARK,
-  PACT_INCOME,
   PACT_MARK,
   PACT_OFFER_MARK,
   PACT_RITES,
@@ -47,14 +48,19 @@ import {
   VOW_MARK,
   VOW_MALICE_MULT,
   VOWS,
+  allianceStack,
+  backstabDrain,
   canPact,
   debtBleed,
   isMarkerRow,
+  ritesAllied,
+  sealedBackstabOf,
   sealedPactOf,
   seatExtrasFromRows,
   spendLimit,
   vowOptions,
   vowSlotsOpen,
+  type SealedBackstab,
   type SealedPact,
   type SeatExtras,
   type VowId,
@@ -65,8 +71,10 @@ type Sb = any;
 /** What a player seals besides cards. */
 export interface SealExtras {
   offering?: OfferingChoice | null;
-  /** player_id of the rival to offer (or accept) a pact with */
+  /** player_id of the rival to ask (or accept) as an ally */
   pactWith?: string | null;
+  /** Take the stack you share with your ally. */
+  backstab?: boolean;
 }
 
 const MARKER_RITES = 99;
@@ -116,13 +124,13 @@ export function validateSeal(args: {
   rows: readonly any[];
   cardIds: readonly string[];
   extras?: SealExtras | null;
-}): { entries: Array<SealedOffering | SealedPact>; energyLeft: number; borrowed: number } {
+}): { entries: Array<SealedOffering | SealedPact | SealedBackstab>; energyLeft: number; borrowed: number } {
   const { player, players, rows } = args;
   const extras = args.extras ?? {};
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   const mine = seats[player.id];
   const hand: string[] = player.hand || [];
-  const entries: Array<SealedOffering | SealedPact> = [];
+  const entries: Array<SealedOffering | SealedPact | SealedBackstab> = [];
 
   let cost = 0;
   for (const id of args.cardIds) {
@@ -154,10 +162,16 @@ export function validateSeal(args: {
 
   if (extras.pactWith) {
     const other = players.find((p) => p.player_id === extras.pactWith);
-    if (!other || !other.is_alive || other.id === player.id) throw new Error("No such rival to make a pact with");
+    if (!other || !other.is_alive || other.id === player.id) throw new Error("No such rival to ally with");
     const aliveCount = players.filter((p) => p.is_alive).length;
-    if (!canPact(mine, seats[other.id], aliveCount)) throw new Error("A pact is not possible with them now");
+    if (!canPact(mine, seats[other.id], aliveCount)) throw new Error("You cannot ally with them now");
     entries.push({ pact: other.player_id, playerId: player.player_id, gamePlayerId: player.id });
+  }
+
+  if (extras.backstab) {
+    const ally = mine?.pact ? players.find((p) => p.id === mine.pact!.partnerId) : undefined;
+    if (!ally || !ally.is_alive) throw new Error("You have no ally to backstab");
+    entries.push({ backstab: ally.player_id, playerId: player.player_id, gamePlayerId: player.id });
   }
 
   return { entries, energyLeft: Math.max(0, limit.own - cost), borrowed: Math.max(0, cost - limit.own) };
@@ -167,14 +181,14 @@ export function validateSeal(args: {
 export interface RevealContext {
   /** player_ids whose damage is raised by the Vow of Malice */
   malice: Set<string>;
-  /** player_id → their pact partner's player_id, for pacts that hold through this reveal */
+  /** player_id → their ally's player_id, for alliances that hold through this reveal */
   partnerOf: Map<string, string>;
-  /** betrayer's player_id → the partner's player_id they turned on */
-  betrayals: Map<string, string>;
+  /** "victim>traitor" by player_id: the stabbed hit the one who stabbed them harder, from the next rite */
+  grudges: Set<string>;
 }
 
-/** Is this sealed card a betrayal of `partnerPlayerId`? */
-function betrays(play: LockedPlay, partnerPlayerId: string): boolean {
+/** Aiming a damage card at your own ally is a backstab too, whatever button was pressed. */
+function turnsOn(play: LockedPlay, partnerPlayerId: string): boolean {
   if (play.targetPlayerId !== partnerPlayerId) return false;
   const card = getCardById(play.cardId);
   return !!card && card.effects.some((e) => e.targetMode === "single" && e.type === "damage");
@@ -249,25 +263,39 @@ export async function openReveal(sb: Sb, gameId: string, round: number, players:
     });
   }
 
-  // 2. BETRAYALS — a single-target card sealed at your pact partner breaks the pact.
-  const betrayals = new Map<string, string>();
+  // 2. BACKSTABS — the stack goes into the ally before any card lands.
+  const stabs: Array<{ by: any; on: any; stack: number }> = [];
   for (const p of alive) {
     const pact = seats[p.id]?.pact;
     if (!pact) continue;
-    const partner = players.find((x) => x.id === pact.partnerId);
-    if (!partner) continue;
-    if (!lockedPlays.some((play) => play.playerId === p.player_id && betrays(play, partner.player_id))) continue;
-    betrayals.set(p.player_id, partner.player_id);
-    await insertMarker(sb, markerRow(gameId, OATHBREAKER_MARK, p.id, p.id, round));
-    rows.push({ card_id: OATHBREAKER_MARK, target_player_id: p.id, source_player_id: p.id });
-    await log(sb, gameId, p.id, round, "betrayal", { partner: partner.id });
+    const ally = alive.find((x) => x.id === pact.partnerId);
+    if (!ally) continue;
+    const meant = !!sealedBackstabOf(p.locked_cards) || lockedPlays.some((play) => play.playerId === p.player_id && turnsOn(play, ally.player_id));
+    if (meant) stabs.push({ by: p, on: ally, stack: allianceStack(ritesAllied(pact, round)) });
   }
-  if (betrayals.size > 0) {
+  const fresh = new Set<string>();
+  for (const { by, on, stack } of stabs) {
+    const mutual = stabs.some((x) => x.by.id === on.id);
+    const drained = mutual ? 0 : backstabDrain(stack);
+    on.current_hp = Math.max(0, (on.current_hp ?? 0) - stack);
+    on.is_alive = on.current_hp > 0;
+    await sb.from("game_players").update({ current_hp: on.current_hp, is_alive: on.is_alive }).eq("id", on.id);
+    if (drained > 0) {
+      by.current_hp = Math.min(by.max_hp ?? by.current_hp + drained, (by.current_hp ?? 0) + drained);
+      await sb.from("game_players").update({ current_hp: by.current_hp }).eq("id", by.id);
+    }
+    const mark = markerRow(gameId, OATHBREAKER_MARK, by.id, on.id, round);
+    await insertMarker(sb, mark);
+    rows.push(mark);
+    fresh.add(`${on.id}>${by.id}`);
+    await log(sb, gameId, by.id, round, "betrayal", { partner: on.id, stack, drained, mutual, killed: !on.is_alive });
+  }
+  if (stabs.length > 0) {
     const broken = new Set<string>();
-    betrayals.forEach((b, a) => {
-      broken.add(players.find((x) => x.player_id === a)!.id);
-      broken.add(players.find((x) => x.player_id === b)!.id);
-    });
+    for (const { by, on } of stabs) {
+      broken.add(by.id);
+      broken.add(on.id);
+    }
     const dead = rows.filter((r) => r.card_id === PACT_MARK && broken.has(r.target_player_id));
     for (const r of dead) if (r.id) await sb.from("active_effects").delete().eq("id", r.id);
     rows = rows.filter((r) => !dead.includes(r));
@@ -341,15 +369,22 @@ export async function openReveal(sb: Sb, gameId: string, round: number, players:
       if (partner) partnerOf.set(p.player_id, partner.player_id);
     }
   }
-  return { malice, partnerOf, betrayals };
+  const grudges = new Set<string>();
+  for (const p of players) {
+    for (const rowId of seats[p.id]?.betrayedBy ?? []) {
+      const traitor = players.find((x) => x.id === rowId);
+      if (traitor && !fresh.has(`${p.id}>${rowId}`)) grudges.add(`${p.player_id}>${traitor.player_id}`);
+    }
+  }
+  return { malice, partnerOf, grudges };
 }
 
-/** Base value of a damage effect once vows and betrayal are counted. */
+/** Base value of a damage effect once vows and grudges are counted. */
 export function revealBase(ctx: RevealContext, base: number, effectType: string, casterPlayerId: string, targetPlayerId: string): number {
   if (effectType !== "damage" || casterPlayerId === targetPlayerId) return base;
   let out = base;
   if (ctx.malice.has(casterPlayerId)) out *= VOW_MALICE_MULT;
-  if (ctx.betrayals.get(casterPlayerId) === targetPlayerId) out *= BETRAYAL_MULT;
+  if (ctx.grudges.has(`${casterPlayerId}>${targetPlayerId}`)) out *= GRUDGE_MULT;
   return Math.round(out);
 }
 
@@ -415,6 +450,12 @@ export async function closeRite(sb: Sb, gameId: string, newRound: number): Promi
     } else if (cardId === PACT_MARK) {
       const partner = byId.get(row.source_player_id);
       const over = newRound > (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0);
+      if (over && seat?.is_alive && partner?.is_alive && aliveCount > 2) {
+        const hp = Math.min(seat.max_hp ?? Infinity, (seat.current_hp ?? 0) + HONOUR_HEAL);
+        seat.current_hp = hp;
+        await sb.from("game_players").update({ current_hp: hp }).eq("id", seat.id);
+        await log(sb, gameId, seat.id, newRound - 1, "pact", { kind: "honoured", partner: partner.id, heal: HONOUR_HEAL });
+      }
       if (over || !seat?.is_alive || !partner?.is_alive || aliveCount <= 2) {
         await sb.from("active_effects").delete().eq("id", row.id);
       }
@@ -440,8 +481,8 @@ export async function beginRite(sb: Sb, gameId: string, draw: (rowId: string) =>
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   for (const p of players) {
     const seat = seats[p.id];
-    if (seat.pact) {
-      const energy = Math.min((p.current_energy ?? 0) + PACT_INCOME, MAX_ENERGY);
+    if (!seat.pact && players.length > 2 && players.some((x) => seats[x.id].pact)) {
+      const energy = Math.min((p.current_energy ?? 0) + LONE_INCOME, MAX_ENERGY);
       if (energy !== p.current_energy) await sb.from("game_players").update({ current_energy: energy }).eq("id", p.id);
     }
     if (seat.vows.includes("hoard")) await draw(p.id);

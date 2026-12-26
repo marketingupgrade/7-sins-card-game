@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { musicEngine } from "../lib/musicEngine";
+import Icon from "./Icon";
 
 /**
  * MusicToggle — Separate music volume control from SFX.
@@ -59,50 +60,7 @@ export function MusicToggle({ className = "" }: { className?: string }) {
         title={muted ? "Unmute music" : "Mute music"}
         aria-label={muted ? "Unmute music" : "Mute music"}
       >
-        {muted ? (
-          // Music off icon (note with X)
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="18" cy="16" r="3" />
-            <line
-              x1="3"
-              y1="3"
-              x2="21"
-              y2="21"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              opacity="0.8"
-            />
-          </svg>
-        ) : (
-          // Music on icon (note)
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="animate-pulse"
-            style={{ animationDuration: "3s" }}
-          >
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="18" cy="16" r="3" />
-          </svg>
-        )}
+        <Icon name={muted ? "music_off" : "music"} size={20} />
       </button>
     </div>
   );

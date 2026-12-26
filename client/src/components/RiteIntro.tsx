@@ -1,10 +1,11 @@
 /**
- * RiteIntro — how the game works, in four things you do rather than read.
+ * RiteIntro — how the game works, in five things you do rather than read.
  *
  *   1. Outlast them      the goal, on two HP bars
  *   2. Cards keep hitting  play a real card and step through its rites
  *   3. A rite in three beats  Pick → Reveal → Compound, and corruption
  *   4. Read the bars     the forecast under every fighter
+ *   5. Trust compounds   an ally, a shared stack, and the knife
  *
  * It is built from the board's own parts (CompoundBars, PhaseRail, real
  * card data), so what a player learns here is what they see in play.
@@ -16,7 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { CARD_MAP } from "@shared/cardData";
 import { MAX_ENERGY, MAX_ROUNDS } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
@@ -24,7 +25,10 @@ import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import { isIntroSeen, markIntroSeen } from "@/lib/guideStore";
 import type { RitePhase } from "@/lib/riteFlow";
+import { HONOUR_HEAL, PACT_RITES, STACK_STEPS, backstabDrain } from "@shared/riteRules";
 import CompoundBars from "./CompoundBars";
+import EffectRune from "./EffectRune";
+import Icon from "./Icon";
 import PhaseRail from "./PhaseRail";
 
 interface RiteIntroProps {
@@ -199,7 +203,7 @@ function StepRite() {
 
   return (
     <div className="space-y-3">
-      <PhaseRail phase={BEATS[at].phase} variant="strip" className="!px-0" />
+      <PhaseRail phase={BEATS[at].phase} variant="slim" className="!px-0" />
       <div className="space-y-1.5">
         {BEATS.map((beat, i) => (
           <button
@@ -304,7 +308,54 @@ function StepForecast() {
   );
 }
 
-/* ─── The four steps ───────────────────────────────────────────────── */
+/* ─── Step 5: trust compounds ──────────────────────────────────────── */
+
+function StepAlly() {
+  const [held, setHeld] = useState(1);
+  const [end, setEnd] = useState<null | "knife" | "faith">(null);
+  const stack = STACK_STEPS[held - 1];
+  const last = held >= PACT_RITES;
+  const line =
+    end === "knife"
+      ? `You take the stack: they lose ${stack} HP and you drain ${backstabDrain(stack)}. No one will ever ally with you again this game.`
+      : end === "faith"
+        ? `You both kept faith to the end. You both heal ${HONOUR_HEAL} HP, and your name stays clean.`
+        : `Rite ${held} together. Either of you could take ${stack} right now. So could they.`;
+  const act = (next: () => void, label: string, icon: "pact" | "betrayal") => (
+    <button
+      type="button"
+      onClick={next}
+      data-intro-action={icon}
+      className="flex-1 min-h-[52px] rounded-lg flex items-center justify-center gap-2 px-2 text-sm font-black"
+      style={{ fontFamily: "var(--font-heading)", background: icon === "pact" ? "oklch(0.8 0.14 85 / 0.14)" : "oklch(0.62 0.22 25 / 0.2)", border: `1.5px solid ${icon === "pact" ? "oklch(0.8 0.14 85 / 0.6)" : "oklch(0.62 0.22 25 / 0.7)"}`, color: icon === "pact" ? GOLD : "oklch(0.85 0.12 30)" }}
+    >
+      <Icon name={icon} size={24} />
+      {label}
+    </button>
+  );
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl p-4 flex flex-col items-center" style={{ background: "oklch(1 0 0 / 0.04)" }}>
+        <EffectRune sin="wrath" size="md" live icon={end === "knife" ? "betrayal" : "pact"}>{end === "knife" ? "Backstab" : end === "faith" ? "Faith kept" : `Stack ${stack}`}</EffectRune>
+        <CompoundBars className="mt-3" values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="wrath" live lit={held} size="lg" height={64} colWidth={58} barWidth={40} />
+      </div>
+      <p className="text-[15px] leading-snug text-foreground/85 min-h-[63px]" aria-live="polite">{line}</p>
+      <div className="flex gap-2">
+        {end
+          ? act(() => { setEnd(null); setHeld(1); }, "Try the other way", "pact")
+          : <>
+              {act(() => (last ? setEnd("faith") : setHeld(held + 1)), last ? "Keep faith" : "Another rite", "pact")}
+              {act(() => setEnd("knife"), `Backstab ${stack}`, "betrayal")}
+            </>}
+      </div>
+      <p className="text-xs leading-snug text-foreground/50">
+        Ask a rival from the Alliance button. It starts when you both ask. An alliance needs a third sinner alive.
+      </p>
+    </div>
+  );
+}
+
+/* ─── The five steps ───────────────────────────────────────────────── */
 
 const STEPS = [
   {
@@ -330,6 +381,12 @@ const STEPS = [
     title: "Read the bars",
     narrator: "The cathedral always shows you the bill in advance.",
     Body: StepForecast,
+  },
+  {
+    id: "ally",
+    title: "Trust compounds too",
+    narrator: "Every ally is a knife that has not made up its mind.",
+    Body: StepAlly,
   },
 ] as const;
 

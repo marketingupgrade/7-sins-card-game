@@ -1,20 +1,28 @@
 /**
- * RiteTray — the row under the prompt for everything you seal besides cards:
- * the OFFERING, a VOW when one is open, a PACT, and what you owe.
+ * RiteTray — the row for everything you can do besides playing cards:
+ * SACRIFICE a card, take a VOW when one is open, make an ALLIANCE, and
+ * BACKSTAB the ally you made.
  *
- * Each chip opens a sheet (bottom of the screen on a phone, centred on a
- * desk). The sheets say what each choice does right now, with the number.
+ * Every button says what you get, not only what it is called. Each opens a
+ * sheet (bottom of the screen on a phone, centred on a desk) where the
+ * choice comes with its numbers for this very moment.
  */
 
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import type { ActiveEffect, CardDefinition, PlayerState } from "@shared/gameTypes";
 import type { OfferingChoice, OfferingMode } from "@shared/offering";
-import { BETRAYAL_MULT, PACT_INCOME, PACT_RITES, VOWS, VOW_RITES, type VowId } from "@shared/riteRules";
+import { GRUDGE_MULT, HONOUR_HEAL, PACT_RITES, STACK_STEPS, VOWS, VOW_RITES, backstabDrain, type VowId } from "@shared/riteRules";
 import { openVowChoices } from "@shared/riteEngine";
 import { debtLine, extrasOf, offeringOptions, pactStanding, type SpendView } from "@/lib/riteView";
-import { getSinCssVar } from "@/lib/sinColors";
+import { CARD_ART_URLS } from "@/lib/cardArtUrls";
+import { effectSentence, orderedEffects } from "@/lib/cardText";
+import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
+import { getSinCssVar, type SinName } from "@/lib/sinColors";
+import CompoundBars from "./CompoundBars";
+import EffectRune, { runeOf } from "./EffectRune";
+import Icon, { type IconName } from "./Icon";
 import GlowPulse from "./GlowPulse";
 
 export type TraySheet = null | { kind: "offer"; cardId?: string } | { kind: "vow" } | { kind: "pact" };
@@ -33,51 +41,61 @@ interface RiteTrayProps {
   /** player id of the rival you are asking this rite */
   pactWith: string | null;
   onPactWith: (playerId: string | null) => void;
+  /** You take the shared stack this rite. */
+  backstab: boolean;
+  onBackstab: (on: boolean) => void;
   spend: SpendView;
-  /** A line the player must read before sealing (a betrayal). */
+  /** A line the player must read before sealing (a backstab). */
   warning?: string | null;
   sheet: TraySheet;
   onSheet: (sheet: TraySheet) => void;
   onSwear: (vow: VowId) => Promise<void>;
-  dense?: boolean;
+  /** Phone: debt and a backstab are said in the prompt line instead of here. */
+  phone?: boolean;
 }
 
-const VOID = "oklch(0.76 0.15 300)";
-const GOLD = "oklch(0.84 0.14 85)";
-const BOND = "oklch(0.82 0.11 200)";
 const DEBT = "oklch(0.8 0.17 45)";
 
-function Chip({ color, active, glow, onClick, onClear, children, name }: {
-  color: string;
-  active?: boolean;
-  glow?: boolean;
+/** A button that says what you do and, glowing under it, what you get. */
+function Extra({ sin, icon, lit, onClick, onClear, title, rune, name }: {
+  sin: string;
+  icon: IconName;
+  /** Chosen, running, or waiting for you: the light moves. */
+  lit?: boolean;
   onClick: () => void;
   onClear?: () => void;
-  children: ReactNode;
+  title: string;
+  rune: string;
   name: string;
 }) {
+  const { core, glow } = runeOf(sin);
   return (
-    <span className="relative inline-flex items-stretch rounded-full" style={{ border: `1px solid color-mix(in oklch, ${color} ${active ? 70 : 38}%, transparent)`, background: active ? `color-mix(in oklch, ${color} 16%, transparent)` : "oklch(1 0 0 / 0.03)" }}>
-      {glow && <GlowPulse shadow={`0 0 14px color-mix(in oklch, ${color} 55%, transparent)`} min={0.35} />}
-      <button
-        type="button"
-        onClick={onClick}
-        data-tray-chip={name}
-        className="relative h-8 pl-3 pr-3 text-[12px] font-bold uppercase tracking-wide whitespace-nowrap max-w-[230px] truncate"
-        style={{ fontFamily: "var(--font-heading)", color }}
-      >
-        {children}
+    <span
+      className="relative flex-auto board:flex-none board:min-w-[190px] min-w-0 flex items-stretch rounded-xl"
+      style={{
+        border: `1px solid color-mix(in oklch, ${glow} ${lit ? 85 : 30}%, transparent)`,
+        background: `radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in oklch, ${glow} ${lit ? 34 : 13}%, transparent), transparent), oklch(0.12 0.012 50 / 0.92)`,
+      }}
+    >
+      {lit && <GlowPulse shadow={`0 0 14px color-mix(in oklch, ${glow} 60%, transparent)`} min={0.3} />}
+      <button type="button" onClick={onClick} data-tray-chip={name} className="relative flex-1 min-w-0 h-12 px-1.5 board:px-5 flex flex-col items-center justify-center gap-0.5">
+        <span className="max-w-full flex items-center justify-center gap-1 text-[14px] leading-none text-foreground/80">
+          <Icon name={icon} size={16} style={{ color: core }} />
+          <span className="truncate">{title}</span>
+        </span>
+        <EffectRune sin={sin} live={lit} style={{ fontSize: "clamp(10.5px, 3.25vw, 14px)" }}>{rune}</EffectRune>
       </button>
       {onClear && (
-        <button type="button" onClick={onClear} aria-label="Undo" title="Undo" className="relative -ml-1.5 pr-2 pl-1 flex items-center" style={{ color }} data-tray-clear={name}>
-          <X className="w-3.5 h-3.5" />
+        <button type="button" onClick={onClear} aria-label="Undo" title="Undo" className="relative shrink-0 w-8 -ml-1.5 flex items-center justify-center" style={{ color: core }} data-tray-clear={name}>
+          <X className="w-4 h-4" />
         </button>
       )}
     </span>
   );
 }
 
-function Sheet({ title, lead, color, onClose, children, name }: { title: string; lead: string; color: string; onClose: () => void; children: ReactNode; name: string }) {
+/** The board's bottom sheet (centred on a desk). */
+export function Sheet({ title, lead, color, onClose, children, name }: { title: string; lead?: string; color: string; onClose: () => void; children: ReactNode; name: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -114,7 +132,7 @@ function Sheet({ title, lead, color, onClose, children, name }: { title: string;
         <div className="shrink-0 flex items-start gap-3 px-4 pt-4 pb-2">
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-black leading-tight" style={{ fontFamily: "var(--font-heading)", color }}>{title}</h2>
-            <p className="mt-1 text-[13px] leading-snug text-foreground/65">{lead}</p>
+            {lead && <p className="mt-1 text-[14px] leading-snug text-foreground/70">{lead}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 -mr-1 -mt-1 p-2 rounded text-foreground/50 hover:text-foreground">
             <X className="w-5 h-5" />
@@ -127,7 +145,7 @@ function Sheet({ title, lead, color, onClose, children, name }: { title: string;
 }
 
 const RiteTray = memo(function RiteTray({
-  gameId, me, players, effects, round, canAct, hand, offering, onOffering, pactWith, onPactWith, spend, warning, sheet, onSheet, onSwear, dense,
+  gameId, me, players, effects, round, canAct, hand, offering, onOffering, pactWith, onPactWith, backstab, onBackstab, spend, warning, sheet, onSheet, onSwear, phone,
 }: RiteTrayProps) {
   const mine = extrasOf(me);
   const vowChoices = useMemo(() => openVowChoices(gameId, me.gamePlayerId, round, mine.vows), [gameId, me.gamePlayerId, round, mine.vows]);
@@ -151,56 +169,68 @@ const RiteTray = memo(function RiteTray({
     setDraftMode(offering?.mode ?? "fuel");
   }, [sheetKind, sheetCard, offering?.cardId, offering?.mode]);
 
-  const offeredCard = offering ? hand.find((c) => c.id === offering.cardId) : undefined;
+  const sin = me.chosenSin ?? "wrath";
+  const accent = runeOf(sin);
+  const chosen = offering ? options.find((o) => o.mode === offering.mode) : undefined;
+  const offeredName = offering ? hand.find((c) => c.id === offering.cardId)?.name : undefined;
   const pactName = pactWith ? players.find((p) => p.id === pactWith)?.username : undefined;
-  const nothingToShow = !canAct && !debt && !warning;
+  const nothingToShow = !canAct && (phone || (!debt && !warning));
   if (nothingToShow && !sheet) return null;
 
+  const laterVows = VOW_RITES.filter((r) => r > round);
+  const draftOption = options.find((o) => o.mode === draftMode);
+  const draftDef = draftCard ? hand.find((c) => c.id === draftCard) : undefined;
+  const ally = partner?.standing.kind === "partner" ? partner.standing : null;
+
   return (
-    <div className={`shrink-0 px-3 flex flex-col items-center gap-1 ${dense ? "pb-0.5" : "pb-1"}`} data-rite-tray>
+    <div className={`shrink-0 px-3 flex flex-col items-center gap-1 ${phone ? "" : "pb-1"}`} data-rite-tray>
       {canAct && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          <Chip
+        <div className="w-full flex board:justify-center gap-1.5">
+          <Extra
             name="offer"
-            color={VOID}
-            active={!!offering}
+            icon="sacrifice"
+            sin={sin}
+            lit={!!offering}
+            title={offeredName ? `Sacrifice ${offeredName}` : "Sacrifice"}
+            rune={chosen ? chosen.rune : "Gain corruption"}
             onClick={() => onSheet({ kind: "offer" })}
             onClear={offering ? () => onOffering(null) : undefined}
-          >
-            {offering ? `Void: ${offeredCard?.name ?? "a card"} · ${options.find((o) => o.mode === offering.mode)?.label}` : "Offer a card"}
-          </Chip>
-          {vowChoices.length > 0 && (
-            <Chip name="vow" color={GOLD} glow onClick={() => onSheet({ kind: "vow" })}>
-              Swear a vow
-            </Chip>
-          )}
-          {pactsPossible && (
-            <Chip
+          />
+          {vowChoices.length > 0 && <Extra name="vow" icon="vow" sin={sin} lit title="Vow" rune="Gain a power" onClick={() => onSheet({ kind: "vow" })} />}
+          {/* With a vow open the row is full: the alliance is still one tap away on the board. */}
+          {pactsPossible && !(ally && vowChoices.length > 0) && (
+            <Extra
               name="pact"
-              color={BOND}
-              active={!!pactWith || !!partner}
-              glow={!!asking && !pactWith}
+              icon="pact"
+              sin={sin}
+              lit={!!pactWith || !!asking}
+              title={pactWith ? `Ally ${pactName}` : partner ? partner.rival.username : asking ? `${asking.rival.username} asks` : "Alliance"}
+              rune={pactWith ? "Asked on seal" : ally ? `${ally.ritesLeft} ${ally.ritesLeft === 1 ? "rite" : "rites"} left` : "Gain an ally"}
               onClick={() => onSheet({ kind: "pact" })}
               onClear={pactWith ? () => onPactWith(null) : undefined}
-            >
-              {pactWith
-                ? `Pact → ${pactName}`
-                : partner
-                  ? `Pact: ${partner.rival.username}`
-                  : asking
-                    ? `${asking.rival.username} offers a pact`
-                    : "Pact"}
-            </Chip>
+            />
+          )}
+          {ally && (
+            <Extra
+              name="backstab"
+              icon="betrayal"
+              sin={sin}
+              lit
+              title={backstab ? "Knife drawn" : "Backstab"}
+              rune={`${ally.stack} damage`}
+              onClick={() => onBackstab(!backstab)}
+              onClear={backstab ? () => onBackstab(false) : undefined}
+            />
           )}
         </div>
       )}
-      {warning && (
-        <p className="max-w-[640px] text-center text-[12px] board:text-[13px] leading-snug font-bold" style={{ color: "oklch(0.78 0.2 25)" }} data-betrayal-line role="alert">
+      {!phone && warning && (
+        <p className="max-w-[640px] text-center text-[13px] leading-snug font-bold" style={{ color: "oklch(0.78 0.2 25)" }} data-backstab-line role="alert">
           {warning}
         </p>
       )}
-      {debt && (
-        <p className="max-w-[640px] text-center text-[12px] board:text-[13px] leading-snug font-semibold" style={{ color: DEBT }} data-debt-line role="status">
+      {!phone && debt && (
+        <p className="max-w-[640px] text-center text-[13px] leading-snug font-semibold" style={{ color: DEBT }} data-debt-line role="status">
           {debt}
         </p>
       )}
@@ -210,41 +240,12 @@ const RiteTray = memo(function RiteTray({
           <Sheet
             key="offer"
             name="offer"
-            title="Give a card to the void"
-            lead="Once a rite. The card is gone for good. It is sealed with your cards and lands before any of them."
-            color={VOID}
+            title="Sacrifice a card"
+            lead="Give up one card from your hand and get one of these. Once per rite."
+            color={accent.core}
             onClose={() => onSheet(null)}
           >
-            <div className="text-[11px] font-bold uppercase tracking-wider text-foreground/45 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>The card</div>
-            <div className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1">
-              {hand.map((card, i) => {
-                const on = draftCard === card.id;
-                return (
-                  <button
-                    key={`${card.id}-${i}`}
-                    type="button"
-                    onClick={() => setDraftCard(card.id)}
-                    data-offer-card={card.id}
-                    aria-pressed={on}
-                    className="shrink-0 w-[104px] p-2 rounded-lg text-left"
-                    style={{
-                      border: `1.5px solid ${on ? VOID : "oklch(1 0 0 / 0.12)"}`,
-                      background: on ? "oklch(0.76 0.15 300 / 0.14)" : "oklch(1 0 0 / 0.03)",
-                    }}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0" style={{ background: getSinCssVar(card.sin), color: "oklch(0.1 0.02 60)" }}>
-                        {card.cost}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wide text-foreground/45 truncate">cost</span>
-                    </span>
-                    <span className="mt-1 block text-[12px] font-bold leading-tight text-foreground/90 line-clamp-2 min-h-[2.4em]">{card.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="text-[11px] font-bold uppercase tracking-wider text-foreground/45 mt-2 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>What it buys</div>
+            <Step n={1}>What do you want?</Step>
             <div className="space-y-1.5">
               {options.map((option) => {
                 const on = draftMode === option.mode && option.available;
@@ -256,36 +257,53 @@ const RiteTray = memo(function RiteTray({
                     onClick={() => setDraftMode(option.mode)}
                     data-offer-mode={option.mode}
                     aria-pressed={on}
-                    className="w-full px-3 py-2.5 rounded-lg text-left disabled:opacity-45"
-                    style={{
-                      border: `1.5px solid ${on ? VOID : "oklch(1 0 0 / 0.12)"}`,
-                      background: on ? "oklch(0.76 0.15 300 / 0.14)" : "oklch(1 0 0 / 0.03)",
-                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left disabled:opacity-45"
+                    style={{ border: `1.5px solid ${on ? accent.core : "transparent"}`, background: on ? `color-mix(in oklch, ${accent.glow} 20%, transparent)` : "oklch(1 0 0 / 0.045)" }}
                   >
-                    <span className="block text-[15px] font-black uppercase tracking-wide" style={{ fontFamily: "var(--font-heading)", color: on ? VOID : "oklch(0.9 0.03 85)" }}>
-                      {option.label}
+                    <span className="flex-1 min-w-0">
+                      {option.available ? (
+                        <EffectRune sin={sin} live={on} className="!text-[16px]">{option.label}</EffectRune>
+                      ) : (
+                        <span className="block text-[16px] font-bold leading-tight" style={{ fontFamily: "var(--font-heading)" }}>{option.label}</span>
+                      )}
+                      <span className="block mt-0.5 text-[14px] leading-snug text-foreground/70">{option.detail}</span>
                     </span>
-                    <span className="block text-[13px] leading-snug text-foreground/65">{option.detail}</span>
+                    {option.tag && (
+                      <span className="shrink-0 text-xl font-black tabular-nums" style={{ fontFamily: "var(--font-heading)", color: on ? accent.core : "oklch(0.94 0.02 85 / 0.75)" }}>{option.tag}</span>
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex gap-2 mt-3">
-              <button
-                type="button"
-                disabled={!draftCard || !options.find((o) => o.mode === draftMode)?.available}
-                onClick={() => {
-                  if (!draftCard) return;
-                  onOffering({ cardId: draftCard, mode: draftMode });
-                  onSheet(null);
-                }}
-                data-offer-confirm
-                className="flex-1 h-12 rounded-lg text-base font-black uppercase tracking-wider disabled:opacity-40"
-                style={{ fontFamily: "var(--font-heading)", background: VOID, color: "oklch(0.12 0.03 300)" }}
-              >
-                {draftCard ? "Offer it" : "Pick a card"}
-              </button>
+            <Step n={2}>Which card do you give up?</Step>
+            <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+              {hand.map((card, i) => {
+                const on = draftCard === card.id;
+                return (
+                  <button
+                    key={`${card.id}-${i}`}
+                    type="button"
+                    onClick={() => setDraftCard(card.id)}
+                    data-offer-card={card.id}
+                    aria-pressed={on}
+                    className="relative shrink-0 w-[84px] rounded-lg overflow-hidden text-left"
+                    style={{ border: `2px solid ${on ? accent.core : "transparent"}`, background: "oklch(1 0 0 / 0.05)" }}
+                  >
+                    <img src={CARD_ART_URLS[card.id] ?? FACTION_PORTRAITS[card.sin]} alt="" className="w-full h-[52px] object-cover" />
+                    <span className="absolute top-1 left-1 w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center" style={{ background: "oklch(0.08 0.01 30 / 0.9)", border: `1.5px solid ${getSinCssVar(card.sin)}`, color: "white" }}>
+                      {card.cost}
+                    </span>
+                    <span className="block px-1.5 py-1 text-[12px] font-semibold leading-tight text-foreground/90 line-clamp-2 h-[38px]">{card.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 h-[38px] text-[14px] leading-[19px] text-foreground/65 line-clamp-2">
+              {draftDef ? `You lose ${draftDef.name} for the rest of the game. ${orderedEffects(draftDef).map((e) => effectSentence(e, draftDef.compoundPattern)).join(" ")}` : "It is gone for the rest of the game, so pick the one you need least."}
+            </p>
+
+            <div className="flex gap-2 mt-2">
               {offering && (
                 <button
                   type="button"
@@ -293,13 +311,28 @@ const RiteTray = memo(function RiteTray({
                     onOffering(null);
                     onSheet(null);
                   }}
-                  className="px-4 h-12 rounded-lg text-sm font-bold uppercase tracking-wide border border-white/15 text-foreground/75"
+                  className="px-4 h-12 rounded-xl text-sm font-bold border border-white/15 text-foreground/80"
                   style={{ fontFamily: "var(--font-heading)" }}
                 >
                   Keep it
                 </button>
               )}
+              <button
+                type="button"
+                disabled={!draftDef || !draftOption?.available}
+                onClick={() => {
+                  if (!draftCard) return;
+                  onOffering({ cardId: draftCard, mode: draftMode });
+                  onSheet(null);
+                }}
+                data-offer-confirm
+                className="flex-1 min-w-0 h-12 px-3 rounded-xl text-[15px] font-black truncate disabled:opacity-40"
+                style={{ fontFamily: "var(--font-heading)", background: accent.core, color: "oklch(0.12 0.03 300)" }}
+              >
+                {draftDef && draftOption ? `Get ${draftOption.buys}` : "Choose a card"}
+              </button>
             </div>
+            <p className="mt-2 text-center text-[13px] text-foreground/55">It happens when you seal. Until then you can undo it.</p>
           </Sheet>
         )}
 
@@ -307,9 +340,9 @@ const RiteTray = memo(function RiteTray({
           <Sheet
             key="vow"
             name="vow"
-            title="Swear a vow"
-            lead={`One of these three, for the rest of the game. You swear ${VOW_RITES.length} times: at rites ${VOW_RITES.join(", ")}.`}
-            color={GOLD}
+            title="Vow: gain a power"
+            lead={`Choose one bonus. It is free and lasts the whole game.${laterVows.length ? ` You choose another at rite ${laterVows.join(" and ")}.` : ""}`}
+            color={accent.core}
             onClose={() => onSheet(null)}
           >
             <div className="space-y-2 pt-1">
@@ -328,19 +361,18 @@ const RiteTray = memo(function RiteTray({
                     }
                   }}
                   data-vow={vow}
-                  className="w-full px-3 py-3 rounded-lg text-left disabled:opacity-50"
-                  style={{ border: "1.5px solid oklch(0.84 0.14 85 / 0.4)", background: "oklch(0.84 0.14 85 / 0.07)" }}
+                  className="w-full px-3.5 py-3 rounded-xl text-left disabled:opacity-50"
+                  style={{ border: `1.5px solid color-mix(in oklch, ${accent.glow} 55%, transparent)`, background: `radial-gradient(ellipse 80% 100% at 0% 0%, color-mix(in oklch, ${accent.glow} 22%, transparent), transparent), oklch(1 0 0 / 0.03)` }}
                 >
-                  <span className="block text-[16px] font-black" style={{ fontFamily: "var(--font-heading)", color: GOLD }}>
-                    {VOWS[vow].name}
-                  </span>
-                  <span className="block text-[14px] leading-snug text-foreground/75">{swearing === vow ? "Swearing…" : VOWS[vow].text}</span>
+                  <EffectRune sin={sin} size="md" live>{swearing === vow ? "Swearing…" : VOWS[vow].perk}</EffectRune>
+                  <span className="block mt-1 text-[15px] leading-snug text-foreground/85">{VOWS[vow].text}</span>
+                  <span className="block mt-1 text-[14px] leading-snug text-foreground/55">Good if {VOWS[vow].good}.</span>
                 </button>
               ))}
               {vowChoices.length === 0 && <p className="text-sm text-foreground/60 py-3">No vow is open right now.</p>}
             </div>
             {mine.vows.length > 0 && (
-              <p className="mt-3 text-[12px] text-foreground/50">Already sworn: {mine.vows.map((v) => VOWS[v].name).join(", ")}.</p>
+              <p className="mt-3 text-[14px] text-foreground/60">You already have: {mine.vows.map((v) => VOWS[v].perk).join(", ")}.</p>
             )}
           </Sheet>
         )}
@@ -349,60 +381,80 @@ const RiteTray = memo(function RiteTray({
           <Sheet
             key="pact"
             name="pact"
-            title="Pacts"
-            lead={`Two players who both ask are bound for ${PACT_RITES} rites: each gains +${PACT_INCOME} corruption a rite, and your area cards pass over each other. Your ask is sealed with your cards.`}
-            color={BOND}
+            title={partner ? `Allied with ${partner.rival.username}` : "Alliance: gain an ally"}
+            lead={partner ? "Your cards that hit several rivals skip each other." : `Team up with one rival for ${PACT_RITES} rites. Your cards that hit several rivals skip each other.`}
+            color={accent.core}
             onClose={() => onSheet(null)}
           >
-            <div className="space-y-1.5 pt-1">
-              {standings.map(({ rival, standing }) => {
-                const chosen = pactWith === rival.id;
-                const canAsk = standing.kind === "open" || standing.kind === "theyAsk";
-                return (
-                  <div
-                    key={rival.id}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg"
-                    style={{ border: `1.5px solid ${chosen ? BOND : "oklch(1 0 0 / 0.12)"}`, background: chosen ? "oklch(0.82 0.11 200 / 0.1)" : "oklch(1 0 0 / 0.03)" }}
-                    data-pact-rival={rival.id}
-                  >
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: rival.chosenSin ? getSinCssVar(rival.chosenSin) : "gray" }} />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[15px] font-bold truncate" style={{ fontFamily: "var(--font-heading)" }}>{rival.username}</div>
-                      <div className="text-[12px] leading-snug text-foreground/60">
-                        {standing.kind === "partner" && `Bound to you for ${standing.ritesLeft} more ${standing.ritesLeft === 1 ? "rite" : "rites"}.`}
-                        {standing.kind === "theyAsk" && "Offered you a pact last rite. Ask back and it is struck."}
-                        {standing.kind === "youAsked" && "You asked last rite. Waiting for their answer."}
-                        {standing.kind === "open" && (chosen ? "You will ask this rite." : "No pact yet.")}
-                        {standing.kind === "closed" && standing.why}
-                      </div>
-                    </div>
-                    {canAsk && (
-                      <button
-                        type="button"
-                        onClick={() => onPactWith(chosen ? null : rival.id)}
-                        data-pact-ask={rival.id}
-                        className="shrink-0 h-10 px-3 rounded-lg text-[13px] font-black uppercase tracking-wide"
-                        style={{
-                          fontFamily: "var(--font-heading)",
-                          background: chosen ? "transparent" : BOND,
-                          color: chosen ? BOND : "oklch(0.14 0.03 200)",
-                          border: `1.5px solid ${BOND}`,
-                        }}
-                      >
-                        {chosen ? "Undo" : standing.kind === "theyAsk" ? "Accept" : "Offer"}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="flex flex-col items-center pt-1 pb-3">
+              <span className="mb-1 text-[14px] text-foreground/65">{ally ? "The stack you two share" : "Every rite together, your shared stack grows"}</span>
+              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `Rite ${i + 1}`)} lit={ally ? ally.held : STACK_STEPS.length} sin={sin as SinName} live size="lg" height={72} colWidth={62} barWidth={46} />
             </div>
-            <p className="mt-3 text-[12px] leading-snug text-foreground/55">
-              Betrayal: aim a card at your partner and it hits {Math.round((BETRAYAL_MULT - 1) * 100)}% harder. The pact ends, and you are an Oathbreaker: no one will bind themselves to you again.
+            <div className="grid grid-cols-2 gap-2">
+              <Outcome sin={sin} icon="pact" title="Keep faith" rune={`+${HONOUR_HEAL} HP each`}>
+                {ally ? `If you both hold for ${ally.ritesLeft} more ${ally.ritesLeft === 1 ? "rite" : "rites"}.` : `If you both hold for ${PACT_RITES} rites.`}
+              </Outcome>
+              <Outcome
+                sin={sin}
+                icon="betrayal"
+                title="Backstab"
+                rune={ally ? `${ally.stack} damage` : "Take the stack"}
+                picked={backstab}
+                onClick={ally && canAct ? () => { onBackstab(!backstab); if (!backstab) onSheet(null); } : undefined}
+              >
+                {ally ? `Straight through ward. You drain ${backstabDrain(ally.stack)}.` : "It all hits your ally. You drain half."}
+              </Outcome>
+            </div>
+            <p className="mt-2.5 text-[14px] leading-snug text-foreground/70">
+              Either of you can strike first, in any rite. A backstabber is a Traitor: no one allies with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}% harder.
             </p>
+
+            {!partner && (
+              <>
+                <div className="mt-4 mb-1.5 text-[15px] font-bold" style={{ fontFamily: "var(--font-heading)" }}>Who do you ask?</div>
+                <div className="space-y-1.5">
+                  {standings.map(({ rival, standing }) => {
+                    const picked = pactWith === rival.id;
+                    const canAsk = standing.kind === "open" || standing.kind === "theyAsk";
+                    return (
+                      <div
+                        key={rival.id}
+                        className="flex items-center gap-3 px-3 py-2 rounded-xl"
+                        style={{ border: `1.5px solid ${picked ? accent.core : "transparent"}`, background: picked ? `color-mix(in oklch, ${accent.glow} 18%, transparent)` : "oklch(1 0 0 / 0.045)" }}
+                        data-pact-rival={rival.id}
+                      >
+                        <img src={FACTION_PORTRAITS[rival.chosenSin ?? "wrath"]} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" style={{ border: `2px solid ${getSinCssVar(rival.chosenSin ?? "wrath")}` }} />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[15px] font-bold truncate leading-tight" style={{ fontFamily: "var(--font-heading)" }}>{rival.username}</div>
+                          <div className="text-[14px] leading-snug text-foreground/65">
+                            {standing.kind === "theyAsk" && "They asked you. Accept and it is on."}
+                            {standing.kind === "youAsked" && "You asked last rite. Now it is up to them."}
+                            {standing.kind === "open" && (picked ? "Asked when you seal." : `${rival.currentHp} HP left`)}
+                            {standing.kind === "closed" && standing.why}
+                          </div>
+                        </div>
+                        {canAsk && (
+                          <button
+                            type="button"
+                            onClick={() => onPactWith(picked ? null : rival.id)}
+                            data-pact-ask={rival.id}
+                            className="shrink-0 h-10 px-3.5 rounded-lg text-[14px] font-black"
+                            style={{ fontFamily: "var(--font-heading)", background: picked ? "transparent" : accent.core, color: picked ? accent.core : "oklch(0.14 0.03 200)", border: `1.5px solid ${accent.core}` }}
+                          >
+                            {picked ? "Undo" : standing.kind === "theyAsk" ? "Accept" : "Ask"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[14px] leading-snug text-foreground/60">It starts only if they ask you too, this rite or the next. Stand alone while others are allied and you gain +1 corruption every rite.</p>
+              </>
+            )}
             <button
               type="button"
               onClick={() => onSheet(null)}
-              className="mt-3 w-full h-11 rounded-lg text-sm font-bold uppercase tracking-wider border border-white/15 text-foreground/80"
+              className="mt-3 w-full h-12 rounded-xl text-[15px] font-bold border border-white/15 text-foreground/90"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Done
@@ -413,5 +465,36 @@ const RiteTray = memo(function RiteTray({
     </div>
   );
 });
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 mt-3 first:mt-1 mb-1.5 text-[15px] font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+      <span className="w-5 h-5 rounded-full flex items-center justify-center text-[12px]" style={{ background: "oklch(0.92 0.02 85)", color: "oklch(0.12 0.02 60)" }}>{n}</span>
+      {children}
+    </div>
+  );
+}
+
+/** One of the two ways an alliance ends. */
+function Outcome({ sin, icon, title, rune, picked, onClick, children }: { sin: string; icon: IconName; title: string; rune: string; picked?: boolean; onClick?: () => void; children: ReactNode }) {
+  const { core, glow } = runeOf(sin);
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick, "aria-pressed": !!picked } : {})}
+      data-outcome={icon}
+      className="flex flex-col items-center text-center px-2 py-3 rounded-xl"
+      style={{
+        border: `1.5px solid ${picked ? core : `color-mix(in oklch, ${glow} ${onClick ? 70 : 30}%, transparent)`}`,
+        background: `radial-gradient(ellipse 80% 70% at 50% 0%, color-mix(in oklch, ${glow} ${onClick ? 30 : 14}%, transparent), transparent), oklch(1 0 0 / 0.03)`,
+      }}
+    >
+      <Icon name={icon} size={44} glow={glow} style={{ color: core }} />
+      <span className="mt-1.5 text-[15px] font-bold text-foreground/90" style={{ fontFamily: "var(--font-heading)" }}>{picked ? "Knife drawn" : title}</span>
+      <EffectRune sin={sin} live={!!onClick} className="my-0.5 !text-[15px]">{rune}</EffectRune>
+      <span className="text-[13px] leading-snug text-foreground/70">{children}</span>
+    </Tag>
+  );
+}
 
 export default RiteTray;

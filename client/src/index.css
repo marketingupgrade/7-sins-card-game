@@ -1070,6 +1070,16 @@ textarea:focus-visible {
 .sin-bars[data-live] .sb-embers { display: block; }
 .sin-bars[data-live] .sb-embers i { animation-name: sb-ember; animation-duration: 2.6s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
 
+/* ─── Effect runes ───────────────────────────────────────────────────
+   Labels that glow in a sin's colour (EffectRune.tsx). Only opacity moves. */
+.er-burn { opacity: 0.7; }
+.er-gem { width: 5px; height: 5px; transform: translate(-50%, -50%) rotate(45deg); }
+.er[data-live] .er-burn { animation: sb-pulse 2.4s ease-in-out infinite; }
+.er[data-live][data-rune="wrath"] .er-burn { animation: sb-flicker 1.3s linear infinite; }
+.er[data-live][data-rune="gluttony"] .er-burn { animation: sb-flicker 2s linear infinite; }
+.er[data-live][data-rune="lust"] .er-burn { animation: sb-beat 1.3s ease-in-out infinite; }
+.er[data-live][data-rune="sloth"] .er-burn { animation-duration: 4.2s; }
+
 /* ─── Reduced motion ─────────────────────────────────────────────────
    Honour the OS setting for every CSS keyframe/transition (ember drift,
    shimmer, glow-breathe, damage-shake…). Framer-driven motion

@@ -7375,22 +7375,77 @@ var VOW_MALICE_MULT = 1.25;
 var VOW_KINDLING_FUEL = 2;
 var VOW_LONG_BURN_RITES = 2;
 var VOWS = {
-  kindling: { name: "Vow of Kindling", text: `A card offered as fuel gives ${VOW_KINDLING_FUEL} corruption.` },
-  clean_cut: { name: "Vow of the Clean Cut", text: "When you sever a curse, it ends." },
-  long_burn: { name: "Vow of the Long Burn", text: `When you stoke a curse, it runs ${VOW_LONG_BURN_RITES} rites longer.` },
-  forgiven: { name: "Vow of Absolution", text: "Your debt bleeds half as much." },
-  hoard: { name: "Vow of the Hoard", text: "Draw 2 cards each rite." },
-  iron: { name: "Vow of Iron", text: `Gain ${VOW_IRON_HP} HP, now and to your limit.` },
-  malice: { name: "Vow of Malice", text: `Your damage is ${Math.round((VOW_MALICE_MULT - 1) * 100)}% higher.` }
+  kindling: {
+    name: "Vow of Kindling",
+    perk: `Sacrifice for +${VOW_KINDLING_FUEL} corruption`,
+    text: `A card you sacrifice for corruption gives ${VOW_KINDLING_FUEL} instead of 1.`,
+    good: "you want to play expensive cards early"
+  },
+  clean_cut: {
+    name: "Vow of the Clean Cut",
+    perk: "End a curse, not just halve it",
+    text: "When you sacrifice a card against a curse on you, that curse ends.",
+    good: "you plan to outlive everyone"
+  },
+  long_burn: {
+    name: "Vow of the Long Burn",
+    perk: `Stretch your curses by ${VOW_LONG_BURN_RITES} rites`,
+    text: `When you sacrifice a card to extend one of your curses, it runs ${VOW_LONG_BURN_RITES} rites longer instead of 1.`,
+    good: "your cards deal damage over time"
+  },
+  forgiven: {
+    name: "Vow of Absolution",
+    perk: "Overspending costs half the HP",
+    text: "Playing more than you can pay for puts you in debt, and debt costs HP every rite. Yours costs half.",
+    good: "you often want one more card than you can afford"
+  },
+  hoard: {
+    name: "Vow of the Hoard",
+    perk: "Draw 2 cards a rite",
+    text: "You draw 2 cards every rite instead of 1.",
+    good: "you play cheap cards and run out of them"
+  },
+  iron: {
+    name: "Vow of Iron",
+    perk: `+${VOW_IRON_HP} HP`,
+    text: `You gain ${VOW_IRON_HP} HP right now, and your maximum goes up by ${VOW_IRON_HP} too.`,
+    good: "you want to be harder to kill"
+  },
+  malice: {
+    name: "Vow of Malice",
+    perk: `+${Math.round((VOW_MALICE_MULT - 1) * 100)}% damage`,
+    text: `Damage cards you play on rivals hit ${Math.round((VOW_MALICE_MULT - 1) * 100)}% harder.`,
+    good: "you want to win by hitting hard"
+  }
 };
 function vowIdOfMarker(cardId) {
   if (typeof cardId !== "string" || !cardId.startsWith(VOW_MARK)) return null;
   const id = cardId.slice(VOW_MARK.length);
   return VOW_IDS.includes(id) ? id : null;
 }
-var PACT_RITES = 3;
-var PACT_INCOME = 1;
-var BETRAYAL_MULT = 1.5;
+var PACT_RITES = 4;
+var STACK_BASE = 10;
+var HONOUR_SHARE = 0.35;
+var BACKSTAB_DRAIN = 0.5;
+var GRUDGE_MULT = 1.25;
+var LONE_INCOME = 1;
+function allianceStack(ritesHeld) {
+  let total = 0;
+  for (let i = 0; i < Math.min(ritesHeld, PACT_RITES); i++) total += STACK_BASE * getCompoundTick("standard", i);
+  return total;
+}
+var STACK_STEPS = Array.from({ length: PACT_RITES }, (_, i) => allianceStack(i + 1));
+var HONOUR_HEAL = Math.round(allianceStack(PACT_RITES) * HONOUR_SHARE);
+function backstabDrain(stack) {
+  return Math.round(stack * BACKSTAB_DRAIN);
+}
+function ritesAllied(pact, round) {
+  return pact ? Math.max(0, round - pact.sinceRound) : 0;
+}
+function sealedBackstabOf(lockedCards) {
+  if (!Array.isArray(lockedCards)) return null;
+  return lockedCards.find((e) => !!e && typeof e === "object" && typeof e.backstab === "string" && typeof e.playerId === "string") ?? null;
+}
 function isSealedPact(entry) {
   const e = entry;
   return !!e && typeof e === "object" && typeof e.pact === "string" && typeof e.playerId === "string";
@@ -7400,7 +7455,7 @@ function sealedPactOf(lockedCards) {
   return lockedCards.find(isSealedPact) ?? null;
 }
 function emptySeatExtras() {
-  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false };
+  return { debt: null, vows: [], pact: null, pactOffersFrom: [], pactOfferTo: null, oathbreaker: false, betrayedBy: [] };
 }
 function seatExtrasFromRows(rows, seatRowIds) {
   const out = {};
@@ -7413,13 +7468,14 @@ function seatExtrasFromRows(rows, seatRowIds) {
     if (cardId === DEBT_MARK) {
       if ((row.base_value ?? 0) > 0) seat.debt = { points: row.base_value, rites: row.current_tick ?? 0 };
     } else if (cardId === PACT_MARK) {
-      seat.pact = { partnerId: row.source_player_id, untilRound: (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0) };
+      seat.pact = { partnerId: row.source_player_id, sinceRound: row.applied_at_round ?? 0, untilRound: (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0) };
     } else if (cardId === PACT_OFFER_MARK) {
       seat.pactOffersFrom.push(row.source_player_id);
       const from = out[row.source_player_id];
       if (from) from.pactOfferTo = row.target_player_id;
     } else if (cardId === OATHBREAKER_MARK) {
       seat.oathbreaker = true;
+      if (row.source_player_id !== row.target_player_id) out[row.source_player_id]?.betrayedBy.push(row.target_player_id);
     } else {
       const vow = vowIdOfMarker(cardId);
       if (vow && !seat.vows.includes(vow)) seat.vows.push(vow);
@@ -7520,7 +7576,7 @@ function fuelFor(extras) {
 function curses(rows) {
   return rows.filter((r) => !isMarkerRow(r)).map(curseFromRow);
 }
-function betrays(play, partnerPlayerId) {
+function turnsOn(play, partnerPlayerId) {
   if (play.targetPlayerId !== partnerPlayerId) return false;
   const card = getCardById(play.cardId);
   return !!card && card.effects.some((e) => e.targetMode === "single" && e.type === "damage");
@@ -7578,24 +7634,38 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
       ended: mode === "sever" && !curseRow
     });
   }
-  const betrayals = /* @__PURE__ */ new Map();
+  const stabs = [];
   for (const p of alive) {
     const pact = seats[p.id]?.pact;
     if (!pact) continue;
-    const partner = players.find((x) => x.id === pact.partnerId);
-    if (!partner) continue;
-    if (!lockedPlays.some((play) => play.playerId === p.player_id && betrays(play, partner.player_id))) continue;
-    betrayals.set(p.player_id, partner.player_id);
-    await insertMarker(sb, markerRow(gameId, OATHBREAKER_MARK, p.id, p.id, round));
-    rows.push({ card_id: OATHBREAKER_MARK, target_player_id: p.id, source_player_id: p.id });
-    await log(sb, gameId, p.id, round, "betrayal", { partner: partner.id });
+    const ally = alive.find((x) => x.id === pact.partnerId);
+    if (!ally) continue;
+    const meant = !!sealedBackstabOf(p.locked_cards) || lockedPlays.some((play) => play.playerId === p.player_id && turnsOn(play, ally.player_id));
+    if (meant) stabs.push({ by: p, on: ally, stack: allianceStack(ritesAllied(pact, round)) });
   }
-  if (betrayals.size > 0) {
+  const fresh = /* @__PURE__ */ new Set();
+  for (const { by, on, stack } of stabs) {
+    const mutual = stabs.some((x) => x.by.id === on.id);
+    const drained = mutual ? 0 : backstabDrain(stack);
+    on.current_hp = Math.max(0, (on.current_hp ?? 0) - stack);
+    on.is_alive = on.current_hp > 0;
+    await sb.from("game_players").update({ current_hp: on.current_hp, is_alive: on.is_alive }).eq("id", on.id);
+    if (drained > 0) {
+      by.current_hp = Math.min(by.max_hp ?? by.current_hp + drained, (by.current_hp ?? 0) + drained);
+      await sb.from("game_players").update({ current_hp: by.current_hp }).eq("id", by.id);
+    }
+    const mark = markerRow(gameId, OATHBREAKER_MARK, by.id, on.id, round);
+    await insertMarker(sb, mark);
+    rows.push(mark);
+    fresh.add(`${on.id}>${by.id}`);
+    await log(sb, gameId, by.id, round, "betrayal", { partner: on.id, stack, drained, mutual, killed: !on.is_alive });
+  }
+  if (stabs.length > 0) {
     const broken = /* @__PURE__ */ new Set();
-    betrayals.forEach((b, a) => {
-      broken.add(players.find((x) => x.player_id === a).id);
-      broken.add(players.find((x) => x.player_id === b).id);
-    });
+    for (const { by, on } of stabs) {
+      broken.add(by.id);
+      broken.add(on.id);
+    }
     const dead = rows.filter((r) => r.card_id === PACT_MARK && broken.has(r.target_player_id));
     for (const r of dead) if (r.id) await sb.from("active_effects").delete().eq("id", r.id);
     rows = rows.filter((r) => !dead.includes(r));
@@ -7659,13 +7729,20 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
       if (partner) partnerOf.set(p.player_id, partner.player_id);
     }
   }
-  return { malice, partnerOf, betrayals };
+  const grudges = /* @__PURE__ */ new Set();
+  for (const p of players) {
+    for (const rowId of seats[p.id]?.betrayedBy ?? []) {
+      const traitor = players.find((x) => x.id === rowId);
+      if (traitor && !fresh.has(`${p.id}>${rowId}`)) grudges.add(`${p.player_id}>${traitor.player_id}`);
+    }
+  }
+  return { malice, partnerOf, grudges };
 }
 function revealBase(ctx, base, effectType, casterPlayerId, targetPlayerId) {
   if (effectType !== "damage" || casterPlayerId === targetPlayerId) return base;
   let out = base;
   if (ctx.malice.has(casterPlayerId)) out *= VOW_MALICE_MULT;
-  if (ctx.betrayals.get(casterPlayerId) === targetPlayerId) out *= BETRAYAL_MULT;
+  if (ctx.grudges.has(`${casterPlayerId}>${targetPlayerId}`)) out *= GRUDGE_MULT;
   return Math.round(out);
 }
 function sparedBy(ctx, casterPlayerId) {
@@ -7719,6 +7796,12 @@ async function closeRite(sb, gameId, newRound) {
     } else if (cardId === PACT_MARK) {
       const partner = byId.get(row.source_player_id);
       const over = newRound > (row.applied_at_round ?? 0) + (row.duration_rounds ?? 0);
+      if (over && seat?.is_alive && partner?.is_alive && aliveCount > 2) {
+        const hp = Math.min(seat.max_hp ?? Infinity, (seat.current_hp ?? 0) + HONOUR_HEAL);
+        seat.current_hp = hp;
+        await sb.from("game_players").update({ current_hp: hp }).eq("id", seat.id);
+        await log(sb, gameId, seat.id, newRound - 1, "pact", { kind: "honoured", partner: partner.id, heal: HONOUR_HEAL });
+      }
       if (over || !seat?.is_alive || !partner?.is_alive || aliveCount <= 2) {
         await sb.from("active_effects").delete().eq("id", row.id);
       }
@@ -7738,8 +7821,8 @@ async function beginRite(sb, gameId, draw) {
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   for (const p of players) {
     const seat = seats[p.id];
-    if (seat.pact) {
-      const energy = Math.min((p.current_energy ?? 0) + PACT_INCOME, MAX_ENERGY);
+    if (!seat.pact && players.length > 2 && players.some((x) => seats[x.id].pact)) {
+      const energy = Math.min((p.current_energy ?? 0) + LONE_INCOME, MAX_ENERGY);
       if (energy !== p.current_energy) await sb.from("game_players").update({ current_energy: energy }).eq("id", p.id);
     }
     if (seat.vows.includes("hoard")) await draw(p.id);

@@ -21,7 +21,7 @@ import CompoundBalanceSheet from "@/components/CompoundBalanceSheet";
 import PlayerHud, { FORECAST_STEPS } from "@/components/PlayerHud";
 import { forecastActive, forecastPending, mergeForecast } from "@/lib/compound";
 import FitToBox from "@/components/FitToBox";
-import { useViewportSize } from "@/hooks/useViewportSize";
+import { safeAreaHeight, useViewportSize } from "@/hooks/useViewportSize";
 import { useGameState } from "@/hooks/useGameState";
 import { useNarrator } from "@/hooks/useNarrator";
 import { getBossCardQuip } from "@shared/bossCards";
@@ -68,13 +68,20 @@ import DynamicMusic from "@/components/DynamicMusic";
 const CinematicFlash = lazy(() => import("@/components/CinematicFlash"));
 import SinCorruptionBorder from "@/components/SinCorruptionBorder";
 const VictoryCinematic = lazy(() => import("@/components/VictoryCinematic"));
-import MobilePlayerBar from "@/components/MobilePlayerBar";
+import MobilePlayerBar, { BAR_HEIGHT, type BarSize } from "@/components/MobilePlayerBar";
+import { PhoneActions, PhonePrompt, type PromptLine } from "@/components/PhoneDock";
+import { RuneBurst, type RuneBurstData } from "@/components/EffectRune";
+import AllianceBand from "@/components/AllianceBand";
+import AllianceMoment, { MOMENT_MS } from "@/components/AllianceMoment";
+import { VOWS } from "@shared/riteRules";
+import GameMenu from "@/components/GameMenu";
 import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
 import RiteTray, { type TraySheet } from "@/components/RiteTray";
-import { extrasOf, notesForRite, riteNotes, spendView } from "@/lib/riteView";
+import { backstabLine, debtLine, extrasLine, extrasOf, notesForRite, offeringOptions, pactStanding, riteNotes, spendView, type RiteNote } from "@/lib/riteView";
+import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
 import type { OfferingChoice } from "@shared/offering";
-import { BETRAYAL_MULT, selectionSeconds, type VowId } from "@shared/riteRules";
+import { selectionSeconds, type VowId } from "@shared/riteRules";
 import { openVowChoices } from "@shared/riteEngine";
 import CardHoverPreview from "@/components/CardHoverPreview";
 const RiteIntro = lazy(() => import("@/components/RiteIntro"));
@@ -82,8 +89,9 @@ const BattleLog = lazy(() => import("@/components/BattleLog"));
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useAINarrator } from "@/hooks/useAINarrator";
 import SinWhisper from "@/components/SinWhisper";
-import { getSinHexColor } from "@/lib/sinColors";
+import { getSinCssVar, getSinHexColor } from "@/lib/sinColors";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import Icon from "@/components/Icon";
 const CardImpactVFX = lazy(() => import("@/components/CardImpactVFX"));
 const BloomOverlay = lazy(() => import("@/components/BloomOverlay"));
 const SparkleTrail = lazy(() => import("@/components/SparkleTrail"));
@@ -93,6 +101,13 @@ const GodRays = lazy(() => import("@/components/GodRays"));
 const TALLY_MS = 7000;
 /** The longest the tally waits for the engine to finish a rite. */
 const SETTLE_WAIT_MS = 15000;
+
+/** The phone's lower half (prompt, hand, extras, button) at each size. */
+const PHONE_DOCK: Record<BarSize, { height: number; card: number }> = {
+  s: { height: 322, card: 126 },
+  m: { height: 350, card: 146 },
+  l: { height: 372, card: 166 },
+};
 
 export default function GameBoard() {
   usePageMeta({
@@ -112,9 +127,10 @@ export default function GameBoard() {
   const [selectedCards, setSelectedCards] = useState<Array<{ cardId: string; targetPlayerId?: string }>>([]);
   const [isLockingIn, setIsLockingIn] = useState(false);
   const [hasLockedIn, setHasLockedIn] = useState(false);
-  // Sealed with the cards: a card given to the void, and a pact asked for.
+  // Sealed with the cards: a card given to the void, an ally asked for, a knife drawn.
   const [offering, setOffering] = useState<OfferingChoice | null>(null);
   const [pactWith, setPactWith] = useState<string | null>(null);
+  const [backstab, setBackstab] = useState(false);
   const [traySheet, setTraySheet] = useState<TraySheet>(null);
   const [showBalanceSheet, setShowBalanceSheet] = useState(false);
 
@@ -193,6 +209,7 @@ export default function GameBoard() {
   const [showIntro, setShowIntro] = useState(false);
 
   // Who the card on stage involves, so the board can light them up.
+  const [burst, setBurst] = useState<RuneBurstData | null>(null);
   const [spotlight, setSpotlight] = useState<PlayStory | null>(null);
 
   // The rite is over: clear the reveal and the tally, back to picking.
@@ -432,11 +449,6 @@ export default function GameBoard() {
     return turnPhase === "selection" && !myPlayer.hasLockedIn && !hasLockedIn && !isShowingResolution;
   }, [gameState, myPlayer, turnPhase, hasLockedIn, isShowingResolution]);
 
-  const currentTurnPlayer = useMemo(() => {
-    if (!gameState) return null;
-    return alivePlayers[gameState.currentPlayerIndex % alivePlayers.length] || null;
-  }, [gameState, alivePlayers]);
-
   // Reset lock-in state when round changes
   useEffect(() => {
     if (turnPhase === "selection") {
@@ -444,6 +456,7 @@ export default function GameBoard() {
       setSelectedCards([]);
       setOffering(null);
       setPactWith(null);
+      setBackstab(false);
       setTraySheet(null);
       // Reset turn timer
       setTurnTimerActive(false);
@@ -796,11 +809,11 @@ export default function GameBoard() {
       energy: myPlayer?.currentEnergy ?? 0,
       energyLeft: energyRemaining,
       borrowing: spend.borrowing,
-      extrasReady: !!offering || !!pactWith,
+      extrasReady: !!offering || !!pactWith || backstab,
       waitingOn: alivePlayers.filter((p) => p.id !== playerId && !p.hasLockedIn).map((p) => p.username),
       manyFoes: alivePlayers.length > 2,
     }),
-    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, spend.borrowing, offering, pactWith, alivePlayers, playerId]
+    [phase, selectedCards.length, needsTargetPick, canAffordAnyCard, myPlayer?.currentEnergy, energyRemaining, spend.borrowing, offering, pactWith, backstab, alivePlayers, playerId]
   );
   const prompt = useMemo(() => promptFor(promptContext), [promptContext]);
 
@@ -847,6 +860,36 @@ export default function GameBoard() {
     setTipsHidden(true);
   }, []);
 
+  // Drawing the knife, or aiming a damage card at your ally, is a backstab. Say so before the seal.
+  const betrayalWarning = useMemo(() => {
+    const ally = myPlayer && gameState?.players.find((p) => p.gamePlayerId === extrasOf(myPlayer).pact?.partnerId);
+    const standing = ally ? pactStanding(myPlayer, ally, gameState!.players, gameState!.currentRound) : null;
+    if (!ally || standing?.kind !== "partner") return null;
+    const turnsOn = backstab || selectedCards.some(sel =>
+      sel.targetPlayerId === ally.id &&
+      !!CARD_MAP[sel.cardId]?.effects.some(e => e.targetMode === "single" && e.type === "damage")
+    );
+    return turnsOn ? backstabLine(ally.username, standing.stack) : null;
+  }, [myPlayer, gameState, selectedCards, backstab]);
+
+  // Phones show one line of guidance at a time: the most pressing one.
+  const lastPicked = selectedCards.length ? CARD_MAP[selectedCards[selectedCards.length - 1].cardId] : undefined;
+  const phoneLine = ((): PromptLine => {
+    if (phase !== "pick") return { text: tip && phase === "sealed" ? tip.text : prompt.hint, tone: tip && phase === "sealed" ? "tip" : "plain" };
+    if (betrayalWarning) return { text: betrayalWarning, tone: "warn" };
+    const debt = debtLine(spend, extrasOf(myPlayer).debt?.points ?? 0);
+    if (spend.borrowing > 0 && debt) return { text: debt, tone: "cost" };
+    if (tip && (tip.id === "target" || tip.id === "r2-passive")) return { text: tip.text, tone: "tip" };
+    if (lastPicked) return { text: orderedEffects(lastPicked).map((e) => effectSentence(e, lastPicked.compoundPattern)).join(" "), tone: "card", rune: { sin: lastPicked.sin, text: effectRune(orderedEffects(lastPicked)[0], lastPicked.compoundPattern) } };
+    if (debt) return { text: debt, tone: "cost" };
+    const given = offering && myPlayer ? offeringOptions(myPlayer, gameState?.players ?? [], gameState?.activeEffects ?? []).find((o) => o.mode === offering.mode) : undefined;
+    const extras = extrasLine(offering ? CARD_MAP[offering.cardId]?.name : undefined, given?.buys, gameState?.players.find((p) => p.id === pactWith)?.username);
+    if (extras) return { text: extras, tone: "plain", rune: given ? { sin: myPlayer?.chosenSin, text: given.rune } : undefined };
+    if (tip) return { text: tip.text, tone: "tip" };
+    if (gameState?.aiWhisperer && aiWhisper) return { text: `“${aiWhisper}”`, tone: "plain" };
+    return { text: canAffordAnyCard ? "Tap a card to pick it. Hold it to read it." : prompt.hint, tone: "plain" };
+  })();
+
   // While cards are being revealed the fighters hold the HP they had when
   // the rite was sealed; the tally is where the numbers move.
   const frozen = isShowingResolution && !isTallying && preResolutionPlayers.length > 0;
@@ -861,11 +904,17 @@ export default function GameBoard() {
     },
     [isShowingResolution, frozen, preResolutionPlayers]
   );
-  // Phone fighter bars fold to one row when the screen can't hold two rows
-  // each (landscape, short phones with a full table).
-  const compactBars = viewport.h < 600 || (viewport.h < 760 && (gameState?.players.length ?? 2) > 2);
-  /** Short phones: every row under the fighters gives a few pixels back. */
-  const tightPhone = viewport.h < 700;
+  /** The phone board has three sizes. The largest that fits is used, so
+   *  every fighter and your whole hand are always in view. */
+  const phoneSize = useMemo<BarSize>(() => {
+    const room = viewport.h - safeAreaHeight();
+    const seats = gameState?.players.length ?? 4;
+    const fits = (size: BarSize) => 44 + seats * (BAR_HEIGHT[size] + 6) + 14 + PHONE_DOCK[size].height <= room;
+    return viewport.h < 540 ? "s" : fits("l") ? "l" : fits("m") ? "m" : "s";
+  }, [viewport.h, gameState?.players.length]);
+  const dock = PHONE_DOCK[phoneSize];
+  /** Five cards side by side; more than that scrolls. */
+  const phoneCardWidth = Math.max(62, Math.min(100, Math.floor((viewport.w - 24 - 4 * 5) / 5)));
   /** A phone on its side: too short to stack, so the fighters stand beside
    *  the prompt and the hand instead of above them. */
   const sideBySide = viewport.h < 540 && viewport.w >= 600;
@@ -878,6 +927,8 @@ export default function GameBoard() {
     onSortChange: setCardSortMode,
     sortMode: cardSortMode,
   };
+  const spotLead = spotlight ? orderedEffects(spotlight.card)[0] : undefined;
+  const spotRune = spotlight && spotLead ? { sin: spotlight.card.sin, text: effectRune(spotLead, spotlight.card.compoundPattern) } : undefined;
   const spotFor = (p: PlayerState): "caster" | "target" | undefined =>
     !spotlight ? undefined : spotlight.caster?.id === p.id ? "caster" : spotlight.targets.some((t) => t.id === p.id) ? "target" : undefined;
 
@@ -928,30 +979,42 @@ export default function GameBoard() {
     });
   }, [myPlayer]);
 
+  // A choice that changes the game is shown across the board for a moment.
+  const mySinRef = useRef<string | null>(null);
+  mySinRef.current = myPlayer?.chosenSin ?? null;
+  const showRune = useCallback((word: string, from: string, sin?: string | null) => {
+    setBurst({ id: Date.now(), word, from, sin: sin ?? mySinRef.current });
+  }, []);
+  // An alliance made, kept or broken stops the board for a moment, for everyone.
+  // It is only known once the rite's log is in, so it plays as the tally opens.
+  const playedMoments = useRef(new Set<string>());
+  const [moments, setMoments] = useState<RiteNote[]>([]);
+  useEffect(() => {
+    if (!isTallying) return;
+    const fresh = tallyNotes.filter((n) => n.moment && !playedMoments.current.has(n.id));
+    if (fresh.length === 0) return;
+    fresh.forEach((n) => playedMoments.current.add(n.id));
+    setMoments((queue) => [...queue, ...fresh]);
+  }, [isTallying, tallyNotes]);
+  const moment = moments[0] ?? null;
+  useEffect(() => {
+    if (!moment?.moment) return;
+    soundEngine.play("dark_magic");
+    const timer = setTimeout(() => setMoments((queue) => queue.slice(1)), MOMENT_MS[moment.moment.kind]);
+    return () => clearTimeout(timer);
+  }, [moment]);
+
   const handleSwear = useCallback(async (vow: VowId) => {
     if (!gameId || !playerId) return;
     const result = await swearVow(gameId, playerId, vow);
     addMessage(result.message, result.success ? "action" : "info");
     if (result.success) {
       soundEngine.play("dark_magic");
+      showRune(VOWS[vow].perk, "Your vow");
       addToActionFeed(`${myPlayer?.username} swore a vow`);
     }
     refetch();
-  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer?.username, refetch]);
-
-  // Aiming a damage card at your pact partner is a betrayal. Say so before the seal.
-  const betrayalWarning = useMemo(() => {
-    const partnerRow = extrasOf(myPlayer).pact?.partnerId;
-    const partner = partnerRow ? gameState?.players.find(p => p.gamePlayerId === partnerRow) : undefined;
-    if (!partner) return null;
-    const turnsOn = selectedCards.some(sel =>
-      sel.targetPlayerId === partner.id &&
-      !!CARD_MAP[sel.cardId]?.effects.some(e => e.targetMode === "single" && e.type === "damage")
-    );
-    return turnsOn
-      ? `This betrays ${partner.username}: the card hits ${Math.round((BETRAYAL_MULT - 1) * 100)}% harder, the pact ends, and you are an Oathbreaker for the rest of the game.`
-      : null;
-  }, [myPlayer, gameState?.players, selectedCards]);
+  }, [gameId, playerId, addMessage, addToActionFeed, myPlayer?.username, refetch, showRune]);
 
   const handleLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -961,7 +1024,7 @@ export default function GameBoard() {
       soundEngine.play("card_play");
 
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith });
+      const result = await lockInCards(gameId, playerId, selectedCards, { offering, pactWith, backstab });
       // The last seal resolves the whole rite before it returns. If the board
       // has already moved to the next rite by then, this seal is history:
       // marking it now would leave the new rite stuck on "Sealed".
@@ -981,14 +1044,14 @@ export default function GameBoard() {
       // The engine says why in plain words (a curse ended, a pact closed, the cost).
       const why = typeof err?.message === "string" && err.message.length < 90 ? err.message : "";
       addMessage(why ? `${why}. Change your seal and try again.` : "Even sin has rules, mortal. Try again.", "info");
-      if (why) { setOffering(null); setPactWith(null); }
+      if (why) { setOffering(null); setPactWith(null); setBackstab(false); }
       // Usually means our view is stale (the round moved on without us) —
       // resync so the board shows the real phase instead of a dead button.
       refetch();
     } finally {
       setIsLockingIn(false);
     }
-  }, [gameId, playerId, selectedCards, offering, pactWith, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
+  }, [gameId, playerId, selectedCards, offering, pactWith, backstab, addMessage, addToActionFeed, myPlayer, refetch, beginReveal]);
 
   const handlePassLockIn = useCallback(async () => {
     if (!gameId || !playerId) return;
@@ -997,7 +1060,7 @@ export default function GameBoard() {
       soundEngine.play("turn_pass");
       // Abstaining plays no cards; an offering or a pact asked for is still sealed.
       const round = roundRef.current;
-      const result = await lockInCards(gameId, playerId, [], { offering, pactWith });
+      const result = await lockInCards(gameId, playerId, [], { offering, pactWith, backstab });
       if (roundRef.current === round) setHasLockedIn(true);
       setTraySheet(null);
       addMessage("Choosing to do nothing? Bold strategy.", "action");
@@ -1087,6 +1150,31 @@ export default function GameBoard() {
 
   const mySin = (myPlayer?.chosenSin || 'wrath') as SinType;
 
+  // Under the prompt on a desk, under the hand on a phone.
+  const riteTray = myPlayer && gameId && !isShowingResolution ? (
+    <RiteTray
+      gameId={gameId}
+      me={myPlayer}
+      players={gameState.players}
+      effects={gameState.activeEffects}
+      round={gameState.currentRound}
+      canAct={isMyTurn}
+      hand={myCards}
+      offering={offering}
+      onOffering={chooseOffering}
+      pactWith={pactWith}
+      onPactWith={setPactWith}
+      backstab={backstab}
+      onBackstab={setBackstab}
+      spend={spend}
+      warning={betrayalWarning}
+      sheet={traySheet}
+      onSheet={setTraySheet}
+      onSwear={handleSwear}
+      phone={isMobile}
+    />
+  ) : null;
+
   return (
     <>
     <div className="h-dvh relative overflow-hidden flex flex-col bg-arena noise-overlay">
@@ -1166,11 +1254,30 @@ export default function GameBoard() {
         isActive={myPlayer?.isAlive ?? true}
       />
 
+      {/* Phones: one row. Which rite, which step, and a menu for the rest. */}
+      <RuneBurst burst={burst} />
+      <AllianceMoment note={moment} players={gameState.players} viewerId={playerId} />
+      <header className="board:hidden relative z-20 shrink-0 h-11 flex items-center gap-2 pl-3 pr-3 bg-background/70">
+        <span className="sr-only">Rite {displayRound} of {MAX_ROUNDS}</span>
+        <span aria-hidden className="shrink-0 text-[15px] font-black tabular-nums text-candle" style={{ fontFamily: "var(--font-heading)" }}>
+          {displayRound}<span className="text-foreground/45">/{MAX_ROUNDS}</span>
+          {displayRound >= 16 && <span className="ml-1 text-[12px]" style={{ color: "oklch(0.78 0.18 30)" }}>×2</span>}
+        </span>
+        <PhaseRail phase={phase} variant="slim" className="flex-1 justify-center min-w-0" />
+        <GameMenu
+          sortMode={cardSortMode}
+          onSort={setCardSortMode}
+          onLog={() => setShowLog(true)}
+          onRules={() => setShowIntro(true)}
+          onLeave={() => setLocation("/")}
+        />
+      </header>
+
       {/* Top Bar — Gothic Stone Header (compact on mobile) */}
-      <div className="relative z-10 flex items-center justify-between px-2 md:px-4 py-1 md:py-3 [@media(min-width:768px)_and_(max-height:900px)]:py-1.5 border-b-2 border-candle/20 bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-sm" style={{ boxShadow: 'inset 0 -1px 0 oklch(0.75 0.12 70 / 0.15)' }}>
+      <div className="relative z-10 hidden board:flex items-center justify-between px-2 md:px-4 py-1 md:py-3 [@media(min-width:768px)_and_(max-height:900px)]:py-1.5 border-b-2 border-candle/20 bg-gradient-to-b from-background/80 to-background/40 backdrop-blur-sm" style={{ boxShadow: 'inset 0 -1px 0 oklch(0.75 0.12 70 / 0.15)' }}>
         <div className="flex items-center gap-2 md:gap-4">
           <div className="flex items-center gap-1.5 md:gap-2">
-            <img src="https://game-icons.net/icons/ffffff/000000/1x1/lorc/scroll-unfurled.svg" alt="" aria-hidden="true" className="w-3.5 md:w-5 h-3.5 md:h-5 opacity-60" />
+            <Icon name="hourglass" className="w-5 h-5 text-candle/80" />
             <span className="text-sm md:text-xl font-black text-candle tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
               <span className="hidden md:inline">Rite </span><span className="md:hidden">R</span>{displayRound}<span className="hidden md:inline"> of </span><span className="md:hidden">/</span>{MAX_ROUNDS}
             </span>
@@ -1203,11 +1310,7 @@ export default function GameBoard() {
             className="relative p-1 md:p-2 rounded-lg transition-all hover:bg-candle/10 group"
             title="Scroll of Sins"
           >
-            <img
-              src="https://game-icons.net/icons/ffffff/000000/1x1/lorc/scroll-unfurled.svg"
-              alt="Scroll of Sins"
-              className="w-3.5 md:w-5 h-3.5 md:h-5 opacity-60 group-hover:opacity-90 transition-opacity"
-            />
+            <Icon name="log" className="w-5 h-5 text-candle/80" />
             {logEntries.filter(e => e.action_type === 'play_card').length > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full text-[8px] font-bold flex items-center justify-center" style={{ background: 'oklch(0.55 0.22 25)', color: 'white' }}>
                 {logEntries.filter(e => e.action_type === 'play_card').length}
@@ -1233,9 +1336,6 @@ export default function GameBoard() {
           <RiteIntro open onDone={() => setShowIntro(false)} doneLabel="Back to the rite" />
         </Suspense>
       )}
-
-      {/* Phones: the rail gets its own row under the header. */}
-      <PhaseRail phase={phase} variant="strip" className="board:hidden relative z-10 shrink-0 bg-background/50" />
 
       {/* Arena Grid — Gothic Cathedral Interior */}
       {/* Below the header. Desktop: the arena grid scales to fit whatever
@@ -1268,6 +1368,7 @@ export default function GameBoard() {
                 />
               ))}
             </div>
+            {myPlayer && <AllianceBand me={myPlayer} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} />}
             {myPlayer && (
               <div data-tutorial="player-panel">
                 <PlayerHud
@@ -1286,63 +1387,46 @@ export default function GameBoard() {
           </div>
         </FitToBox>
 
-        {/* Phone layout: opponents' bars, your bar, and the arena showing
-            through between them. Each bar carries its own compound forecast,
-            so the old "battle overview" (a second list of every player) is
-            gone. The column scrolls on its own if the bars can't fit. */}
-        <div className={`board:hidden flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto overscroll-contain ${sideBySide ? "justify-start" : "justify-between"}`}>
-          <div className={`shrink-0 flex gap-1.5 px-2 pb-1 ${viewport.h < 540 && !sideBySide ? "flex-row pt-1 *:flex-1 *:min-w-0" : "flex-col pt-2"}`}>
-            {[opponents.west, opponents.north, opponents.east].filter(Boolean).map((opp) => (
-              <MobilePlayerBar
-                key={opp!.id}
-                player={shown(opp!)}
-                spot={spotFor(opp!)}
-                isCurrentTurn={currentTurnPlayer?.id === opp!.id}
-                isTargetable={needsTargetPick && opp!.isAlive}
-                isSelected={selectedTarget === opp!.id}
-                onSelect={() => handleSelectTarget(opp!.id)}
-                activeEffects={getPlayerEffects(opp!)}
-                allEffects={gameState.activeEffects}
-                pending={pendingByPlayer[opp!.id]}
-                scaleMax={forecastScale}
-                currentRound={gameState.currentRound}
-                viewer={myPlayer}
-                players={gameState.players}
-                compact={compactBars}
-              />
-            ))}
-          </div>
-          {myPlayer && (
-            <div data-tutorial="player-panel" className="shrink-0 px-2 pb-1">
-              <MobilePlayerBar
-                player={shown(myPlayer)}
-                spot={spotFor(myPlayer)}
-                isCurrentTurn={isMyTurn}
-                isTargetable={false}
-                isSelected={false}
-                onSelect={() => {}}
-                activeEffects={getPlayerEffects(myPlayer)}
-                allEffects={gameState.activeEffects}
-                pending={pendingByPlayer[myPlayer.id]}
-                scaleMax={forecastScale}
-                currentRound={gameState.currentRound}
-                viewer={myPlayer}
-                players={gameState.players}
-                compact={compactBars}
-                isMe
-              />
-            </div>
-          )}
+        {/* Phone layout: one line per rival, then you, with the arena showing
+            through between. The column scrolls only if a phone is too short
+            even for the smallest size. */}
+        <div className={`board:hidden flex-1 min-h-0 min-w-0 flex flex-col overflow-y-auto overscroll-contain px-2 pt-1.5 pb-1 gap-1.5 ${sideBySide ? "justify-start" : ""}`}>
+          {[opponents.west, opponents.north, opponents.east, myPlayer].filter(Boolean).map((fighter) => {
+            const me = fighter!.id === myPlayer?.id;
+            return (
+              <div key={fighter!.id} data-tutorial={me ? "player-panel" : undefined} className={`shrink-0 ${me && !sideBySide ? "mt-auto" : ""}`}>
+                {me && <AllianceBand me={fighter!} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} className="mb-1.5" />}
+                <MobilePlayerBar
+                  player={shown(fighter!)}
+                  spot={spotFor(fighter!)}
+                  spotRune={spotRune}
+                  isTargetable={!me && needsTargetPick && fighter!.isAlive}
+                  isSelected={!me && selectedCards.length > 0 && selectedTarget === fighter!.id}
+                  onSelect={() => handleSelectTarget(fighter!.id)}
+                  activeEffects={getPlayerEffects(fighter!)}
+                  allEffects={gameState.activeEffects}
+                  pending={pendingByPlayer[fighter!.id]}
+                  scaleMax={forecastScale}
+                  currentRound={gameState.currentRound}
+                  viewer={myPlayer}
+                  players={gameState.players}
+                  size={phoneSize}
+                  isMe={me}
+                />
+              </div>
+            );
+          })}
         </div>
-
-
 
         {/* Everything under the fighters: the prompt and your hand while you
             pick; the reveal and the tally (RiteStage) over them once the
             rite is sealed. One box, so the fighters never move or dim. */}
-        <div className={`relative shrink-0 flex flex-col ${isShowingResolution ? "min-h-[248px]" : ""} ${sideBySide ? "w-[58%] overflow-y-auto overscroll-contain border-l border-white/5" : ""}`}>
+        <div
+          className={`relative shrink-0 flex flex-col ${isShowingResolution ? "min-h-[248px]" : ""} ${sideBySide ? "w-[58%] overflow-y-auto overscroll-contain border-l border-white/5" : ""}`}
+          style={isMobile && !sideBySide ? { height: dock.height } : undefined}
+        >
         {/* Sin Whisperer — AI temptation during selection phase */}
-        {gameState?.aiWhisperer && isMyTurn && !hasLockedIn && (
+        {!isMobile && gameState?.aiWhisperer && isMyTurn && !hasLockedIn && (
           <div className="shrink-0 px-4 py-1">
             <SinWhisper
               whisper={aiWhisper}
@@ -1352,49 +1436,37 @@ export default function GameBoard() {
           </div>
         )}
 
+        {isMobile ? (
+          <PhonePrompt
+            prompt={prompt}
+            line={phoneLine}
+            left={isMyTurn ? (spend.borrowing > 0 ? -spend.borrowing : spend.left) : null}
+            sinColor={getSinCssVar(mySin)}
+            timer={isMyTurn && turnTimerActive && !hasLockedIn ? { seconds: turnTimerSeconds } : null}
+            onReadCard={lastPicked ? () => setMobileZoomCard(lastPicked.id) : undefined}
+            onHideTips={hideTips}
+          />
+        ) : (
         <PromptBar
           prompt={prompt}
           tip={phase === "reveal" || phase === "tally" ? null : tip}
           onHideTips={hideTips}
-          aside={<HandSorter {...handSorterProps} variant="icon" />}
-          dense={tightPhone}
-          oneLine={sideBySide}
           timer={isMyTurn && turnTimerActive && !hasLockedIn ? { seconds: turnTimerSeconds, total: configuredTimer } : null}
           canAct={isMyTurn}
-          canSeal={(selectedCards.length > 0 || !!offering || !!pactWith) && !needsTargetPick}
+          canSeal={(selectedCards.length > 0 || !!offering || !!pactWith || backstab) && !needsTargetPick}
           nudgeAbstain={!canAffordAnyCard && selectedCards.length === 0}
           busy={isLockingIn}
           onSeal={handleLockIn}
           onAbstain={handlePassLockIn}
         />
-
-        {myPlayer && gameId && !isShowingResolution && (
-          <RiteTray
-            gameId={gameId}
-            me={myPlayer}
-            players={gameState.players}
-            effects={gameState.activeEffects}
-            round={gameState.currentRound}
-            canAct={isMyTurn}
-            hand={myCards}
-            offering={offering}
-            onOffering={chooseOffering}
-            pactWith={pactWith}
-            onPactWith={setPactWith}
-            spend={spend}
-            warning={betrayalWarning}
-            sheet={traySheet}
-            onSheet={setTraySheet}
-            onSwear={handleSwear}
-            dense={tightPhone}
-          />
         )}
 
+        {!isMobile && riteTray}
+
         {/* Card Hand — Desktop: full cards, Mobile: compact thumbnails */}
-        <div data-tutorial="card-hand" className={`relative px-2 md:px-4 md:pb-3 shrink-0 overflow-visible ${tightPhone ? "pb-2" : "pb-4"}`}>
+        <div data-tutorial="card-hand" className={`relative px-2 md:px-4 md:pb-3 shrink-0 overflow-visible`}>
           {/* Sort controls — docked in the hand row's corner on desktop.
-              On phones they sit beside Abstain (PromptBar's aside) instead of
-              taking a row of their own above the cards. */}
+              On phones they are in the menu. */}
           <div className="hidden board:block absolute left-4 bottom-4 z-30">
             <HandSorter {...handSorterProps} />
           </div>
@@ -1452,10 +1524,10 @@ export default function GameBoard() {
                     {offering?.cardId === card.id && (
                       <div
                         className="absolute inset-0 rounded-xl flex items-center justify-center pointer-events-none z-10"
-                        style={{ background: "oklch(0.1 0.04 300 / 0.72)", border: "1.5px solid oklch(0.76 0.15 300 / 0.7)" }}
+                        style={{ background: "oklch(0.08 0.01 40 / 0.76)", border: `1.5px solid ${getSinCssVar(mySin)}` }}
                         data-offered-card
                       >
-                        <span className="text-xs font-black uppercase tracking-widest" style={{ fontFamily: "var(--font-heading)", color: "oklch(0.8 0.15 300)" }}>To the void</span>
+                        <span className="text-xs font-black uppercase tracking-widest" style={{ fontFamily: "var(--font-heading)", color: getSinCssVar(mySin) }}>Sacrificed</span>
                       </div>
                     )}
                     {selectedCards.findIndex(s => s.cardId === card.id) >= 0 && (
@@ -1471,9 +1543,9 @@ export default function GameBoard() {
 
           {/* Mobile hand — compact thumbnails */}
           <div className="board:hidden">
-            {/* pt: room for a played card to lift without being clipped. */}
+            {/* pt: room for a picked card to lift without being clipped. */}
             <div
-              className={`flex items-end gap-1.5 overflow-x-auto pt-4 pb-1 scrollbar-thin px-2 pr-4 transition-opacity ${isMyTurn ? "" : "opacity-50"}`}
+              className={`flex items-end justify-center-safe gap-[5px] overflow-x-auto pt-3.5 pb-1.5 scrollbar-thin px-1 transition-opacity ${isMyTurn ? "" : "opacity-50"}`}
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
               <AnimatePresence>
@@ -1504,15 +1576,17 @@ export default function GameBoard() {
                           if (isMyTurn && (isSelected || offering?.cardId === card.id || spendable >= card.cost)) toggleCardSelection(card.id);
                           else setMobileZoomCard(card.id);
                         }}
-                        onInfo={() => setMobileZoomCard(card.id)}
+                        onHold={() => setMobileZoomCard(card.id)}
+                        width={phoneCardWidth}
+                        height={dock.card}
                       />
                       {offering?.cardId === card.id && (
                         <div
                           className="absolute inset-0 rounded-lg flex items-center justify-center pointer-events-none z-10"
-                          style={{ background: "oklch(0.1 0.04 300 / 0.72)", border: "1.5px solid oklch(0.76 0.15 300 / 0.7)" }}
+                          style={{ background: "oklch(0.08 0.01 40 / 0.76)", border: `1.5px solid ${getSinCssVar(mySin)}` }}
                           data-offered-card
                         >
-                          <span className="text-[10px] font-black uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)", color: "oklch(0.8 0.15 300)" }}>Void</span>
+                          <span className="text-[10px] font-black uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)", color: getSinCssVar(mySin) }}>Given up</span>
                         </div>
                       )}
                       {selectedCards.findIndex(s => s.cardId === card.id) >= 0 && (
@@ -1528,6 +1602,21 @@ export default function GameBoard() {
           </div>
 
         </div>
+
+        {isMobile && !isShowingResolution && (
+          <div className="mt-auto">
+            {riteTray}
+            <PhoneActions
+              state={isMyTurn ? "pick" : phase === "sealed" ? "sealed" : "idle"}
+              hasPick={selectedCards.length > 0 || !!offering || !!pactWith || backstab}
+              needsTarget={needsTargetPick}
+              busy={isLockingIn}
+              onSeal={handleLockIn}
+              onAbstain={handlePassLockIn}
+              dense={phoneSize === "s"}
+            />
+          </div>
+        )}
 
         {isShowingResolution && (
           <RiteStage

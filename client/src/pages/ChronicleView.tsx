@@ -25,7 +25,7 @@ import {
   Scale,
   ArrowLeft,
   ImageIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -223,7 +223,7 @@ export default function ChronicleView() {
               {/* Rarity badge */}
               {chronicle.rarity_tier !== "common" && (
                 <div className={`mb-3 text-xs font-[Cinzel] tracking-[0.2em] ${rarityColor}`}>
-                  ✦ {chronicle.rarity_tier.toUpperCase()} CHRONICLE
+                  {chronicle.rarity_tier.toUpperCase()} CHRONICLE
                 </div>
               )}
               <h1
@@ -258,7 +258,7 @@ export default function ChronicleView() {
           {/* Rarity badge (only when no cover art — it's on the hero otherwise) */}
           {!hasCoverArt && chronicle.rarity_tier !== "common" && (
             <div className={`mb-6 text-xs font-[Cinzel] tracking-[0.2em] ${rarityColor}`}>
-              ✦ {chronicle.rarity_tier.toUpperCase()} CHRONICLE
+              {chronicle.rarity_tier.toUpperCase()} CHRONICLE
             </div>
           )}
 

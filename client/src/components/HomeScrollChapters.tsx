@@ -39,10 +39,10 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ArrowDown, Check, Crown, Eye, Flame, Hourglass, Skull, Swords, Wallet, X as XMark } from "lucide-react";
+import { ArrowDown, Check, Crown, Eye, Flame, Hourglass, Skull, Swords, Wallet, X as XMark } from "@/components/icons";
 import { Link } from "wouter";
 import { useRef } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { Glyph } from "@/components/icons";
 
 // v4 landing-kit sections, ported to this stack (Vite/wouter, Brand Book
 // palette + Cinzel display). See client/src/components/v4/.
@@ -50,8 +50,11 @@ import StatsReveal from "@/components/v4/StatsReveal";
 import SchematicExplainer from "@/components/v4/SchematicExplainer";
 
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import type { SinType } from "@shared/gameTypes";
+import { SinCrest } from "@/components/SinCrest";
+import CompoundBars from "@/components/CompoundBars";
+import { HONOUR_HEAL, STACK_STEPS } from "@shared/riteRules";
+import Icon from "@/components/Icon";
 
 // ─── Brand-book palette + selling pitches ───────────────────────────────────
 
@@ -484,7 +487,7 @@ function FactionStage({
       >
         <motion.div style={{ x: textX }}>
           <div className="flex items-center gap-2 mb-3">
-            <img src={SIN_ARCHETYPE_ICONS[sin]} alt="" aria-hidden="true" className="w-5 h-5 opacity-80" />
+            <SinCrest sin={sin} className="w-5 h-5" />
             <span
               className="text-[10px] tracking-[0.4em]"
               style={{ fontFamily: "var(--font-heading)", color: data.color }}
@@ -614,7 +617,7 @@ function ChapterSeven() {
 // ────────────────────────────────────────────────────────────────────────────
 
 interface Pillar {
-  icon: LucideIcon;
+  icon: Glyph;
   kicker: string;
   title: string;
   body: string;
@@ -1330,6 +1333,58 @@ function ChapterMechanic() {
 // ────────────────────────────────────────────────────────────────────────────
 
 // ────────────────────────────────────────────────────────────────────────────
+// Chapter — Trust compounds. So does the knife.
+// ────────────────────────────────────────────────────────────────────────────
+//
+// The alliance is the same mechanic pointed at people: two rivals share a
+// stack that grows every rite, and either can take it.
+
+function TrustFace({ sin, name }: { sin: SinType; name: string }) {
+  return (
+    <div className="flex flex-col items-center shrink-0">
+      <img src={FACTION_PORTRAITS[sin]} alt="" loading="lazy" className="w-20 h-20 sm:w-32 sm:h-32 rounded-full object-cover" style={{ boxShadow: `0 0 0 2px ${SIN_PALETTE[sin].color}, 0 0 36px ${SIN_PALETTE[sin].color}66` }} />
+      <span className="mt-2 font-[Cinzel] text-sm text-zinc-300">{name}</span>
+    </div>
+  );
+}
+
+function ChapterTrust() {
+  return (
+    <section className="relative" data-chapter="trust">
+      <div className="relative max-w-4xl mx-auto px-6 py-12 sm:py-16 text-center">
+        <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+          ALLIANCE AND BACKSTAB
+        </p>
+        <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100">Trust compounds.</h2>
+        <h3 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-red-400 mb-4">So does the knife.</h3>
+        <p className="max-w-xl mx-auto text-base text-zinc-400 mb-7" style={{ fontFamily: "var(--font-body)" }}>
+          Ally with a rival and you share one stack. It grows every rite you both hold. And either of you can take it, any time.
+        </p>
+        <div className="flex items-center justify-center gap-4 sm:gap-12">
+          <TrustFace sin="envy" name="You" />
+          <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="envy" size="lg" height={92} colWidth={42} barWidth={32} />
+          <TrustFace sin="greed" name="Your ally" />
+        </div>
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          {([
+            { icon: "pact", tint: "#d4a854", title: "Keep faith", line: `Hold for all ${STACK_STEPS.length} rites and you both heal ${HONOUR_HEAL} HP.` },
+            { icon: "betrayal", tint: "#ef4444", title: "Backstab", line: `Take up to ${STACK_STEPS[STACK_STEPS.length - 1]} HP off them, straight through ward, and drain half. The whole table sees it. You are a Traitor from then on.` },
+          ] as const).map((way) => (
+            <div key={way.title} className="flex items-start gap-4 rounded-xl p-5" style={{ background: `linear-gradient(135deg, ${way.tint}1f, transparent)`, border: `1px solid ${way.tint}55` }}>
+              <Icon name={way.icon} size={48} glow={way.tint} style={{ color: way.tint }} />
+              <div>
+                <h4 className="font-[Cinzel] text-xl" style={{ color: way.tint }}>{way.title}</h4>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-300" style={{ fontFamily: "var(--font-body)" }}>{way.line}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
 // Chapter — Balance Journey (the iterative rebalancing story)
 // ────────────────────────────────────────────────────────────────────────────
 
@@ -1579,6 +1634,7 @@ export default function HomeScrollChapters() {
       <StatsReveal />
       <ChapterVersus />
       <ChapterMechanic />
+      <ChapterTrust />
       {/* v4 kit — sticky two-column schematic. Replaces the old stepped
           rule cards with a crossfading technical drawing. */}
       <SchematicExplainer />

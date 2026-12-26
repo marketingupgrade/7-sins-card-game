@@ -17,7 +17,10 @@ import { ALL_CARDS } from "../shared/cardData";
 import type { CardDefinition } from "../shared/gameTypes";
 import { curseRemaining, severSaves, severTarget, stokeAdds, stokeTarget, type Curse } from "../shared/offering";
 import {
-  BETRAYAL_MULT,
+  GRUDGE_MULT,
+  HONOUR_HEAL,
+  STACK_STEPS,
+  allianceStack,
   DEBT_BLEED,
   DEBT_LIMIT,
   DEBT_MARK,
@@ -201,35 +204,52 @@ describe("vows", () => {
   });
 });
 
-describe("pacts", () => {
-  const sealPact = (from: Seat, to: Seat) => ({ cards: [], extras: { pactWith: pid(to) } });
+describe("alliance and backstab", () => {
+  const ask = (from: Seat, to: Seat) => ({ cards: [], extras: { pactWith: pid(to) } });
+  const stab = { cards: [], extras: { backstab: true } };
+  /** a and b allied, then `rites` quiet rites together. */
+  const allied = async (rites = 0) => {
+    await rite({ a: ask("a", "b"), b: ask("b", "a") });
+    for (let i = 0; i < rites; i++) await rite();
+  };
+  const quiet = () => {
+    for (const s of ["a", "b", "c", "d"] as const) Object.assign(row(s), { hand: [], deck: [], current_hp: 200, max_hp: 333, chosen_sin: null });
+  };
 
-  it("are struck when both sides ask in the same rite, and pay corruption each rite", async () => {
-    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+  it("compounds: 10, 20, 40, 70, and no further", () => {
+    expect([0, 1, 2, 3, 4, 9].map(allianceStack)).toEqual([0, 10, 20, 40, 70, 70]);
+    expect(STACK_STEPS).toEqual([10, 20, 40, 70]);
+    expect(HONOUR_HEAL).toBe(25);
+  });
+
+  it("starts when both ask in the same rite; whoever stands alone gains corruption", async () => {
+    await rite({ a: ask("a", "b"), b: ask("b", "a") });
     expect(marker(PACT_MARK, "a")?.source_player_id).toBe(row("b").id);
     expect(marker(PACT_MARK, "b")?.source_player_id).toBe(row("a").id);
-    // 2 to start, +1 for the rite, +1 from the pact.
-    expect(row("a").current_energy).toBe(4);
-    expect(row("c").current_energy).toBe(3);
+    // 2 to start, +1 for the rite; the two without an ally get one more.
+    expect(row("a").current_energy).toBe(3);
+    expect(row("b").current_energy).toBe(3);
+    expect(row("c").current_energy).toBe(4);
+    expect(row("d").current_energy).toBe(4);
   });
 
   it("can be answered a rite later", async () => {
-    await rite({ a: sealPact("a", "b") });
+    await rite({ a: ask("a", "b") });
     expect(marker(PACT_OFFER_MARK, "b")?.source_player_id).toBe(row("a").id);
     expect(marker(PACT_MARK, "a")).toBeUndefined();
-    await rite({ b: sealPact("b", "a") });
+    await rite({ b: ask("b", "a") });
     expect(marker(PACT_MARK, "a")).toBeDefined();
     expect(marker(PACT_OFFER_MARK, "b")).toBeUndefined();
   });
 
   it("an unanswered offer lapses", async () => {
-    await rite({ a: sealPact("a", "b") });
+    await rite({ a: ask("a", "b") });
     await rite();
     expect(marker(PACT_OFFER_MARK, "b")).toBeUndefined();
   });
 
-  it("area cards pass over a partner", async () => {
-    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
+  it("area cards pass over an ally", async () => {
+    await allied();
     Object.assign(row("a"), { hand: [blast.id], current_energy: 7 });
     const hp = { b: row("b").current_hp, c: row("c").current_hp };
     await rite({ a: [{ cardId: blast.id }] });
@@ -237,28 +257,79 @@ describe("pacts", () => {
     expect(row("c").current_hp).toBeLessThan(hp.c);
   });
 
-  it("a card aimed at your partner is a betrayal: it hits harder, ends the pact and marks you", async () => {
-    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
-    const card = strike(2);
-    Object.assign(row("a"), { hand: [card.id], current_energy: 7 });
-    const hp = row("b").current_hp;
-    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
-    const stored = effects().find((e) => e.card_id === card.id && e.target_player_id === row("b").id);
-    expect(stored?.base_value).toBe(Math.round(card.effects[0].baseValue * BETRAYAL_MULT));
-    expect(row("b").current_hp).toBeLessThan(hp);
+  it.each([[0, 10], [1, 20], [2, 40], [3, 70]])("a backstab after %i quiet rites takes a stack of %i", async (rites, stack) => {
+    quiet();
+    await allied(rites);
+    const hp = { a: row("a").current_hp, b: row("b").current_hp };
+    await rite({ a: stab });
+    expect(row("b").current_hp).toBe(hp.b - stack);
+    expect(row("a").current_hp).toBe(hp.a + stack / 2);
     expect(marker(PACT_MARK, "a")).toBeUndefined();
     expect(marker(PACT_MARK, "b")).toBeUndefined();
-    expect(marker(OATHBREAKER_MARK, "a")).toBeDefined();
-    await expect(lockInCards(GAME, pid("a"), [], { pactWith: pid("c") })).rejects.toThrow(/pact is not possible/i);
+    expect(marker(OATHBREAKER_MARK, "a")?.source_player_id).toBe(row("b").id);
+    expect(marker(OATHBREAKER_MARK, "b")).toBeUndefined();
+    await expect(lockInCards(GAME, pid("a"), [], { pactWith: pid("c") })).rejects.toThrow(/cannot ally/i);
   });
 
-  it("runs out after its rites", async () => {
-    await rite({ a: sealPact("a", "b"), b: sealPact("b", "a") });
-    await rite();
-    await rite();
+  it("goes through ward and can kill", async () => {
+    quiet();
+    await allied(3);
+    curseOn("b", "b", { effect_type: "shield_gain", base_value: 50 });
+    Object.assign(row("b"), { current_hp: 60 });
+    await rite({ a: stab });
+    expect(row("b").is_alive).toBe(false);
+    expect(row("b").current_hp).toBe(0);
+  });
+
+  it("both stabbing in the same rite hurts both and heals neither", async () => {
+    quiet();
+    await allied(2);
+    const hp = { a: row("a").current_hp, b: row("b").current_hp };
+    await rite({ a: stab, b: stab });
+    expect(row("a").current_hp).toBe(hp.a - 40);
+    expect(row("b").current_hp).toBe(hp.b - 40);
+    expect(marker(OATHBREAKER_MARK, "a")).toBeDefined();
+    expect(marker(OATHBREAKER_MARK, "b")).toBeDefined();
+  });
+
+  it("a damage card aimed at your ally is a backstab too, and the card lands at its own strength", async () => {
+    await allied();
+    const card = strike(2);
+    Object.assign(row("a"), { hand: [card.id], current_energy: 7 });
+    await rite({ a: [{ cardId: card.id, targetPlayerId: pid("b") }] });
+    const stored = effects().find((e) => e.card_id === card.id && e.target_player_id === row("b").id);
+    expect(stored?.base_value).toBe(card.effects[0].baseValue);
+    expect(marker(OATHBREAKER_MARK, "a")).toBeDefined();
+  });
+
+  it("the one who was stabbed hits the traitor harder, and only the traitor", async () => {
+    await allied();
+    await rite({ a: stab });
+    const card = strike(2);
+    for (const target of ["a", "c"] as const) {
+      Object.assign(row("b"), { hand: [card.id], current_energy: 7 });
+      await rite({ b: [{ cardId: card.id, targetPlayerId: pid(target) }] });
+      const stored = effects().find((e) => e.card_id === card.id && e.target_player_id === row(target).id);
+      const base = card.effects[0].baseValue;
+      expect(stored?.base_value).toBe(target === "a" ? Math.round(base * GRUDGE_MULT) : base);
+    }
+  });
+
+  it("kept to the end, it heals both and leaves no mark", async () => {
+    quiet();
+    await allied(3);
+    const hp = { a: row("a").current_hp, b: row("b").current_hp, c: row("c").current_hp };
     expect(marker(PACT_MARK, "a")).toBeDefined();
     await rite();
     expect(marker(PACT_MARK, "a")).toBeUndefined();
+    expect(row("a").current_hp).toBe(hp.a + HONOUR_HEAL);
+    expect(row("b").current_hp).toBe(hp.b + HONOUR_HEAL);
+    expect(row("c").current_hp).toBe(hp.c);
+    expect(marker(OATHBREAKER_MARK, "a")).toBeUndefined();
+  });
+
+  it("cannot backstab without an ally", async () => {
+    await expect(lockInCards(GAME, pid("a"), [], { backstab: true })).rejects.toThrow(/no ally/i);
   });
 });
 

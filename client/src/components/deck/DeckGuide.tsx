@@ -5,7 +5,7 @@
  * DeckGuide: the whole reading of a deck (plan, stack, best hand, costs, list).
  */
 import { useMemo } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import type { CardDefinition, EffectType, SinType } from "@shared/gameTypes";
 import { MAX_ENERGY } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";

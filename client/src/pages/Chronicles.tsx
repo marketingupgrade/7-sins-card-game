@@ -23,7 +23,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { Eye, Crown, Sword, Sparkles, Scale, Filter, ChevronRight, Scroll } from "lucide-react";
+import { Eye, Crown, Sword, Sparkles, Scale, Filter, ChevronRight, Scroll } from "@/components/icons";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // ---- Rarity Config ----
@@ -310,7 +310,7 @@ function ChronicleCard({ chronicle, featured }: ChronicleCardProps) {
             {rarity.label !== "Common" && (
               <div className="absolute top-2 right-2">
                 <span className={`px-2 py-0.5 text-[10px] font-[Cinzel] tracking-widest rounded-sm backdrop-blur-sm bg-black/40 ${rarity.color}`}>
-                  ✦ {rarity.label.toUpperCase()}
+                  {rarity.label.toUpperCase()}
                 </span>
               </div>
             )}
@@ -322,7 +322,7 @@ function ChronicleCard({ chronicle, featured }: ChronicleCardProps) {
           <div className="flex items-center justify-between mb-3">
             {!hasCoverArt ? (
               <span className={`text-xs font-[Cinzel] tracking-widest ${rarity.color}`}>
-                {rarity.label === "Common" ? "" : `✦ ${rarity.label.toUpperCase()}`}
+                {rarity.label === "Common" ? "" : `${rarity.label.toUpperCase()}`}
               </span>
             ) : (
               <span />

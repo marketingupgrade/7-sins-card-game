@@ -25,11 +25,12 @@ import { createPortal } from "react-dom";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { SinType } from "@shared/gameTypes";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
 import { encodeDeck } from "@/lib/deckCodes";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 
 // ─── Constants ──────────────────────────────────────────────
 const SINS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -118,33 +119,21 @@ function HeartIcon({ filled, size = 14 }: { filled: boolean; size?: number }) {
 // ─── Comment Bubble Icon ────────────────────────────────────
 function CommentIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
+    <Icon name="community" size={size} />
   );
 }
 
 // ─── Trophy / Win-Rate Icon ─────────────────────────────────
 function TrophyIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-      <path d="M4 22h16" />
-      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-    </svg>
+    <Icon name="crown" size={size} />
   );
 }
 
 // ─── Reply Arrow Icon ───────────────────────────────────────
 function ReplyIcon({ size = 12 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <polyline points="9 17 4 12 9 7" />
-      <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
-    </svg>
+    <Icon name="back" size={size} />
   );
 }
 
@@ -242,7 +231,7 @@ function LogMatchModal({
                     : {}
                 }
               >
-                <img src={SIN_ARCHETYPE_ICONS[sin]} alt="Sin faction icon" className="w-5 h-5" />
+                <SinCrest sin={sin} className="w-5 h-5" />
                 <span className="capitalize font-medium">{sin}</span>
               </button>
             ))}
@@ -471,11 +460,7 @@ function PublishModal({
                       : "border-zinc-700/50 hover:border-zinc-500"
                     }`}
                 >
-                  <img
-                    src={SIN_ARCHETYPE_ICONS[deck.faction as SinType]}
-                    alt="Sin faction icon"
-                    className="w-5 h-5"
-                  />
+                  <SinCrest sin={deck.faction} className="w-5 h-5" />
                   <div className="flex-1 min-w-0">
                     <div className="text-white text-sm font-medium truncate">{deck.name}</div>
                     <div className="text-zinc-500 text-xs capitalize">{deck.faction}</div>
@@ -922,7 +907,7 @@ const DeckCard = memo(function DeckCard({
           className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-md"
           style={{ backgroundColor: `${sinColor}20`, border: `1px solid ${sinColor}40` }}
         >
-          <img src={SIN_ARCHETYPE_ICONS[faction]} alt="" aria-hidden="true" className="w-4 h-4" />
+          <SinCrest sin={faction} className="w-4 h-4" />
           <span className="text-xs font-semibold capitalize" style={{ color: sinColor }}>
             {SIN_LABELS[faction]}
           </span>
@@ -1004,11 +989,7 @@ const DeckCard = memo(function DeckCard({
                        text-amber-400 hover:bg-amber-600/30 transition-colors text-xs font-medium"
             title="Import into Deck Builder"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+            <Icon name="download" size={16} />
             Import
           </button>
 
@@ -1019,10 +1000,7 @@ const DeckCard = memo(function DeckCard({
                          text-zinc-500 hover:border-red-500/40 hover:text-red-400 transition-colors text-xs"
               title="Remove your published deck"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
+              <Icon name="close" size={14} />
               Remove
             </button>
           )}
@@ -1303,9 +1281,7 @@ export default function CommunityDecks() {
       <header className="relative border-b border-zinc-800/60">
         <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
           <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-sm mb-4 inline-flex items-center gap-1 transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
+            <Icon name="back" size={16} />
             Back to Home
           </Link>
 
@@ -1325,11 +1301,7 @@ export default function CommunityDecks() {
               className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white font-semibold
                          hover:bg-amber-500 transition-colors disabled:opacity-50 text-sm whitespace-nowrap self-start sm:self-auto"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
+              <Icon name="share" size={18} />
               Publish Deck
             </button>
           </div>
@@ -1366,7 +1338,7 @@ export default function CommunityDecks() {
                     : {}
                 }
               >
-                <img src={SIN_ARCHETYPE_ICONS[sin]} alt="" aria-hidden="true" className="w-3.5 h-3.5" />
+                <SinCrest sin={sin} className="w-3.5 h-3.5" />
                 {SIN_LABELS[sin]}
               </button>
             ))}
@@ -1410,12 +1382,7 @@ export default function CommunityDecks() {
         ) : decks.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-4xl mb-4 opacity-30">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mx-auto text-zinc-600">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
+              <Icon name="community" size={64} className="mx-auto text-zinc-600" />
             </div>
             <h3 className="text-zinc-400 text-lg mb-2">No decks published yet</h3>
             <p className="text-zinc-500 text-sm mb-6">

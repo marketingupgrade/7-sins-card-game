@@ -4,9 +4,10 @@
  */
 import type { CardDefinition } from "@shared/gameTypes";
 import { effectTicks } from "@/lib/compound";
-import { effectSentence, orderedEffects } from "@/lib/cardText";
+import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
 import { EFFECT_META } from "@/lib/effectMeta";
-import CompoundBars, { toneColor } from "./CompoundBars";
+import CompoundBars from "./CompoundBars";
+import EffectRune from "./EffectRune";
 
 const PATTERN_NOTE: Record<string, string> = {
   standard: "Steady: grows 1, 1, 2, 3, 5.",
@@ -23,9 +24,7 @@ export default function CardEffects({ card }: { card: CardDefinition }) {
           const lead = i === 0;
           return (
             <div key={i} className="rounded-lg px-3 py-2" style={{ background: "oklch(1 0 0 / 0.04)" }}>
-              <span className="text-sm font-black uppercase tracking-[0.08em]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
-                {meta.name}
-              </span>
+              <EffectRune sin={card.sin} icon={effect.type} live={lead} className={lead ? "!text-[19px]" : "!text-[15px]"}>{effectRune(effect, card.compoundPattern)}</EffectRune>
               <p className="text-sm leading-snug text-foreground/80">{effectSentence(effect, card.compoundPattern)}</p>
               {effect.duration > 1 && !effect.type.endsWith("_block") && (
                 <CompoundBars

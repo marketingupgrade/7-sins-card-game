@@ -18,14 +18,14 @@
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowRight, ArrowLeft, Zap, Heart, Shield, Swords, Target, Crown, Clock, Flame, BookOpen, Play, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowLeft, Zap, Heart, Shield, Swords, Target, Crown, Clock, Flame, BookOpen, Play, ChevronDown } from "@/components/icons";
 import EmberField from "@/components/EmberField";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { PASSIVE_INFO } from "@shared/gameTypes";
 import type { SinType } from "@shared/gameTypes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { markIntroSeen } from "@/lib/guideStore";
+import { SinCrest } from "@/components/SinCrest";
 
 const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 
@@ -563,7 +563,7 @@ function FactionQuickGuide() {
               color: activeSin === f.sin ? f.color : undefined,
             }}
           >
-            <img src={SIN_ARCHETYPE_ICONS[f.sin]} alt="" aria-hidden="true" className="w-4 h-4" />
+            <SinCrest sin={f.sin} className="w-4 h-4" />
             {f.name}
           </button>
         ))}
@@ -908,10 +908,12 @@ export default function HowToPlay() {
               {[
                 { title: "What cards cost", body: "0 to 6 corruption. A card you cannot pay for is dimmed; open it and it tells you why." },
                 { title: "Your hand", body: "You start with 5 cards, draw 1 each rite, and can hold 10." },
-                { title: "The void", body: "Once per rite you may give a card to the void, for good: for 1 corruption now, to halve the worst curse on you, or to make one of your curses burn a rite longer." },
+                { title: "Sacrifice", body: "Once per rite you may give up a card for good. You get 1 corruption now, or halve the worst curse on you, or make one of your curses run a rite longer." },
                 { title: "Debt", body: "You may seal up to 2 corruption more than you hold. What you owe bleeds HP at the end of every rite, more each rite, until corruption you leave unspent pays it back." },
-                { title: "Vows", body: "At rites 1, 7 and 13 you pick one of three boons. It is yours for the rest of the game." },
-                { title: "Pacts", body: "With three or more alive, two players who both ask are bound for 3 rites: +1 corruption each per rite, and their area cards pass over each other. Aim a card at your partner and it hits half again as hard, but no one will bind themselves to you again." },
+                { title: "Vows", body: "At rites 1, 7 and 13 you choose one of three free bonuses, such as +40 HP or +25% damage. It lasts the rest of the game." },
+                { title: "Alliance", body: "With three or more alive, team up with a rival for 4 rites. You share one stack that compounds: 10, 20, 40, 70. Keep faith to the end and you both heal 25 HP. It starts once both of you have asked." },
+                { title: "Backstab", body: "Either ally can take the whole stack at any time: it hits the other, straight through ward, and you heal half. After that you are a Traitor. Nobody allies with you again, and the one you stabbed hits you 25% harder." },
+                { title: "Stand alone", body: "While others are allied, anyone without an ally gains +1 corruption every rite." },
               ].map((fact) => (
                 <div key={fact.title} className="rounded-xl p-4 border border-white/8 bg-black/40">
                   <p className="text-sm font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>{fact.title}</p>

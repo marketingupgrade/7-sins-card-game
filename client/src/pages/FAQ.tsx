@@ -9,7 +9,7 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons";
 import PageTransition from "@/components/PageTransition";
 
 interface FAQItem {

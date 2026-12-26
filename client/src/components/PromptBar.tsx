@@ -1,14 +1,14 @@
 /**
- * PromptBar — the one place that says what to do now.
+ * PromptBar — the one place that says what to do now (desk; phones use PhoneDock).
  *
  * A headline, a short line under it, the two things you can do, and (for
  * new players) one teaching line. It replaces a grey status line plus two
  * floating narrator panels that covered the board.
  */
 
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import type { GuideTip, Prompt } from "@/lib/riteFlow";
 import GlowPulse from "./GlowPulse";
 
@@ -26,12 +26,6 @@ interface PromptBarProps {
   busy: boolean;
   onSeal: () => void;
   onAbstain: () => void;
-  /** Phones: a control placed after Abstain (the hand sorter). */
-  aside?: ReactNode;
-  /** Short screens: tighter buttons and tip. */
-  dense?: boolean;
-  /** A phone on its side: headline and hint share one line. */
-  oneLine?: boolean;
 }
 
 const TONE_COLOR: Record<Prompt["tone"], string> = {
@@ -44,9 +38,6 @@ const PromptBar = memo(function PromptBar({
   prompt,
   tip,
   onHideTips,
-  aside,
-  dense,
-  oneLine,
   timer,
   canAct,
   canSeal,
@@ -57,7 +48,7 @@ const PromptBar = memo(function PromptBar({
 }: PromptBarProps) {
   const urgent = !!timer && timer.seconds <= 5;
   return (
-    <div className={`shrink-0 relative z-20 px-3 pb-1.5 flex flex-col items-center gap-1.5 ${dense ? "pt-1.5" : "pt-2"}`} data-prompt-tone={prompt.tone}>
+    <div className={`shrink-0 relative z-20 px-3 pb-1.5 flex flex-col items-center gap-1.5 pt-2`} data-prompt-tone={prompt.tone}>
       <div className="w-full flex flex-col board:flex-row items-center justify-center gap-2 board:gap-6">
         <div className="flex items-center gap-3 min-w-0">
           {timer && timer.seconds > 0 && (
@@ -83,7 +74,7 @@ const PromptBar = memo(function PromptBar({
               </div>
             </div>
           )}
-          <div className={`min-w-0 text-center board:text-left ${oneLine ? "flex flex-wrap items-baseline justify-center gap-x-2" : ""}`} role="status" aria-live="polite">
+          <div className={`min-w-0 text-center board:text-left`} role="status" aria-live="polite">
             <div
               className="text-lg board:text-xl font-black leading-tight"
               style={{ fontFamily: "var(--font-heading)", color: TONE_COLOR[prompt.tone] }}
@@ -100,7 +91,7 @@ const PromptBar = memo(function PromptBar({
             <motion.button
               data-tutorial="lock-in-btn"
               whileTap={{ scale: 0.97 }}
-              className={`relative flex-1 board:flex-none px-6 board:px-9 rounded-lg text-base board:text-lg font-black uppercase tracking-wider disabled:opacity-50 ${dense ? "h-11" : "h-12"}`}
+              className={`relative flex-1 board:flex-none px-6 board:px-9 rounded-lg text-base board:text-lg font-black uppercase tracking-wider disabled:opacity-50 h-12`}
               style={{
                 fontFamily: "var(--font-heading)",
                 background: canSeal ? "linear-gradient(135deg, oklch(0.75 0.15 85), oklch(0.65 0.18 70))" : "oklch(0.30 0.04 75)",
@@ -115,7 +106,7 @@ const PromptBar = memo(function PromptBar({
             <motion.button
               data-tutorial="pass-btn"
               whileTap={{ scale: 0.97 }}
-              className={`relative px-5 board:px-7 rounded-lg border text-base board:text-lg font-bold uppercase tracking-wide transition-colors ${dense ? "h-11" : "h-12"} ${
+              className={`relative px-5 board:px-7 rounded-lg border text-base board:text-lg font-bold uppercase tracking-wide transition-colors h-12 ${
                 nudgeAbstain ? "border-candle/60 text-candle" : "border-white/15 text-muted-foreground hover:text-foreground"
               }`}
               style={{ fontFamily: "var(--font-heading)" }}
@@ -129,7 +120,6 @@ const PromptBar = memo(function PromptBar({
               )}
               Abstain
             </motion.button>
-            {aside && <div className="board:hidden shrink-0">{aside}</div>}
           </div>
         )}
       </div>
@@ -140,7 +130,7 @@ const PromptBar = memo(function PromptBar({
           style={{ background: "oklch(0.75 0.12 70 / 0.1)", border: "1px solid oklch(0.75 0.12 70 / 0.22)" }}
           data-guide-tip={tip.id}
         >
-          <p className={`flex-1 board:text-sm leading-snug text-amber-100/85 ${dense ? "text-[12px]" : "text-[13px]"}`}>{tip.text}</p>
+          <p className={`flex-1 board:text-sm leading-snug text-amber-100/85 `}>{tip.text}</p>
           {onHideTips && (
             <button
               onClick={onHideTips}

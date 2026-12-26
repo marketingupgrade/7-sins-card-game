@@ -20,11 +20,12 @@ import { API_BASE } from "@/lib/platform";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import type { SinType } from "@shared/gameTypes";
 import { encodeDeck } from "@/lib/deckCodes";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest } from "@/components/SinCrest";
+import Icon, { type IconName } from "@/components/Icon";
 
 // ─── Constants ──────────────────────────────────────────────
 const SIN_COLORS: Record<SinType, string> = {
@@ -34,11 +35,11 @@ const SIN_COLORS: Record<SinType, string> = {
 
 // Rank tiers (same as Profile.tsx for consistency)
 const RANK_TIERS = [
-  { name: "Novice Sinner",       minWins: 0,  color: "#888888", icon: "☠" },
-  { name: "Corruption Initiate", minWins: 5,  color: "#b45309", icon: "🔥" },
-  { name: "Cardinal Sin",        minWins: 15, color: "#7c3aed", icon: "⚔" },
-  { name: "Archdevil",           minWins: 30, color: "#eab308", icon: "👑" },
-  { name: "The Mortal Sin",      minWins: 50, color: "#ef4444", icon: "💀" },
+  { name: "Novice Sinner",       minWins: 0,  color: "#888888", icon: "phantom" as IconName },
+  { name: "Corruption Initiate", minWins: 5,  color: "#b45309", icon: "torch" as IconName },
+  { name: "Cardinal Sin",        minWins: 15, color: "#7c3aed", icon: "swords" as IconName },
+  { name: "Archdevil",           minWins: 30, color: "#eab308", icon: "crown" as IconName },
+  { name: "The Mortal Sin",      minWins: 50, color: "#ef4444", icon: "skull" as IconName },
 ];
 
 function getRank(wins: number) {
@@ -168,7 +169,7 @@ function ProfileDeckCard({ deck, winRate, onImport }: {
       <div className="h-1" style={{ backgroundColor: sinColor }} />
       <div className="p-4">
         <div className="flex items-start gap-3">
-          <img src={SIN_ARCHETYPE_ICONS[faction]} alt="Sin faction icon" className="w-8 h-8 flex-shrink-0 mt-0.5" />
+          <SinCrest sin={faction} className="w-8 h-8 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <h4 className="text-white font-semibold text-sm truncate">{deck.deckName}</h4>
             <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-500">
@@ -196,9 +197,7 @@ function ProfileDeckCard({ deck, winRate, onImport }: {
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-zinc-700/30">
           <div className="flex items-center gap-3 text-xs text-zinc-500">
             <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
-              </svg>
+              <Icon name="heart" className="w-3.5 h-3.5 text-rose-400" />
               {deck.likes}
             </span>
             {winRate && winRate.total > 0 && (
@@ -237,14 +236,14 @@ function MatchRow({ match, idx }: { match: MatchHistoryEntry; idx: number }) {
         title={isWin ? "Victory" : "Defeat"}
       />
       {/* Deck info */}
-      <img src={SIN_ARCHETYPE_ICONS[deckFaction]} alt="Sin faction icon" className="w-5 h-5 flex-shrink-0" />
+      <SinCrest sin={deckFaction} className="w-5 h-5 flex-shrink-0" />
       <div className="flex-1 min-w-0">
         <span className="text-white text-sm truncate block">{match.deckName || "Unknown Deck"}</span>
       </div>
       {/* vs Opponent */}
       <div className="flex items-center gap-1.5 text-xs text-zinc-400">
         <span>vs</span>
-        <img src={SIN_ARCHETYPE_ICONS[oppFaction]} alt="" aria-hidden="true" className="w-4 h-4" />
+        <SinCrest sin={oppFaction} className="w-4 h-4" />
         <span className="capitalize" style={{ color: oppColor }}>{match.opponentFaction}</span>
       </div>
       {/* Result label */}
@@ -292,7 +291,7 @@ function FactionBreakdown({ matches }: { matches: MatchHistoryEntry[] }) {
         const barWidth = maxTotal > 0 ? (s.total / maxTotal) * 100 : 0;
         return (
           <div key={s.faction} className="flex items-center gap-3">
-            <img src={SIN_ARCHETYPE_ICONS[s.faction]} alt="Sin faction icon" className="w-5 h-5 flex-shrink-0" />
+            <SinCrest sin={s.faction} className="w-5 h-5 flex-shrink-0" />
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-white text-xs capitalize">{s.faction}</span>
@@ -430,7 +429,7 @@ export default function PlayerProfile() {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center max-w-sm"
         >
-          <div className="text-5xl mb-4">👤</div>
+          <Icon name="profile" size={52} className="mx-auto mb-4" />
           <h2 className="text-white text-xl font-bold mb-2">Player Not Found</h2>
           <p className="text-zinc-400 text-sm mb-6">
             No player with the gamertag <span className="text-amber-400 font-mono">"{gamertag}"</span> exists.
@@ -466,9 +465,7 @@ export default function PlayerProfile() {
             onClick={() => navigate("/community")}
             className="text-zinc-500 hover:text-zinc-300 transition-colors text-sm flex items-center gap-1"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <Icon name="back" className="w-4 h-4" />
             Community
           </button>
           <span className="text-zinc-700">/</span>
@@ -509,7 +506,7 @@ export default function PlayerProfile() {
             </div>
             <div className="flex items-center gap-2 justify-center sm:justify-start mt-1.5">
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: rank.color }}>
-                {rank.icon} {rank.name}
+                <Icon name={rank.icon} size={15} className="inline-block align-[-2px] mr-1" />{rank.name}
               </span>
               <span className="text-zinc-700">&middot;</span>
               <span className="text-zinc-500 text-xs">Joined {joinDate}</span>
@@ -573,7 +570,7 @@ export default function PlayerProfile() {
             >
               {decks.length === 0 ? (
                 <div className="text-center py-16">
-                  <div className="text-4xl mb-3 opacity-40">📦</div>
+                  <Icon name="chest" size={52} className="mx-auto mb-3 opacity-40" />
                   <p className="text-zinc-500 text-sm">No published decks yet.</p>
                 </div>
               ) : (
@@ -614,7 +611,7 @@ export default function PlayerProfile() {
             >
               {matches.length === 0 ? (
                 <div className="text-center py-16">
-                  <div className="text-4xl mb-3 opacity-40">⚔</div>
+                  <Icon name="swords" size={52} className="mx-auto mb-3 opacity-40" />
                   <p className="text-zinc-500 text-sm">No match history recorded yet.</p>
                 </div>
               ) : (
@@ -652,7 +649,7 @@ export default function PlayerProfile() {
                   </>
                 ) : (
                   <div className="text-center py-8 w-full">
-                    <div className="text-4xl mb-3 opacity-40">📊</div>
+                    <Icon name="scales" size={52} className="mx-auto mb-3 opacity-40" />
                     <p className="text-zinc-500 text-sm">
                       Play at least 3 matches to see detailed stats.
                     </p>
@@ -673,12 +670,10 @@ export default function PlayerProfile() {
                       const faction = deck.faction as SinType;
                       return (
                         <div key={deck.id} className="flex items-center gap-3 py-2 px-3 bg-zinc-800/30 rounded-lg">
-                          <img src={SIN_ARCHETYPE_ICONS[faction]} alt="" aria-hidden="true" className="w-5 h-5" />
+                          <SinCrest sin={faction} className="w-5 h-5" />
                           <span className="text-white text-sm flex-1 truncate">{deck.deckName}</span>
                           <span className="flex items-center gap-1 text-xs text-zinc-500">
-                            <svg className="w-3 h-3 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
-                            </svg>
+                            <Icon name="heart" className="w-3 h-3 text-rose-400" />
                             {deck.likes}
                           </span>
                           {wr && wr.total > 0 ? (

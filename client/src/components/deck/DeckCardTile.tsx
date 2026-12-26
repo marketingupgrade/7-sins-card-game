@@ -6,7 +6,7 @@
  * foot adds or removes it.
  */
 import { memo, useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "@/components/icons";
 import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";

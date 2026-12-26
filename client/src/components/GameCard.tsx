@@ -18,7 +18,9 @@ import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { soundEngine } from "@/lib/soundEngine";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META, TARGET_NOTE } from "@/lib/effectMeta";
-import CompoundBars, { toneColor } from "./CompoundBars";
+import CompoundBars from "./CompoundBars";
+import EffectRune from "./EffectRune";
+import { effectRune } from "@/lib/cardText";
 
 interface GameCardProps {
   card: CardDefinition;
@@ -48,7 +50,6 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
 
   const lead = leadEffect(card);
   const leadTicks = lead ? effectTicks(lead, card.compoundPattern) : [];
-  const leadTotal = leadTicks.reduce((a, b) => a + b, 0);
   const leadMeta = lead ? EFFECT_META[lead.type] : undefined;
   const others = card.effects.filter((e) => e !== lead);
 
@@ -122,19 +123,14 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
         {lead && leadMeta && (
           <>
             <div className="flex items-baseline justify-between gap-2" style={{ fontFamily: "var(--font-heading)" }}>
-              <span className="text-[13px] font-black uppercase tracking-[0.12em] truncate" style={{ color: toneColor(leadMeta.tone) }}>
-                {leadMeta.name}
+              <span className="min-w-0 truncate" style={{ overflow: "visible" }}>
+                <EffectRune sin={card.sin} icon={lead.type} live={isSelected || hovered} className="!text-[16px]">{effectRune(lead, card.compoundPattern)}</EffectRune>
                 {TARGET_NOTE[lead.targetMode] && (
-                  <span className="ml-1.5 font-bold normal-case tracking-normal text-foreground/45">
+                  <span className="ml-1.5 text-[13px] font-bold text-foreground/55">
                     {TARGET_NOTE[lead.targetMode]}
                   </span>
                 )}
               </span>
-              {leadTicks.length > 1 && (
-                <span className="text-[13px] font-bold tabular-nums text-foreground/55 shrink-0" title="Total over all rites">
-                  = {leadTotal}
-                </span>
-              )}
             </div>
             <CompoundBars values={leadTicks} tone={leadMeta.tone} sin={card.sin} live={isSelected || hovered} size="lg" height={BAR_HEIGHT[Math.min(others.length, 3)]} fit={170} colWidth={44} barWidth={36} className="mt-1" />
           </>

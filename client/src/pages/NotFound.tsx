@@ -4,10 +4,10 @@
  */
 
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { ICON_URLS } from "@/lib/assetUrls";
+import { ArrowLeft } from "@/components/icons";
 import { useLocation } from "wouter";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import Icon from "@/components/Icon";
 
 export default function NotFound() {
   usePageMeta({
@@ -49,7 +49,7 @@ export default function NotFound() {
           animate={{ rotate: [0, 10, -10, 0] }}
           transition={{ duration: 4, repeat: Infinity }}
         >
-          <img src={ICON_URLS.debuff_wrath} alt="lost" className="w-20 h-20 object-contain mx-auto mb-6 drop-shadow-[0_0_20px_oklch(0.6_0.28_25/0.3)]" />
+          <Icon name="affliction_amplify" className="w-20 h-20 mx-auto mb-6 drop-shadow-[0_0_20px_oklch(0.6_0.28_25/0.3)]" />
         </motion.div>
 
         <h1

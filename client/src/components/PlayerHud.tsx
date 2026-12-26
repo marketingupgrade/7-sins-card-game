@@ -31,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import CompoundBars from "./CompoundBars";
 import GlowPulse from "./GlowPulse";
 import SeatMarks from "./SeatMarks";
+import Icon from "./Icon";
 
 export const FORECAST_STEPS = 4;
 
@@ -146,7 +147,7 @@ const PlayerHud = memo(function PlayerHud({
               className="absolute -bottom-1 -right-1 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[11px] font-black"
               style={{ background: "oklch(0.8 0.14 85)", color: "oklch(0.15 0.02 80)" }}
             >
-              ✓
+              <Icon name="check" size={12} />
             </span>
           )}
         </div>

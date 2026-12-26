@@ -44,10 +44,11 @@ import {
 } from "@shared/gameTypes";
 import { ALL_CARDS } from "@shared/cardData";
 import { OFFERING_FUEL } from "@shared/offering";
-import { BETRAYAL_MULT, DEBT_BLEED, DEBT_LIMIT, PACT_INCOME, PACT_RITES, VOWS, VOW_IDS, VOW_RITES, debtBleed } from "@shared/riteRules";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
+import { DEBT_BLEED, DEBT_LIMIT, GRUDGE_MULT, HONOUR_HEAL, LONE_INCOME, PACT_RITES, STACK_STEPS, VOWS, VOW_IDS, VOW_RITES, debtBleed } from "@shared/riteRules";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 
 /* ─── Faction Config ────────────────────────────────────────── */
 const FACTIONS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -274,7 +275,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full p-4 flex items-center gap-3 text-left hover:bg-white/[0.02] transition-colors"
       >
-        <img src={SIN_ARCHETYPE_ICONS[sin]} alt={sin} className="w-7 h-7 sm:w-8 sm:h-8" />
+        <SinCrest sin={sin} className="w-7 h-7 sm:w-8 sm:h-8" />
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-0.5">
             <span className="text-sm font-bold" style={{ color, fontFamily: "var(--font-heading)" }}>
@@ -292,17 +293,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
             {passive.description}
           </p>
         </div>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`text-white/50 transition-transform duration-200 shrink-0 ${expanded ? "rotate-180" : ""}`}
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        <Icon name="forward" size={18} turn={expanded ? -90 : 90} className="text-white/50" />
       </button>
 
       <AnimatePresence>
@@ -487,12 +478,12 @@ export default function GameRules() {
                 <strong>Abstain</strong> to play nothing and keep your corruption for a dearer card next rite.
               </p>
               <p>
-                <strong>The void</strong>: once per rite you may give one card from your hand to the void. It is
-                sealed with your cards, lands before any of them, and never comes back. You choose what it buys:{" "}
-                <strong>Fuel</strong> (+{OFFERING_FUEL} corruption, to spend this rite), <strong>Sever</strong> (the
-                curse on you with the most damage still to come is halved) or <strong>Stoke</strong> (your strongest
-                curse on a living rival runs one rite longer). If there is nothing left to sever or stoke when the
-                cards are revealed, the offering burns as fuel.
+                <strong>Sacrifice</strong>: once per rite you may give up one card from your hand. It is sealed with
+                your cards, happens before any of them, and never comes back. You choose what you get:{" "}
+                <strong>corruption</strong> (+{OFFERING_FUEL}, to spend this rite), <strong>half a curse</strong> (the
+                curse on you with the most damage still to come is halved) or <strong>a longer curse</strong> (your
+                strongest curse on a living rival runs one rite longer). If there is no curse left to halve or extend
+                when the cards are revealed, you get the corruption instead.
               </p>
               <p>
                 <strong>Debt</strong>: you may seal cards costing up to <strong>{DEBT_LIMIT} corruption</strong> more
@@ -510,19 +501,19 @@ export default function GameRules() {
               {[
                 {
                   phase: "Pick",
-                  icon: (<svg viewBox="0 0 32 32" className="w-8 h-8 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="2" width="20" height="28" rx="3" stroke="#d4a574" strokeWidth="1.5" /><path d="M11 8h10M11 12h10M11 16h6" stroke="#d4a574" strokeWidth="1.2" strokeLinecap="round" /><circle cx="22" cy="24" r="3" stroke="#d4a574" strokeWidth="1.2" /><path d="M22 22v4M20 24h4" stroke="#d4a574" strokeWidth="1" strokeLinecap="round" /><path d="M6 6l-2-2M26 6l2-2" stroke="#d4a574" strokeWidth="0.8" opacity="0.5" /><rect x="9" y="5" width="14" height="1" rx="0.5" fill="#d4a574" opacity="0.2" /></svg>),
+                  icon: (<Icon name="deck" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#d4a574" }} />),
                   time: "No clock until someone seals",
                   description: `Everyone chooses cards in secret, as many as their corruption pays for, then seals them, or abstains. A card aimed at one foe needs a victim when there is more than one rival. The first seal starts a clock for everyone else: ${DEFAULT_TURN_TIMER} seconds unless the host chose otherwise (${TIMER_OPTIONS.map((o) => o.label).join(", ")}). When it runs out, whatever you have picked is sealed for you; if that is nothing, you abstain.`,
                 },
                 {
                   phase: "Reveal",
-                  icon: (<svg viewBox="0 0 32 32" className="w-8 h-8 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 4l8 8 8-8" stroke="#ef4444" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M8 28l8-8 8 8" stroke="#ef4444" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 8l8 8-8 8" stroke="#ef4444" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M28 8l-8 8 8 8" stroke="#ef4444" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="16" cy="16" r="3" stroke="#ef4444" strokeWidth="1.2" /><circle cx="16" cy="16" r="1" fill="#ef4444" /><path d="M16 6v4M16 22v4M6 16h4M22 16h4" stroke="#ef4444" strokeWidth="0.8" opacity="0.4" /></svg>),
+                  icon: (<Icon name="eye" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#ef4444" }} />),
                   time: "Automatic",
                   description: "Once all are sealed, the cards are shown and land one by one: (1) cards marked FIRST, (2) then the player with the least HP (ties: lowest seat), (3) one player's cards cheapest first. A card's first tick lands here.",
                 },
                 {
                   phase: "Compound",
-                  icon: (<svg viewBox="0 0 32 32" className="w-8 h-8 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="12" stroke="#a78bfa" strokeWidth="1.2" opacity="0.3" /><path d="M27 16a11 11 0 11-7.5-10.44" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round" /><path d="M27 5v6h-6" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="16" cy="16" r="2" stroke="#a78bfa" strokeWidth="1" /><path d="M16 10v4" stroke="#a78bfa" strokeWidth="1" strokeLinecap="round" /><path d="M16 16l4 3" stroke="#a78bfa" strokeWidth="1" strokeLinecap="round" /><circle cx="16" cy="16" r="0.8" fill="#a78bfa" /></svg>),
+                  icon: (<Icon name="sort" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#a78bfa" }} />),
                   time: "Automatic",
                   description: "Every effect in play lands its next tick, including the cards just revealed, whose second tick lands now. The tally shows what the rite cost each player. Then everyone gains 1 corruption and draws 1 card, and the next rite begins.",
                 },
@@ -564,24 +555,31 @@ export default function GameRules() {
                 <ul className="mt-2 space-y-1">
                   {VOW_IDS.map((id) => (
                     <li key={id} className="text-xs text-white/70 leading-snug" style={{ fontFamily: "var(--font-body)" }}>
-                      <strong className="text-white/85">{VOWS[id].name}.</strong> {VOWS[id].text}
+                      <strong className="text-white/85">{VOWS[id].perk}</strong> ({VOWS[id].name}). {VOWS[id].text}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="rounded-xl p-4 border border-white/8 bg-black/40">
-                <h4 className="text-sm font-bold text-amber-200/70 mb-2" style={{ fontFamily: "var(--font-heading)" }}>Pacts and betrayal</h4>
+                <h4 className="text-sm font-bold text-amber-200/70 mb-2" style={{ fontFamily: "var(--font-heading)" }}>Alliance and Backstab</h4>
                 <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                  While three or more players are alive, you may ask one rival for a pact when you seal. It is struck
-                  if they ask you in the same rite, or answer your offer in the next one. A pact lasts{" "}
-                  {PACT_RITES} rites: each partner gains +{PACT_INCOME} corruption per rite, and cards that hit
-                  everyone, or pick their own victim, pass over the partner.
+                  <strong className="text-white/85">Alliance.</strong> While three or more players are alive, you may ask
+                  one rival to ally when you seal. It starts if they ask you in the same rite, or answer in the next one,
+                  and runs for {PACT_RITES} rites. The two of you share one stack that compounds: {STACK_STEPS.join(", ")}.
+                  Cards that hit everyone, or pick their own victim, pass over your ally. Keep faith to the end and you
+                  both heal {HONOUR_HEAL} HP.
                 </p>
                 <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-                  <strong className="text-white/85">Betrayal.</strong> Aim a single-target damage card at your partner
-                  and it hits {Math.round((BETRAYAL_MULT - 1) * 100)}% harder. The pact ends at once, and you are an
-                  Oathbreaker: no one can strike a pact with you for the rest of the game. A pact also ends when a
-                  partner falls or only two players remain.
+                  <strong className="text-white/85">Backstab.</strong> From the rite after you ally, either of you can take
+                  the whole stack: it hits the other as damage, straight through ward, and the backstabber heals half of
+                  it. Aiming a damage card at your ally counts as a backstab too. The one who did it is a Traitor: nobody
+                  can ally with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}%
+                  harder for the rest of the game. If you both stab in the same rite, both are hit and nobody heals.
+                </p>
+                <p className="mt-2 text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <strong className="text-white/85">Stand alone.</strong> While others are allied, anyone without an ally
+                  gains +{LONE_INCOME} corruption every rite. An alliance ends without a payout when an ally falls or only
+                  two players remain.
                 </p>
               </div>
             </div>
@@ -679,10 +677,10 @@ export default function GameRules() {
           <RuleSection id="targeting" number="VI" title="Target Modes">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
               {[
-                { mode: "One foe", icon: (<svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" style={{color:"#ef4444"}}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg>), description: "One rival, the one you choose. Left unaimed, the one with the least HP" },
-                { mode: "Two foes", icon: (<div className="flex -space-x-2"><svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" style={{color:"#ef4444"}}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg><svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" style={{color:"#ef4444"}}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg></div>), description: "The two rivals with the least HP. You do not choose" },
-                { mode: "Everyone", icon: (<svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" style={{color:"#f59e0b"}}><path d="M12 2l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" /><circle cx="12" cy="12" r="3" /></svg>), description: "Every rival. You are spared" },
-                { mode: "Self", icon: (<svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" style={{color:"#a78bfa"}}><path d="M21 12a9 9 0 11-6.22-8.56" /><path d="M21 3v5h-5" /></svg>), description: "You" },
+                { mode: "One foe", icon: (<Icon name="target" className="w-7 h-7" style={{ color: "#ef4444" }} />), description: "One rival, the one you choose. Left unaimed, the one with the least HP" },
+                { mode: "Two foes", icon: (<div className="flex -space-x-2"><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /><Icon name="target" className="w-6 h-6" style={{ color: "#ef4444" }} /></div>), description: "The two rivals with the least HP. You do not choose" },
+                { mode: "Everyone", icon: (<Icon name="swords" className="w-7 h-7" style={{ color: "#f59e0b" }} />), description: "Every rival. You are spared" },
+                { mode: "Self", icon: (<Icon name="self_damage" className="w-7 h-7" style={{ color: "#a78bfa" }} />), description: "You" },
               ].map((t) => (
                 <div
                   key={t.mode}
@@ -814,7 +812,7 @@ export default function GameRules() {
                 <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                   When a player's draw deck is empty, their discard pile is shuffled and becomes the new draw deck.
                   Cards burned out of a discard pile by <span className="text-orange-300/60">Discard Burn</span>, and cards
-                  a player gives to the void, are gone for good: they do not come back when the deck recycles.
+                  a player sacrifices, are gone for good: they do not come back when the deck recycles.
                 </p>
               </div>
 

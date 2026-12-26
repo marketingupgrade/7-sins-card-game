@@ -11,7 +11,7 @@ import { Link, useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, BookOpen } from "@/components/icons";
 
 const CATEGORY_LABELS: Record<string, string> = {
   "game-guides": "Game Guides",

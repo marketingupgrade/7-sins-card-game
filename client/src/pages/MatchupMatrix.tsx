@@ -17,10 +17,10 @@ import { useState, useMemo, memo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { SinType, PASSIVE_INFO } from "@shared/gameTypes";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import EmberField from "@/components/EmberField";
 import ScrollReveal from "@/components/ScrollReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest } from "@/components/SinCrest";
 
 /* ─── Faction Config ────────────────────────────────────────── */
 const FACTIONS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -463,7 +463,7 @@ function MatchupDrillDown({
         <div className="p-5 pb-0">
           <div className="flex items-center gap-3 mb-1">
             <div className="flex items-center gap-2">
-              <img src={SIN_ARCHETYPE_ICONS[attacker]} alt="Sin faction icon" className="w-8 h-8" />
+              <SinCrest sin={attacker} className="w-8 h-8" />
               <div>
                 <span className="text-sm font-bold uppercase tracking-wider" style={{ color: FACTION_COLORS[attacker], fontFamily: "var(--font-heading)" }}>
                   {FACTION_LABELS[attacker]}
@@ -487,7 +487,7 @@ function MatchupDrillDown({
                 </span>
                 <p className="text-[9px] text-white/25">{PASSIVE_INFO[defender].name}</p>
               </div>
-              <img src={SIN_ARCHETYPE_ICONS[defender]} alt="Sin faction icon" className="w-8 h-8" />
+              <SinCrest sin={defender} className="w-8 h-8" />
             </div>
             <button
               onClick={onClose}
@@ -641,9 +641,9 @@ function DynamicCard({
       }}
     >
       <div className="flex items-center gap-2 mb-2">
-        <img src={SIN_ARCHETYPE_ICONS[factions[0]]} alt={factions[0]} className="w-5 h-5" />
+        <SinCrest sin={factions[0]} className="w-5 h-5" />
         <span className="text-white/30 text-xs">vs</span>
-        <img src={SIN_ARCHETYPE_ICONS[factions[1]]} alt={factions[1]} className="w-5 h-5" />
+        <SinCrest sin={factions[1]} className="w-5 h-5" />
         <span
           className="text-xs font-semibold text-amber-200/70 ml-auto"
           style={{ fontFamily: "var(--font-heading)" }}
@@ -796,11 +796,7 @@ export default function MatchupMatrix() {
                           style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.06)" }}
                         >
                           <div className="flex flex-col items-center gap-1">
-                            <img
-                              src={SIN_ARCHETYPE_ICONS[faction]}
-                              alt={faction}
-                              className="w-5 h-5 sm:w-6 sm:h-6"
-                            />
+                            <SinCrest sin={faction} className="w-5 h-5 sm:w-6 sm:h-6" />
                             <span
                               className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
                               style={{ color: FACTION_COLORS[faction], fontFamily: "var(--font-heading)" }}
@@ -826,11 +822,7 @@ export default function MatchupMatrix() {
                             >
                               {FACTION_LABELS[attacker].slice(0, 3)}
                             </span>
-                            <img
-                              src={SIN_ARCHETYPE_ICONS[attacker]}
-                              alt={attacker}
-                              className="w-5 h-5 sm:w-6 sm:h-6"
-                            />
+                            <SinCrest sin={attacker} className="w-5 h-5 sm:w-6 sm:h-6" />
                           </div>
                         </td>
 
@@ -884,12 +876,12 @@ export default function MatchupMatrix() {
                 }}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <img src={SIN_ARCHETYPE_ICONS[tooltipInfo.attacker]} alt="Sin faction icon" className="w-6 h-6" />
+                  <SinCrest sin={tooltipInfo.attacker} className="w-6 h-6" />
                   <span className="text-sm font-bold" style={{ color: FACTION_COLORS[tooltipInfo.attacker], fontFamily: "var(--font-heading)" }}>
                     {FACTION_LABELS[tooltipInfo.attacker]}
                   </span>
                   <span className="text-white/30 text-xs">vs</span>
-                  <img src={SIN_ARCHETYPE_ICONS[tooltipInfo.defender]} alt="Sin faction icon" className="w-6 h-6" />
+                  <SinCrest sin={tooltipInfo.defender} className="w-6 h-6" />
                   <span className="text-sm font-bold" style={{ color: FACTION_COLORS[tooltipInfo.defender], fontFamily: "var(--font-heading)" }}>
                     {FACTION_LABELS[tooltipInfo.defender]}
                   </span>
@@ -930,7 +922,7 @@ export default function MatchupMatrix() {
                 }}
               >
                 <div className="flex items-center gap-2 mb-3">
-                  <img src={SIN_ARCHETYPE_ICONS[faction]} alt={faction} className="w-6 h-6" />
+                  <SinCrest sin={faction} className="w-6 h-6" />
                   <span
                     className="text-sm font-bold uppercase tracking-wider"
                     style={{ color: FACTION_COLORS[faction], fontFamily: "var(--font-heading)" }}
@@ -945,7 +937,7 @@ export default function MatchupMatrix() {
                   <div className="flex items-center justify-between">
                     <span className="text-white/40">Best vs</span>
                     <span className="flex items-center gap-1">
-                      <img src={SIN_ARCHETYPE_ICONS[best.opponent]} alt="" aria-hidden="true" className="w-3.5 h-3.5" />
+                      <SinCrest sin={best.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(134, 239, 172, 0.8)" }} className="font-mono">
                         {best.rate.toFixed(1)}%
                       </span>
@@ -954,7 +946,7 @@ export default function MatchupMatrix() {
                   <div className="flex items-center justify-between">
                     <span className="text-white/40">Worst vs</span>
                     <span className="flex items-center gap-1">
-                      <img src={SIN_ARCHETYPE_ICONS[worst.opponent]} alt="" aria-hidden="true" className="w-3.5 h-3.5" />
+                      <SinCrest sin={worst.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(252, 165, 165, 0.8)" }} className="font-mono">
                         {worst.rate.toFixed(1)}%
                       </span>

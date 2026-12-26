@@ -15,7 +15,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useMemo } from "react";
-import { ChevronDown, Lightbulb, AlertTriangle, TrendingUp, Zap, Target, Shield, Swords } from "lucide-react";
+import { ChevronDown, Lightbulb, AlertTriangle, TrendingUp, Zap, Target, Shield, Swords } from "@/components/icons";
 import type { PlayerState, SinType } from "@shared/gameTypes";
 import { CARD_MAP } from "@shared/cardData";
 import { PASSIVE_INFO, MAX_ROUNDS } from "@shared/gameTypes";

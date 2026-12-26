@@ -24,8 +24,10 @@ import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks, leadEffect } from "@/lib/compound";
 import { EFFECT_META } from "@/lib/effectMeta";
 import { describePlay, hubrisCasters, orderPlays, tallyRows, type PlayStory } from "@/lib/riteFlow";
-import CompoundBars, { toneColor } from "./CompoundBars";
-import { NOTE_COLOR, type RiteNote } from "@/lib/riteView";
+import CompoundBars from "./CompoundBars";
+import EffectRune from "./EffectRune";
+import { effectRune, orderedEffects } from "@/lib/cardText";
+import type { RiteNote } from "@/lib/riteView";
 
 interface RiteStageProps {
   /** reveal = cards are landing; tally = the rite's cost. */
@@ -271,6 +273,13 @@ const RiteStage = memo(function RiteStage({
                         {current.story.targetLabel}
                       </b>
                     </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3" data-reveal-runes>
+                      {orderedEffects(current.story.card).slice(0, 3).map((e, i) => (
+                        <EffectRune key={i} sin={current.story.card.sin} size={i === 0 ? "lg" : "sm"} live={i === 0 && landed}>
+                          {effectRune(i === 0 && hubris.has(current.play.playerId) ? { ...e, baseValue: withHubris(e.baseValue) } : e, current.story.card.compoundPattern)}
+                        </EffectRune>
+                      ))}
+                    </div>
                     <RevealBars story={current.story} round={round} landed={landed} amplified={hubris.has(current.play.playerId)} />
                   </div>
                 </motion.div>
@@ -330,8 +339,9 @@ const RiteStage = memo(function RiteStage({
             <ul className="flex-1 min-h-0 flex flex-col flex-wrap content-start gap-y-0.5 overflow-hidden w-[calc(100%-24px)] max-w-[496px] mx-auto mb-2" data-rite-notes>
               {tip && <li className="w-full text-[13px] leading-snug text-amber-100/75 pb-1">{tip}</li>}
               {lines.map((note) => (
-                <li key={note.id} className="w-full text-[13px] leading-snug" style={{ color: NOTE_COLOR[note.tone], opacity: note.mine ? 1 : 0.8 }}>
-                  {note.text}
+                <li key={note.id} className="w-full flex items-center gap-2.5 h-[22px]" title={note.text}>
+                  <EffectRune sin={note.sin} live={note.mine} className="shrink-0">{note.rune}</EffectRune>
+                  <span className="min-w-0 truncate text-[14px] text-foreground/75">{note.who}</span>
                 </li>
               ))}
             </ul>
@@ -377,9 +387,6 @@ function RevealBars({ story, round, landed, amplified }: { story: PlayStory; rou
   const labels = ticks.map((_, i) => (i === 0 ? "now" : i === 1 ? "end" : `r${round + i - 1}`));
   return (
     <div className="mt-2 flex items-end gap-3">
-      <span className="text-[11px] font-black uppercase tracking-[0.12em] pb-[15px]" style={{ fontFamily: "var(--font-heading)", color: toneColor(meta.tone) }}>
-        {meta.name}
-      </span>
       <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} live={landed} size="md" height={36} colWidth={36} barWidth={28} lit={landed ? 2 : 0} />
       {amplified && (
         <span

@@ -9,7 +9,7 @@
 
 import { memo, useState } from "react";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import type { CardDefinition } from "@shared/gameTypes";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
@@ -27,7 +27,7 @@ interface MobileCardZoomProps {
   /** Add to / remove from the selection. */
   onToggle: () => void;
   onClose: () => void;
-  /** The card can be given to the void (once per rite, while picking). */
+  /** The card can be sacrificed (once per rite, while picking). */
   canOffer?: boolean;
   /** This card is the one already offered this rite. */
   isOffered?: boolean;
@@ -178,15 +178,15 @@ export const MobileCardZoom = memo(function MobileCardZoom({
                   color: "oklch(0.75 0.16 300)",
                 }}
                 data-card-offer
-                title="Give this card to the void. Once per rite."
+                title="Give this card up for a boost. Once per rite."
               >
-                {isOffered ? "Change" : "Offer"}
+                {isOffered ? "Change" : "Sacrifice"}
               </button>
             )}
           </div>
           {canOffer && onOffer && !isSelected && (
-            <p className="text-[11px] text-center text-foreground/40">
-              Offer gives the card to the void for good: for corruption, to cut a curse on you, or to feed one of yours. Once per rite.
+            <p className="text-[13px] leading-snug text-center text-foreground/60">
+              Sacrifice: give this card up to get corruption, halve a curse on you, or extend one of yours.
             </p>
           )}
         </div>

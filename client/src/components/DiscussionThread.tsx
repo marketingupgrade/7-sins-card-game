@@ -15,6 +15,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { API_BASE } from "@/lib/platform";
 import { motion, AnimatePresence } from "framer-motion";
+import Icon from "@/components/Icon";
 
 /* ─── Types ────────────────────────────────────────────────── */
 interface CommentData {
@@ -245,9 +246,7 @@ function Comment({
             onClick={() => onUpvote(comment.id)}
             className="flex items-center gap-1 text-[11px] text-white/30 hover:text-amber-400/70 transition-colors"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 4l-8 8h5v8h6v-8h5z" />
-            </svg>
+            <Icon name="back" size={14} turn={90} />
             <span>{comment.upvotes > 0 ? comment.upvotes : ""}</span>
           </button>
 
@@ -256,9 +255,7 @@ function Comment({
               onClick={() => onReply(comment.id)}
               className="flex items-center gap-1 text-[11px] text-white/30 hover:text-amber-400/70 transition-colors"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 10l7-7v4c11 0 11 9 11 9s-2-5-11-5v4z" />
-              </svg>
+              <Icon name="back" size={14} />
               Reply
             </button>
           )}
@@ -268,9 +265,7 @@ function Comment({
               onClick={() => onDelete(comment.id)}
               className="flex items-center gap-1 text-[11px] text-white/30 hover:text-red-400/70 transition-colors ml-auto"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
-              </svg>
+              <Icon name="close" size={14} />
               Delete
             </button>
           )}
@@ -463,9 +458,7 @@ export default function DiscussionThread({
       {!isLoading && !error && comments.length === 0 && (
         <div className="text-center py-10">
           <div className="text-white/10 text-4xl mb-3">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mx-auto opacity-30">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-            </svg>
+            <Icon name="community" size={44} className="mx-auto opacity-30" />
           </div>
           <p className="text-white/20 text-sm" style={{ fontFamily: "var(--font-body)" }}>
             No comments yet. Be the first to share your analysis.

@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import Icon from "@/components/Icon";
 
 /* Lazy-load the discussion thread to keep initial bundle lean */
 const DiscussionThread = lazy(() => import("@/components/DiscussionThread"));
@@ -293,9 +294,7 @@ export default function BalanceAnalysis() {
             className="inline-flex items-center gap-2 text-white/30 hover:text-amber-200/60 text-xs tracking-widest uppercase mb-8 transition-colors"
             style={{ fontFamily: "var(--font-heading)" }}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <Icon name="back" size={16} />
             Back to Cathedral
           </Link>
 

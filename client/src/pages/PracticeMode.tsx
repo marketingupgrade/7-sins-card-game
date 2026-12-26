@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import { useLocation } from "wouter";
 import { usePlayerId } from "@/hooks/usePlayerId";
-import { GraduationCap, ChevronRight } from "lucide-react";
+import { GraduationCap, ChevronRight } from "@/components/icons";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { PASSIVE_INFO } from "@shared/gameTypes";
@@ -20,6 +20,7 @@ import EmberField from "@/components/EmberField";
 import RiteIntro from "@/components/RiteIntro";
 import { isIntroSeen, markIntroSeen } from "@/lib/guideStore";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SinCrest } from "@/components/SinCrest";
 
 // Dynamic imports for game engine (same pattern as Home.tsx)
 const lazyGameEngine = () => import("@/lib/gameEngine");
@@ -227,7 +228,7 @@ export default function PracticeMode() {
                       {/* Info */}
                       <div className="p-3">
                         <div className="flex items-center gap-2 mb-1">
-                          <img src={SIN_ARCHETYPE_ICONS[item.sin]} alt="" aria-hidden="true" className="w-4 h-4" />
+                          <SinCrest sin={item.sin} className="w-4 h-4" />
                           <span
                             className="text-sm font-bold tracking-wider"
                             style={{ fontFamily: "var(--font-heading)", color }}

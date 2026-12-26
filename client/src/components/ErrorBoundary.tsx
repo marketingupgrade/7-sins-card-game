@@ -4,7 +4,7 @@
  */
 
 import { cn } from "@/lib/utils";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/components/icons";
 import { Component, ReactNode } from "react";
 
 interface Props {

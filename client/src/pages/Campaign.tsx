@@ -14,14 +14,13 @@
 
 import { motion } from "framer-motion";
 import "@/lib/reducedMotion";
-import { ChevronRight, Lock, Sparkles, Swords } from "lucide-react";
+import { ChevronRight, Lock, Sparkles, Swords } from "@/components/icons";
 import { useMemo } from "react";
 import { useLocation } from "wouter";
 
 import EmberField from "@/components/EmberField";
 import { useCampaignProgress } from "@/hooks/useCampaignProgress";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import {
   CAMPAIGN_MISSIONS,
   getMissionDifficulty,
@@ -30,6 +29,8 @@ import {
   type CampaignMission,
 } from "@shared/campaignData";
 import type { SinType } from "@shared/gameTypes";
+import { SinCrest } from "@/components/SinCrest";
+import Icon from "@/components/Icon";
 
 const SIN_ORDER: SinType[] = [
   "wrath",
@@ -156,12 +157,7 @@ export default function Campaign() {
                 className="rounded-xl border border-white/5 bg-black/20 p-3 backdrop-blur-sm"
               >
                 <div className="flex items-center gap-2 mb-3 px-1">
-                  <img
-                    src={SIN_ARCHETYPE_ICONS[sin]}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-5 h-5 object-contain opacity-80"
-                  />
+                  <SinCrest sin={sin} className="w-5 h-5" />
                   <h2
                     className="font-[Cinzel] text-base tracking-wide"
                     style={{ color: sinColor }}
@@ -280,8 +276,9 @@ function DifficultyChip({ mission }: { mission: CampaignMission }) {
       title={`${label} — ${stars}/5`}
     >
       <span aria-hidden="true" className="text-[8px] tracking-tighter" style={{ color: accent }}>
-        {"★".repeat(stars)}
-        <span className="opacity-30">{"★".repeat(5 - stars)}</span>
+        {[1, 2, 3, 4, 5].map((n) => (
+                <Icon key={n} name="skull" size={12} className={`inline-block ${n > stars ? "opacity-25" : ""}`} />
+              ))}
       </span>
       <span
         className="text-[9px] tracking-[0.15em]"

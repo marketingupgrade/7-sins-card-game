@@ -7,10 +7,10 @@
  */
 import { motion, AnimatePresence } from "framer-motion";
 import { memo, useState, type ReactNode } from "react";
-import { ICON_URLS } from "@/lib/assetUrls";
 import type { EffectType, ActiveEffect, PlayerState, CompoundPattern } from "@shared/gameTypes";
 import { getCompoundTickValue } from "@shared/gameTypes";
 import { CARD_MAP } from "@shared/cardData";
+import Icon, { type IconName } from "@/components/Icon";
 
 interface MobileAfflictionSheetProps {
   player: PlayerState;
@@ -26,18 +26,17 @@ interface EffectColumn {
   type: EffectType;
   label: string;
   color: string;
-  icon: string;
   sign: "+" | "-";
 }
 
 const EFFECT_COLUMNS: EffectColumn[] = [
-  { type: "damage", label: "DMG", color: "oklch(0.65 0.22 25)", icon: ICON_URLS.damage_wrath, sign: "-" },
-  { type: "self_damage", label: "SELF", color: "oklch(0.55 0.15 350)", icon: ICON_URLS.damage_wrath, sign: "-" },
-  { type: "heal_steal", label: "H.STEAL", color: "oklch(0.60 0.22 350)", icon: ICON_URLS.heal_generic, sign: "-" },
-  { type: "energy_steal", label: "E.STEAL", color: "oklch(0.50 0.15 310)", icon: ICON_URLS.energy_generic, sign: "-" },
-  { type: "heal_gain", label: "HEAL", color: "oklch(0.60 0.18 155)", icon: ICON_URLS.heal_generic, sign: "+" },
-  { type: "shield_gain", label: "SHIELD", color: "oklch(0.65 0.15 200)", icon: ICON_URLS.shield_generic, sign: "+" },
-  { type: "energy_gain", label: "E.GAIN", color: "oklch(0.65 0.18 85)", icon: ICON_URLS.energy_generic, sign: "+" },
+  { type: "damage", label: "DMG", color: "oklch(0.65 0.22 25)", sign: "-" },
+  { type: "self_damage", label: "SELF", color: "oklch(0.55 0.15 350)", sign: "-" },
+  { type: "heal_steal", label: "H.STEAL", color: "oklch(0.60 0.22 350)", sign: "-" },
+  { type: "energy_steal", label: "E.STEAL", color: "oklch(0.50 0.15 310)", sign: "-" },
+  { type: "heal_gain", label: "HEAL", color: "oklch(0.60 0.18 155)", sign: "+" },
+  { type: "shield_gain", label: "SHIELD", color: "oklch(0.65 0.15 200)", sign: "+" },
+  { type: "energy_gain", label: "E.GAIN", color: "oklch(0.65 0.18 85)", sign: "+" },
 ];
 
 export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
@@ -81,7 +80,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
         {children}
         {!children && activeColumns.slice(0, 4).map((col) => (
           <div key={col.type} className="flex items-center gap-0.5" title={`${col.label}: ${col.sign}${totals[col.type]}`}>
-            <img src={col.icon} alt={col.label} className="w-3.5 h-3.5 object-contain opacity-80" />
+            <Icon name={col.type as IconName} className="w-3.5 h-3.5" style={{ color: col.color }} />
             <span className="text-[11px] font-black" style={{ fontFamily: "var(--font-heading)", color: col.color }}>
               {col.sign}{totals[col.type]}
             </span>
@@ -125,7 +124,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
 
               {/* Header */}
               <div className="px-4 pb-2 flex items-center gap-2">
-                <img src={ICON_URLS.buff_generic} alt="" aria-hidden="true" className="w-5 h-5 object-contain opacity-70" />
+                <Icon name="corruption" className="w-5 h-5" />
                 <span className="text-sm font-bold text-candle/90 uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
                   {player.username} — Active Afflictions
                 </span>
@@ -137,7 +136,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
                   const effects = activeEffects.filter((e) => e.effectType === col.type);
                   return (
                     <div key={col.type} className="flex items-center gap-3 py-2 border-b border-foreground/5">
-                      <img src={col.icon} alt={col.label} className="w-6 h-6 object-contain" />
+                      <Icon name={col.type as IconName} className="w-6 h-6" style={{ color: col.color }} />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold uppercase" style={{ fontFamily: "var(--font-heading)", color: col.color }}>

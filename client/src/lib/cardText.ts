@@ -102,3 +102,27 @@ export const EFFECT_UNIT: Record<EffectType, string> = {
   draw_boost: "cards drawn",
   draw_reduction: "discarded",
 };
+
+/** The effect as a label: what it does and how much, in two or three words. */
+export function effectRune(effect: CardEffect, pattern: CompoundPattern): string {
+  const n = effectTotal(effect, pattern);
+  switch (effect.type) {
+    case "damage": return `${n} damage`;
+    case "self_damage": return `Costs ${n} HP`;
+    case "heal_gain": return `Heal ${n}`;
+    case "heal_steal": return `Steal ${n} HP`;
+    case "shield_gain": return `Ward ${n}`;
+    case "shield_steal": return `Steal ${n} ward`;
+    case "energy_gain":
+    case "energy_regen": return `Gain ${n} corruption`;
+    case "energy_steal": return `Steal ${n} corruption`;
+    case "heal_block": return "No healing";
+    case "shield_block": return "No ward";
+    case "energy_block": return "No corruption";
+    case "affliction_amplify": return "Worsen a curse";
+    case "affliction_transfer": return "Pass on a curse";
+    case "discard_burn": return `Destroy ${n} card${s(n)}`;
+    case "draw_boost": return `Draw ${n} more`;
+    case "draw_reduction": return `Discard ${n}`;
+  }
+}

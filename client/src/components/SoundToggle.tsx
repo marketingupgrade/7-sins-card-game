@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX } from "@/components/icons";
 import { soundEngine } from "@/lib/soundEngine";
 
 export function SoundToggle() {

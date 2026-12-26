@@ -6,7 +6,7 @@
 import { getCardById } from "./cardData";
 import { MAX_ENERGY, getCompoundTickValue, type CardDefinition } from "./gameTypes";
 import { curseFromRow, curseRemaining, severSaves, severTarget, stokeAdds, stokeTarget, type OfferingChoice, type OfferingMode } from "./offering";
-import { DEBT_LIMIT, VOW_LONG_BURN_RITES, canPact, isMarkerRow, seatExtrasFromRows, type SeatExtras, type VowId } from "./riteRules";
+import { DEBT_LIMIT, VOW_LONG_BURN_RITES, allianceStack, canPact, isMarkerRow, ritesAllied, seatExtrasFromRows, type SeatExtras, type VowId } from "./riteRules";
 import { fuelFor, openVowChoices } from "./riteEngine";
 
 export type BotTemper = "aggressive" | "defensive" | "opportunistic" | "balanced";
@@ -55,6 +55,8 @@ const VOW_TASTE: Record<BotTemper, VowId[]> = {
 };
 
 const BETRAY_CHANCE: Record<BotTemper, number> = { aggressive: 0.6, opportunistic: 0.5, balanced: 0.25, defensive: 0.1 };
+/** One rite before the end a phantom strikes this much less often: enough that nobody can count on the last rite. */
+const EARLY_STAB = 0.35;
 
 export interface BotRitePlan {
   /** A vow to swear before sealing. */
@@ -64,9 +66,9 @@ export interface BotRitePlan {
   fuel: number;
   /** player_id to offer or accept a pact with. */
   pactWith: string | null;
-  /** player_id of a pact partner the bot will not aim at. */
+  /** player_id of an ally the bot will not aim at. */
   spare: string | null;
-  /** player_id of a pact partner the bot turns on this rite. */
+  /** player_id of an ally the bot backstabs this rite. */
   betray: string | null;
   /** A card to play on credit, sealed before anything else. */
   borrowFor: string | null;
@@ -148,8 +150,15 @@ export function planBotRite(args: {
     const partner = alive.find((p) => p.id === mine.pact!.partnerId);
     if (partner) {
       const lastRite = round >= mine.pact.untilRound;
+      const held = ritesAllied(mine.pact, round);
+      const lethal = held > 0 && allianceStack(held) >= partner.current_hp;
       const tempting = partner.id === hpLeader.id || partner.current_hp / Math.max(1, partner.max_hp ?? 1) < 0.3;
-      if (lastRite && tempting && rivals.length >= 2 && random() < BETRAY_CHANCE[temper]) plan.betray = partner.player_id;
+      const nerve = lethal ? Math.max(0.6, BETRAY_CHANCE[temper])
+        : !tempting ? 0
+        : lastRite ? BETRAY_CHANCE[temper]
+        : round === mine.pact.untilRound - 1 ? BETRAY_CHANCE[temper] * EARLY_STAB
+        : 0;
+      if (nerve > 0 && rivals.length >= 2 && random() < nerve) plan.betray = partner.player_id;
       else if (rivals.length >= 2) plan.spare = partner.player_id;
     }
   } else if (!mine.oathbreaker && alive.length > 2) {
