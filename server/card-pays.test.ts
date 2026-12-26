@@ -53,6 +53,7 @@ describe("a played card is paid for", () => {
   });
 
   it("life stolen is not lost when the same card also heals", async () => {
+    await newGame(["greed", "greed"]); // no passive that changes these numbers
     const card = ALL_CARDS.find(only("draw_boost"))!; // borrowed for the test, put back below
     const before = card.effects;
     card.effects = [
