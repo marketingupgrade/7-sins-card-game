@@ -451,7 +451,7 @@ export default function BalanceAnalysis() {
           <div className="prose-gothic">
             <p>
               {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}. For each table we let the Scales weigh the decks exactly as in a real game,
-              and then played 100,000 new games with the HP that came out. The players pick their best cards for the corruption they have,
+              and then played 100,000 to 300,000 new games with the HP that came out. The players pick their best cards for the corruption they have,
               borrow, sacrifice, swear vows and ally. Some of them backstab. They learned what is worth playing from millions of games against each other.
             </p>
             <p>

@@ -3,7 +3,7 @@
  * `hands` are the threads that play; without any, the games are played right here with a breath in between.
  */
 import { startingHp } from "./scales";
-import { WEIGH_GAMES, weigh, type PlayGames } from "./weigh";
+import { LAST_LOOKS, weigh, type PlayGames } from "./weigh";
 import { GAMES_PER_CALL, WeighTable, canWeigh, type TableSeat } from "./weighTable";
 
 /** Something that plays games at one table: a worker in the browser, or this thread. */
@@ -52,7 +52,7 @@ export async function weighDecks(seats: readonly TableSeat[], open: () => Promis
   try {
     const pace = { perMs: 0 };
     const play = shareOut(await open(), pace);
-    const affordable = () => Math.min(1, Math.max(0.15, (pace.perMs * LONG_LOOK_MS) / WEIGH_GAMES[seats.length][1]));
+    const affordable = () => Math.min(1, Math.max(0.15, (pace.perMs * LONG_LOOK_MS) / LAST_LOOKS[seats.length][LAST_LOOKS[seats.length].length - 1][0]));
     return await weigh(seats.length, play, guess, affordable);
   } catch (e) {
     console.warn("[scales] could not weigh the decks, using the averages:", e instanceof Error ? e.message : e);

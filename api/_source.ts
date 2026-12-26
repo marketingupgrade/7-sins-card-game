@@ -42,7 +42,7 @@ app.use((_req, res, next) => {
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://*.umami.is",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://*.umami.is",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://xqotfmrlhqiayiyjijpl.supabase.co https://*.supabase.co",
       "font-src 'self' https://xqotfmrlhqiayiyjijpl.supabase.co",

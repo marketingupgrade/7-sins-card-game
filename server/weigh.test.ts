@@ -15,7 +15,7 @@ vi.mock("./chronicleEngine", () => ({
 
 import { lockInCards, swearVow } from "./gameEngine";
 import { DEBT_MARK, OATHBREAKER_MARK, PACT_MARK, PACT_OFFER_MARK, VOW_MARK, isMarkerRow, type VowId } from "../shared/riteRules";
-import { evenHp, fitOdds, weigh, wholeHp } from "../shared/weigh";
+import { evenHp, fairHp, fitOdds, weigh, wholeHp } from "../shared/weigh";
 import { WEIGH_CARDS, WEIGH_EFFECTS, WEIGH_SINS, WeighTable, canWeigh, type TableSeat } from "../shared/weighTable";
 
 const VOWS: VowId[] = ["kindling", "clean_cut", "long_burn", "forgiven", "hoard", "iron", "malice"];
@@ -163,13 +163,18 @@ describe("the weighing", () => {
       const chance = 1 / (1 + Math.exp(-(0.9 + 0.01 * (hp[0] - hp[1]))));
       s.set([random() < chance ? 0 : 1, ...hp], g * 3);
     }
-    const [a, b] = evenHp([333, 333], fitOdds([s], [333, 333], 0.009));
+    const [a, b] = evenHp([333, 333], fitOdds([s], [333, 333], [0.009, 0.009]));
     expect(a + b).toBeCloseTo(666, 5);
     expect(Math.abs(a - 288)).toBeLessThan(4);
   });
 
   it("hands out whole HP that add up", () => {
     expect(wholeHp([300.4, 340.4, 358.2])).toEqual([301, 340, 358]);
+  });
+
+  it("rounds by what a hit point is worth", () => {
+    // One HP counts three times as much for the first: rounding them down by 0.4 is made up by 1.2 less for the other.
+    expect(fairHp([97.4, 568.6], [0.03, 0.01])).toEqual([97, 567]);
   });
 
   it("knows which decks it can weigh", () => {
@@ -188,6 +193,6 @@ describe("the weighing", () => {
     for (const s of await fresh(hp, 100000, 0)) for (let o = 0; o < s.length; o += 3) wins[s[o]]++;
     // 50.99% at most, and the check itself is off by up to half a point.
     expect(Math.max(...wins) / (wins[0] + wins[1])).toBeLessThan(0.5149);
-    expect(hp[0] + hp[1]).toBe(666);
+    expect(Math.abs(hp[0] + hp[1] - 666)).toBeLessThan(8);
   }, 60_000);
 });
