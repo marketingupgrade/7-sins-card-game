@@ -524,6 +524,11 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     await sb.from("game_players")
       .update({ hand: newHand, discard_pile: discard, current_energy: newEnergy })
       .eq("id", freshPlayer.id);
+    // The effects below read this row: it has to show the card gone and paid for,
+    // or a draw would put the card back in hand and corruption gained would refund its cost.
+    freshPlayer.hand = newHand;
+    freshPlayer.discard_pile = discard;
+    freshPlayer.current_energy = newEnergy;
 
     const effectDescriptions: string[] = [];
 
@@ -540,7 +545,7 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
         // Vow of Malice and a betrayal raise damage on a rival.
         const baseValue = revealBase(reveal, cardBase, effect.type, play.playerId, target.player_id);
         const firstTickValue = getCompoundTickValue(baseValue, card.compoundPattern, 0);
-        await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id);
+        await applyInstantEffect(effect.type, firstTickValue, target, gameId, freshPlayer.player_id, freshPlayer);
 
         // ENVY JEALOUSY (v5): When dealing damage, amplify target's worst affliction by 10.6%
         if (sin === "envy" && effect.type === "damage" && target.player_id !== play.playerId) {
@@ -846,7 +851,9 @@ async function applyInstantEffect(
   value: number,
   target: any,
   gameId?: string,
-  sourcePlayerId?: string
+  sourcePlayerId?: string,
+  /** The row the caller holds for the caster: kept in step, so the next effect on themselves builds on it. */
+  caster?: any
 ): Promise<void> {
   const sb = getServerSupabase();
   const roundedValue = Math.round(value);
@@ -905,6 +912,7 @@ async function applyInstantEffect(
               await sb.from("game_players")
                 .update({ current_hp: newAttackerHp, is_alive: attackerAlive })
                 .eq("id", attacker.id);
+              if (caster?.id === attacker.id) Object.assign(caster, { current_hp: newAttackerHp, is_alive: attackerAlive });
             }
           }
         }
@@ -935,6 +943,7 @@ async function applyInstantEffect(
         if (sourcePlayer) {
           const newSourceHp = Math.min(sourcePlayer.max_hp ?? STARTING_HP, sourcePlayer.current_hp + stolen);
           await sb.from("game_players").update({ current_hp: newSourceHp }).eq("id", sourcePlayer.id);
+          if (caster?.id === sourcePlayer.id) caster.current_hp = newSourceHp;
         }
       }
       break;
@@ -1015,6 +1024,7 @@ async function applyInstantEffect(
         if (sourcePlayer) {
           const newEnergy = Math.min((sourcePlayer.current_energy ?? 0) + drained, MAX_ENERGY);
           await sb.from("game_players").update({ current_energy: newEnergy }).eq("id", sourcePlayer.id);
+          if (caster?.id === sourcePlayer.id) caster.current_energy = newEnergy;
         }
       }
       break;
@@ -1081,6 +1091,7 @@ async function applyInstantEffect(
             const energyGain = Math.round(burnCount * GLUTTONY_DEVOURER_ENERGY);
             const newEnergy = Math.min((sourcePlayer.current_energy ?? 0) + energyGain, MAX_ENERGY);
             await sb.from("game_players").update({ current_energy: newEnergy }).eq("id", sourcePlayer.id);
+          if (caster?.id === sourcePlayer.id) caster.current_energy = newEnergy;
           }
         }
       }
