@@ -20,6 +20,22 @@ import CompoundBars from "./CompoundBars";
 import EffectRune, { runeOf } from "./EffectRune";
 import Icon from "./Icon";
 
+/** Average width of a letter in the label's typeface, in ems. */
+const LABEL_EM = 0.69;
+
+/** The label on one line if it stays readable, else on two. Never cut. */
+function fitLabel(text: string, room: number): { lines: string[]; size: number } {
+  const sizeFor = (chars: number) => room / (chars * LABEL_EM);
+  if (sizeFor(text.length) >= 8) return { lines: [text], size: Math.min(12, sizeFor(text.length)) };
+  const words = text.split(" ");
+  let best = [text];
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    if (Math.max(...lines.map((l) => l.length)) < Math.max(...best.map((l) => l.length))) best = lines;
+  }
+  return { lines: best, size: Math.min(10.5, sizeFor(Math.max(...best.map((l) => l.length)))) };
+}
+
 interface MobileCardThumbnailProps {
   card: CardDefinition;
   isPlayable: boolean;
@@ -46,6 +62,8 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
   const artUrl = (artFailed ? undefined : CARD_ART_URLS[card.id]) ?? FACTION_PORTRAITS[card.sin];
   const lead = leadEffect(card);
   const ticks = lead ? effectTicks(lead, card.compoundPattern) : [];
+  const label = lead ? fitLabel(effectRune(lead, card.compoundPattern), width - 6) : null;
+  const longestWord = Math.max(...card.name.split(/[\s-]/).map((w) => w.length));
   // The picture gives way first; the name and the bars keep their room.
   const barHeight = height >= 150 ? 38 : height >= 136 ? 32 : 24;
   const artHeight = height - barHeight - 74;
@@ -107,21 +125,23 @@ export const MobileCardThumbnail = memo(function MobileCardThumbnail({
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col px-1 pb-1">
-        <h4 className="h-[27px] text-[13px] font-bold text-foreground leading-[12.5px] line-clamp-2 text-center" style={{ fontFamily: "var(--font-body)", letterSpacing: "-0.01em" }}>
+        <h4 className="h-[27px] font-bold text-foreground leading-[12.5px] line-clamp-2 text-center" style={{ fontFamily: "var(--font-body)", letterSpacing: "-0.01em", fontSize: Math.min(13, (width - 10) / (longestWord * 0.5)) }}>
           {card.name}
         </h4>
-        {lead && (
+        {lead && label && (
           <>
-            <EffectRune sin={card.sin} live={isSelected} className="self-center h-[14px]" style={{ fontSize: Math.min(12, width / 6.6) }}>
-              {effectRune(lead, card.compoundPattern)}
-            </EffectRune>
+            {label.lines.map((line) => (
+              <EffectRune key={line} sin={card.sin} live={isSelected} className={`self-center ${label.lines.length > 1 ? "h-[11px]" : "h-[14px]"}`} style={{ fontSize: label.size }}>
+                {line}
+              </EffectRune>
+            ))}
             <CompoundBars
               values={ticks}
               tone={EFFECT_META[lead.type].tone}
               sin={card.sin}
               size="sm"
               live={isSelected}
-              height={barHeight}
+              height={label.lines.length > 1 ? barHeight - 8 : barHeight}
               fit={width - 12}
               colWidth={24}
               barWidth={18}
