@@ -1,6 +1,6 @@
 /**
  * Where you sit must not matter. Seats used to break ties, and whoever created
- * the room won 20% at a table of four phantoms while the last seat won 32%.
+ * the room won 21% at a table of four skilled players while the last seat won 29%.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemorySupabase } from "./testing/memorySupabase";

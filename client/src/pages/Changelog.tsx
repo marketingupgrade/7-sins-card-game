@@ -98,11 +98,19 @@ const CHANGELOG: PatchNote[] = [
       { category: "balance", text: "Envy: Jealousy doubles the worst curse, was +48%. Its damage and thefts are about 10% higher.", factions: ["Envy"] },
       { category: "balance", text: "Sloth: Endurance does 2.5 damage to every rival per corruption held, was 1.", factions: ["Sloth"] },
       { category: "balance", text: "Greed and Pride cards that gain corruption do so for at most two ticks.", factions: ["Greed", "Pride"] },
-      { category: "breaking", text: "Your seat no longer matters. Ties were settled seat by seat, so at a table of four equals the first seat won 20% and the last 32%. Now the player with the least HP goes first, and exact ties go by a new draw every rite." },
-      { category: "breaking", text: "If everyone would fall in the same rite, the one with the most HP is left standing. It used to be the last seat." },
-      { category: "fix", text: "A rival killed by Sloth's Endurance ends the game at once, and frees their ally. Both used to take one more rite." },
       { category: "feature", text: "The Balance and Matchup pages show measured win rates, including where the game is still uneven: duels." },
       { category: "fix", text: "The bars that predict the coming rites count a joint strike, vengeance, the knife and parting in peace." },
+    ],
+  },
+  {
+    version: "8.0.1",
+    date: "December 2026",
+    title: "Every Seat Is Equal",
+    summary: "Where you sat used to decide who won ties. It no longer does.",
+    changes: [
+      { category: "breaking", text: "Your seat no longer matters. Ties were settled seat by seat, so among four skilled players the first seat won 21% and the last 29%. Now the player with the least HP goes first, and exact ties go by a new draw every rite." },
+      { category: "breaking", text: "If everyone would fall in the same rite, the one with the most HP is left standing. It used to be the last seat." },
+      { category: "fix", text: "A rival killed by Sloth's Endurance ends the game at once, and frees their ally. Both used to take one more rite." },
     ],
   },
   {
