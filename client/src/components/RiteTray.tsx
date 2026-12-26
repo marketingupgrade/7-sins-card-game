@@ -83,7 +83,7 @@ function Extra({ sin, icon, lit, onClick, onClear, title, rune, name }: {
           <Icon name={icon} size={16} style={{ color: core }} />
           <span className="truncate">{title}</span>
         </span>
-        <EffectRune sin={sin} live={lit} style={{ fontSize: "clamp(10.5px, 3.25vw, 14px)" }}>{rune}</EffectRune>
+        <EffectRune sin={sin} live={lit} style={{ fontSize: "clamp(10px, 3vw, 14px)" }}>{rune}</EffectRune>
       </button>
       {onClear && (
         <button type="button" onClick={onClear} aria-label="Undo" title="Undo" className="relative shrink-0 w-8 -ml-1.5 flex items-center justify-center" style={{ color: core }} data-tray-clear={name}>
@@ -216,7 +216,7 @@ const RiteTray = memo(function RiteTray({
               icon="betrayal"
               sin={sin}
               lit
-              title={backstab ? "Knife drawn" : "Backstab"}
+              title={backstab ? "Drawn" : "Backstab"}
               rune={`${ally.stack} damage`}
               onClick={() => onBackstab(!backstab)}
               onClear={backstab ? () => onBackstab(false) : undefined}

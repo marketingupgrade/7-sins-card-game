@@ -1342,7 +1342,7 @@ function ChapterMechanic() {
 function TrustFace({ sin, name }: { sin: SinType; name: string }) {
   return (
     <div className="flex flex-col items-center shrink-0">
-      <img src={FACTION_PORTRAITS[sin]} alt="" loading="lazy" className="w-20 h-20 sm:w-32 sm:h-32 rounded-full object-cover" style={{ boxShadow: `0 0 0 2px ${SIN_PALETTE[sin].color}, 0 0 36px ${SIN_PALETTE[sin].color}66` }} />
+      <img src={FACTION_PORTRAITS[sin]} alt="" loading="lazy" className="w-14 h-14 min-[380px]:w-16 min-[380px]:h-16 sm:w-32 sm:h-32 rounded-full object-cover" style={{ boxShadow: `0 0 0 2px ${SIN_PALETTE[sin].color}, 0 0 36px ${SIN_PALETTE[sin].color}66` }} />
       <span className="mt-2 font-[Cinzel] text-sm text-zinc-300">{name}</span>
     </div>
   );
@@ -1360,9 +1360,13 @@ function ChapterTrust() {
         <p className="max-w-xl mx-auto text-base text-zinc-400 mb-7" style={{ fontFamily: "var(--font-body)" }}>
           Ally with a rival and you share one stack. It grows every rite you both hold. And either of you can take it, any time.
         </p>
-        <div className="flex items-center justify-center gap-4 sm:gap-12">
+        <div className="flex items-center justify-center gap-2 sm:gap-12">
           <TrustFace sin="envy" name="You" />
-          <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="envy" size="lg" height={92} colWidth={42} barWidth={32} />
+          {([["sm:hidden", 32, 26], ["hidden sm:block", 42, 32]] as const).map(([show, col, bar]) => (
+            <div key={show} className={show}>
+              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `rite ${i + 1}`)} sin="envy" size="lg" height={92} colWidth={col} barWidth={bar} />
+            </div>
+          ))}
           <TrustFace sin="greed" name="Your ally" />
         </div>
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">

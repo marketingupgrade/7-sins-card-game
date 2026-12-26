@@ -59,7 +59,7 @@ const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, clas
           data-mark="pact"
         >
           <Icon name="pact" size={13} />
-          {viewer && partner.id === viewer.id ? "Your ally" : partner.username.slice(0, 10)}
+          {viewer && partner.id === viewer.id ? "Ally" : partner.username.slice(0, 10)}
         </span>
       )}
       {offersViewer && (

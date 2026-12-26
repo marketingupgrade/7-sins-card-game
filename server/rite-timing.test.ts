@@ -28,8 +28,11 @@ describe("bots wait for the reveal", () => {
 describe("one reveal per rite", () => {
   const board = read("pages/GameBoard.tsx");
 
-  it("keys a reveal by the rite it was sealed in", () => {
-    expect(board).toContain("const key = `${round}#`");
+  it("keys a reveal by the game and the rite alone", () => {
+    // Not by the sealed plays: two sources can differ by a card, and the
+    // rite was then shown twice.
+    expect(board).toContain("const key = `${gameId}#${round}`;");
+    expect(board).toContain("claimReveal(round)");
   });
 
   it("reads the rite before awaiting the engine, which resolves the whole rite", () => {

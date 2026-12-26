@@ -270,7 +270,7 @@ export default function GameBoard() {
   // narrator only fires the dramatic quip the first time the card resolves.
   const announcedBossPlaysRef = useRef<Set<string>>(new Set());
 
-  // One reveal per set of sealed plays. Five paths can start a reveal (my
+  // One reveal per rite. Five paths can start a reveal (my
   // seal, a bot's seal, the timer, a pass, and this phase watcher), and the
   // game row often sits in round_end with the same locked_plays after the
   // player dismisses the prompt — which re-cached them and replayed the
@@ -287,20 +287,18 @@ export default function GameBoard() {
   const [revealRound, setRevealRound] = useState(1);
 
   const revealedPlaysRef = useRef<string[]>([]);
-  const claimReveal = useCallback((plays: LockedPlay[], round: number) => {
-    // The rite is part of the key: a rite where everyone abstains has no
-    // plays at all, and two of those must not look like the same reveal.
-    const key = `${round}#` + plays
-      .map(p => `${p.playerId}:${p.cardId ?? "pass"}:${p.targetPlayerId ?? ""}`)
-      .sort()
-      .join("|");
+  const claimReveal = useCallback((round: number) => {
+    // The rite alone is the key. The sealed plays used to be part of it, but
+    // when two fighters seal at once the row and the engine's own answer can
+    // differ by a card, and the same rite was shown twice.
+    const key = `${gameId}#${round}`;
     if (revealedPlaysRef.current.includes(key)) return false;
     revealedPlaysRef.current = [...revealedPlaysRef.current.slice(-4), key];
     return true;
-  }, []);
+  }, [gameId]);
 
 
-  // Start the reveal for a set of sealed plays (once per set). `players`
+  // Start the reveal for a set of sealed plays (once per rite). `players`
   // is the table as it stood when they were sealed.
   // `round` is the rite the plays were sealed in. Callers that await the
   // engine read it BEFORE the await: sealing resolves the whole rite, and by
@@ -308,7 +306,7 @@ export default function GameBoard() {
   const beginReveal = useCallback((plays: LockedPlay[], players: PlayerState[], round: number) => {
     // No plays is still a rite: everyone abstained, and what is already
     // compounding lands all the same. The stage goes straight to the tally.
-    if (players.length === 0 || !claimReveal(plays, round)) return false;
+    if (players.length === 0 || !claimReveal(round)) return false;
     setRevealRound(round);
     setCachedLockedPlays([...plays]);
     setPreResolutionPlayers([...players]);
@@ -1395,7 +1393,7 @@ export default function GameBoard() {
             const me = fighter!.id === myPlayer?.id;
             return (
               <div key={fighter!.id} data-tutorial={me ? "player-panel" : undefined} className={`shrink-0 ${me && !sideBySide ? "mt-auto" : ""}`}>
-                {me && <AllianceBand me={fighter!} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} className="mb-1.5" />}
+                {me && <AllianceBand me={fighter!} players={gameState.players} round={displayRound} onOpen={() => setTraySheet({ kind: "pact" })} dense={phoneSize === "s"} className={phoneSize === "s" ? "mb-1" : "mb-1.5"} />}
                 <MobilePlayerBar
                   player={shown(fighter!)}
                   spot={spotFor(fighter!)}

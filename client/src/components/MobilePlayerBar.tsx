@@ -198,7 +198,7 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
               {spot === "target" ? "Hit" : "Plays"}
             </span>
           ) : (
-            players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} />
+            players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} className="shrink-0" />
           )}
         </div>
         <div className="relative h-[18px] mt-px rounded-full overflow-hidden" style={{ background: "oklch(1 0 0 / 0.08)" }} role="img" aria-label={`${player.currentHp} of ${player.maxHp} HP`}>
