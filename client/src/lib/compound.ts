@@ -126,7 +126,7 @@ export function resolveEffectTargets(
 ): PlayerState[] {
   const alive = players.filter((p) => p.isAlive);
   const enemies = alive.filter((p) => p.id !== caster.id);
-  const byHp = [...enemies].sort((a, b) => a.currentHp - b.currentHp);
+  const byHp = [...enemies].sort((a, b) => a.currentHp - b.currentHp || (a.tieRank ?? 0) - (b.tieRank ?? 0));
   switch (effect.targetMode) {
     case "self":
       return [caster];

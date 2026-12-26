@@ -418,4 +418,27 @@ describe("the last sinner standing", () => {
     expect(game.status).toBe("finished");
     expect(game.winner_id).toBe(pid("a"));
   });
+
+  // Endurance strikes after the rite has closed. A death there used to be noticed a rite late.
+  it("wins the moment Endurance fells the last rival", async () => {
+    await newGame();
+    for (const s of ["c", "d"] as const) Object.assign(row(s), { is_alive: false, current_hp: 0 });
+    Object.assign(row("a"), { chosen_sin: "sloth", current_energy: 5 });
+    Object.assign(row("b"), { current_hp: 1, current_shield: 0 });
+    await rite();
+    expect(row("b").is_alive).toBe(false);
+    expect(mem.db.table("games")[0]).toMatchObject({ status: "finished", winner_id: pid("a") });
+  });
+
+  it("frees the ally of someone Endurance fells: no alliance with the dead", async () => {
+    await newGame();
+    await rite({ b: { cards: [], extras: { pactWith: pid("c") } }, c: { cards: [], extras: { pactWith: pid("b") } } });
+    expect(marker(PACT_MARK, "b")).toBeTruthy();
+    Object.assign(row("a"), { chosen_sin: "sloth", current_energy: 5 });
+    Object.assign(row("c"), { current_hp: 1, current_shield: 0 });
+    await rite();
+    expect(row("c").is_alive).toBe(false);
+    expect(marker(PACT_MARK, "b")).toBeUndefined();
+    await expect(lockInCards(GAME, pid("b"), [], { pactWith: pid("d") })).resolves.not.toThrow();
+  });
 });

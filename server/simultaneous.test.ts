@@ -70,7 +70,7 @@ describe("Resolution order sorting", () => {
       const hpB = playerHpMap[b.playerId] ?? 999;
       if (hpA !== hpB) return hpA - hpB;
 
-      // Tiebreak: lowest seat index
+      // Ties: the real rule is a draw, tested in turn-order.test.ts. Any fixed order will do here.
       const seatA = playerSeatMap[a.playerId] ?? 999;
       const seatB = playerSeatMap[b.playerId] ?? 999;
       if (seatA !== seatB) return seatA - seatB;
@@ -110,21 +110,6 @@ describe("Resolution order sorting", () => {
     expect(sorted[0].playerId).toBe("p2"); // 15 HP
     expect(sorted[1].playerId).toBe("p3"); // 30 HP
     expect(sorted[2].playerId).toBe("p1"); // 40 HP
-  });
-
-  it("should tiebreak by seat index when HP is equal", () => {
-    const plays: LockedPlay[] = [
-      { playerId: "p1", gamePlayerId: "gp1", cardId: "c1", skipQueue: false },
-      { playerId: "p2", gamePlayerId: "gp2", cardId: "c2", skipQueue: false },
-    ];
-    const sorted = sortLockedPlays(
-      plays,
-      { p1: 30, p2: 30 },
-      { p1: 2, p2: 0 },
-      { c1: 2, c2: 2 }
-    );
-    expect(sorted[0].playerId).toBe("p2"); // seat 0
-    expect(sorted[1].playerId).toBe("p1"); // seat 2
   });
 
   it("should sort by card cost within same player", () => {

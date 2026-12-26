@@ -7284,6 +7284,26 @@ var TITLE_FORMULAS = [
 init_cardData();
 import { createClient as createClient3 } from "@supabase/supabase-js";
 
+// shared/turnOrder.ts
+function tieRank(gameId, round, playerId) {
+  let h = 2166136261;
+  for (const ch of `${gameId}|${round}|${playerId}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ h >>> 16, 2246822507);
+  h = Math.imul(h ^ h >>> 13, 3266489909);
+  return (h ^ h >>> 16) >>> 0;
+}
+function inTurnOrder(rows, gameId, round) {
+  return [...rows].sort(
+    (a, b) => (a.current_hp ?? 0) - (b.current_hp ?? 0) || tieRank(gameId, round, a.player_id) - tieRank(gameId, round, b.player_id)
+  );
+}
+function inTickOrder(effects, playersInOrder) {
+  const place = new Map(playersInOrder.map((p, i) => [p.id, i]));
+  return [...effects].sort(
+    (a, b) => (place.get(a.target_player_id) ?? 99) - (place.get(b.target_player_id) ?? 99) || (a.applied_at_round ?? 0) - (b.applied_at_round ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+}
+
 // server/gameEngine.ts
 init_cardData();
 
@@ -7611,7 +7631,7 @@ async function openReveal(sb, gameId, round, players, lockedPlays) {
   const ids = players.map((p) => p.id);
   const alive = players.filter((p) => p.is_alive);
   let seats = seatExtrasFromRows(rows, ids);
-  const offerings = alive.map((p) => ({ p, o: sealedOfferingOf(p.locked_cards) })).filter((x) => !!x.o && (x.p.hand || []).includes(x.o.offerCardId)).sort((a, b) => offeringOrder(a.o.offer) - offeringOrder(b.o.offer) || a.p.seat_index - b.p.seat_index);
+  const offerings = alive.map((p) => ({ p, o: sealedOfferingOf(p.locked_cards) })).filter((x) => !!x.o && (x.p.hand || []).includes(x.o.offerCardId)).sort((a, b) => offeringOrder(a.o.offer) - offeringOrder(b.o.offer));
   for (const { p, o } of offerings) {
     const mine = seats[p.id];
     const all = curses(rows);
@@ -7817,7 +7837,7 @@ async function closeRite(sb, gameId, newRound) {
     sb.from("active_effects").select("*").eq("game_id", gameId)
   ]);
   const players = playerData || [];
-  const rows = (rowData || []).filter(isMarkerRow);
+  const rows = inTickOrder((rowData || []).filter(isMarkerRow), inTurnOrder(players, gameId, newRound));
   if (rows.length === 0) return;
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -7878,10 +7898,16 @@ async function closeRite(sb, gameId, newRound) {
 }
 async function beginRite(sb, gameId, draw) {
   const { data: rowData } = await sb.from("active_effects").select("*").eq("game_id", gameId);
-  const rows = (rowData || []).filter(isMarkerRow);
+  let rows = (rowData || []).filter(isMarkerRow);
   if (rows.length === 0) return;
   const { data: playerData } = await sb.from("game_players").select("*").eq("game_id", gameId);
   const players = (playerData || []).filter((p) => p.is_alive);
+  const living = new Set(players.map((p) => p.id));
+  const stale = rows.filter(
+    (r) => r.card_id === PACT_MARK && (players.length <= 2 || !living.has(r.target_player_id) || !living.has(r.source_player_id))
+  );
+  for (const r of stale) await sb.from("active_effects").delete().eq("id", r.id);
+  rows = rows.filter((r) => !stale.includes(r));
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   for (const p of players) {
     const seat = seats[p.id];
@@ -7934,8 +7960,9 @@ async function resolveLockedPlays(gameId) {
   const sb = getServerSupabase();
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
   if (!game) return [];
-  const { data: allPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
-  if (!allPlayers) return [];
+  const { data: seated } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
+  if (!seated) return [];
+  const allPlayers = inTurnOrder(seated, gameId, game.current_round);
   const merged = Array.isArray(game.locked_plays) ? game.locked_plays : [];
   const lockedPlays = sealedPlays(allPlayers, merged);
   if (lockedPlays.length !== merged.length) {
@@ -7949,9 +7976,7 @@ async function resolveLockedPlays(gameId) {
     const hpA = playerA?.current_hp ?? 999;
     const hpB = playerB?.current_hp ?? 999;
     if (hpA !== hpB) return hpA - hpB;
-    const seatA = playerA?.seat_index ?? 999;
-    const seatB = playerB?.seat_index ?? 999;
-    if (seatA !== seatB) return seatA - seatB;
+    if (a.playerId !== b.playerId) return tieRank(gameId, game.current_round, a.playerId) - tieRank(gameId, game.current_round, b.playerId);
     const cardA = getCardById(a.cardId);
     const cardB = getCardById(b.cardId);
     return (cardA?.cost ?? 0) - (cardB?.cost ?? 0);
@@ -7967,8 +7992,9 @@ async function resolveLockedPlays(gameId) {
     if (!freshPlayer || !freshPlayer.is_alive) continue;
     const card = getCardById(play.cardId);
     if (!card) continue;
-    const { data: currentPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
-    if (!currentPlayers) continue;
+    const { data: currentRows } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
+    if (!currentRows) continue;
+    const currentPlayers = inTurnOrder(currentRows, gameId, game.current_round);
     if (currentPlayers.filter((p) => p.is_alive).length <= 1) break;
     const currentEnergy = freshPlayer.current_energy ?? 0;
     let newEnergy = Math.max(0, currentEnergy - card.cost);
@@ -8059,6 +8085,7 @@ async function getGameState(gameId) {
       currentHp: gp.current_hp,
       maxHp: gp.max_hp,
       isAlive: gp.is_alive,
+      tieRank: tieRank(gameId, game.current_round, gp.player_id),
       hand: gp.hand || [],
       deckSize: (gp.deck || []).length,
       discardSize: (gp.discard_pile || []).length,
@@ -8396,8 +8423,9 @@ async function advanceRound(gameId) {
   const sb = getServerSupabase();
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
   if (!game) return;
-  const { data: allPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
-  if (!allPlayers) return;
+  const { data: seated } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
+  if (!seated) return;
+  const allPlayers = inTurnOrder(seated, gameId, game.current_round);
   const alivePlayers = allPlayers.filter((p) => p.is_alive);
   if (alivePlayers.length <= 1) {
     const winner = alivePlayers[0];
@@ -8450,7 +8478,7 @@ async function advanceRound(gameId) {
       await resolveActiveEffects(gameId, game.current_round);
     }
     const { data: postReckoningPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).eq("is_alive", true).order("current_hp", { ascending: false });
-    const sortedByHp = postReckoningPlayers || alivePlayers;
+    const sortedByHp = inTurnOrder(postReckoningPlayers || alivePlayers, gameId, MAX_ROUNDS).reverse();
     const winner = sortedByHp[0];
     await sb.from("games").update({
       status: "finished",
@@ -8476,9 +8504,10 @@ async function advanceRound(gameId) {
   await resolveActiveEffects(gameId, newRound);
   await closeRite(sb, gameId, newRound);
   const { data: postEffectPlayers } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
-  const stillAlive = (postEffectPlayers || []).filter((p) => p.is_alive);
-  if (stillAlive.length <= 1) {
-    const winner = stillAlive[0];
+  const stillAlive = inTurnOrder(postEffectPlayers || [], gameId, newRound).filter((p) => p.is_alive);
+  const endIfDecided = async (standing) => {
+    if (standing.length > 1) return false;
+    const winner = standing[0];
     await sb.from("games").update({
       status: "finished",
       winner_id: winner?.player_id || null,
@@ -8494,8 +8523,9 @@ async function advanceRound(gameId) {
     } catch (e) {
       console.error("[Chronicle] Failed to trigger assembly:", e);
     }
-    return;
-  }
+    return true;
+  };
+  if (await endIfDecided(stillAlive)) return;
   for (const p of stillAlive) {
     const { data: freshPlayer } = await sb.from("game_players").select("*").eq("id", p.id).single();
     if (freshPlayer && freshPlayer.is_alive) {
@@ -8530,6 +8560,8 @@ async function advanceRound(gameId) {
       await drawCard(freshPlayer);
     }
   }
+  const { data: afterEndurance } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
+  if (await endIfDecided((afterEndurance || []).filter((p) => p.is_alive))) return;
   await beginRite(sb, gameId, async (rowId) => {
     const { data: seat } = await sb.from("game_players").select("*").eq("id", rowId).single();
     if (seat && seat.is_alive) await drawCard(seat);
@@ -8575,8 +8607,10 @@ async function countStanding(gameId) {
 async function resolveActiveEffects(gameId, currentRound) {
   const sb = getServerSupabase();
   let standing = await countStanding(gameId);
-  const { data: effects } = await sb.from("active_effects").select("*").eq("game_id", gameId);
-  if (!effects) return;
+  const { data: stored } = await sb.from("active_effects").select("*").eq("game_id", gameId);
+  if (!stored) return;
+  const { data: seated } = await sb.from("game_players").select("id, player_id, current_hp").eq("game_id", gameId);
+  const effects = inTickOrder(stored, inTurnOrder(seated || [], gameId, currentRound));
   for (const effect of effects) {
     if (isMarkerRow(effect)) continue;
     if (standing <= 1) break;
@@ -8690,6 +8724,7 @@ async function enforceSelectionDeadline(gameId) {
       currentHp: gp.current_hp,
       maxHp: gp.max_hp,
       isAlive: gp.is_alive,
+      tieRank: tieRank(gameId, game.current_round, gp.player_id),
       hand: gp.hand || [],
       deckSize: (gp.deck || []).length,
       discardSize: (gp.discard_pile || []).length,

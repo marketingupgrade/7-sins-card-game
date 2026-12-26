@@ -14,6 +14,7 @@
  *   any time swearVow        — take one of the vows on offer
  */
 
+import { inTickOrder, inTurnOrder } from "./turnOrder";
 import { getCardById } from "./cardData";
 import { MAX_ENERGY, type LockedPlay } from "./gameTypes";
 import {
@@ -228,11 +229,11 @@ export async function openReveal(sb: Sb, gameId: string, round: number, players:
   const alive = players.filter((p) => p.is_alive);
   let seats = seatExtrasFromRows(rows, ids);
 
-  // 1. OFFERINGS — severs, then stokes, then fuel; within each, by seat.
+  // 1. OFFERINGS — severs, then stokes, then fuel; within each, in turn order (`players` comes sorted).
   const offerings = alive
     .map((p) => ({ p, o: sealedOfferingOf(p.locked_cards) }))
     .filter((x): x is { p: any; o: SealedOffering } => !!x.o && (x.p.hand || []).includes(x.o.offerCardId))
-    .sort((a, b) => offeringOrder(a.o.offer) - offeringOrder(b.o.offer) || a.p.seat_index - b.p.seat_index);
+    .sort((a, b) => offeringOrder(a.o.offer) - offeringOrder(b.o.offer));
 
   for (const { p, o } of offerings) {
     const mine = seats[p.id];
@@ -471,7 +472,8 @@ export async function closeRite(sb: Sb, gameId: string, newRound: number): Promi
     sb.from("active_effects").select("*").eq("game_id", gameId),
   ]);
   const players: any[] = playerData || [];
-  const rows: any[] = (rowData || []).filter(isMarkerRow);
+  // Debts bleed in turn order too: fewest HP first.
+  const rows: any[] = inTickOrder((rowData || []).filter(isMarkerRow) as any[], inTurnOrder(players, gameId, newRound));
   if (rows.length === 0) return;
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   const byId = new Map<string, any>(players.map((p) => [p.id, p]));
@@ -541,10 +543,18 @@ export async function closeRite(sb: Sb, gameId: string, newRound: number): Promi
  */
 export async function beginRite(sb: Sb, gameId: string, draw: (rowId: string) => Promise<void>): Promise<void> {
   const { data: rowData } = await sb.from("active_effects").select("*").eq("game_id", gameId);
-  const rows: any[] = (rowData || []).filter(isMarkerRow);
+  let rows: any[] = (rowData || []).filter(isMarkerRow);
   if (rows.length === 0) return;
   const { data: playerData } = await sb.from("game_players").select("*").eq("game_id", gameId);
   const players: any[] = (playerData || []).filter((p: any) => p.is_alive);
+  // A death after closeRite (Endurance, or a debt that bled out) leaves an alliance with
+  // the dead: it would block a new ally and the income for standing alone.
+  const living = new Set<string>(players.map((p) => p.id));
+  const stale = rows.filter(
+    (r) => r.card_id === PACT_MARK && (players.length <= 2 || !living.has(r.target_player_id) || !living.has(r.source_player_id))
+  );
+  for (const r of stale) await sb.from("active_effects").delete().eq("id", r.id);
+  rows = rows.filter((r) => !stale.includes(r));
   const seats = seatExtrasFromRows(rows, players.map((p) => p.id));
   for (const p of players) {
     const seat = seats[p.id];

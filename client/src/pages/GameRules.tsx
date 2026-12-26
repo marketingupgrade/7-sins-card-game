@@ -509,13 +509,13 @@ export default function GameRules() {
                   phase: "Reveal",
                   icon: (<Icon name="eye" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#ef4444" }} />),
                   time: "Automatic",
-                  description: "Once all are sealed, the cards are shown and land one by one: (1) cards marked FIRST, (2) then the player with the least HP (ties: lowest seat), (3) one player's cards cheapest first. A card's first tick lands here.",
+                  description: "Once all are sealed, the cards are shown and land one by one: (1) cards marked FIRST, (2) then the player with the least HP (ties: a new draw every rite, whatever your seat), (3) one player's cards cheapest first. A card's first tick lands here.",
                 },
                 {
                   phase: "Compound",
                   icon: (<Icon name="sort" className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: "#a78bfa" }} />),
                   time: "Automatic",
-                  description: "Every effect in play lands its next tick, including the cards just revealed, whose second tick lands now. The tally shows what the rite cost each player. Then everyone gains 1 corruption and draws 1 card, and the next rite begins.",
+                  description: "Every effect in play lands its next tick, including the cards just revealed, whose second tick lands now. The player with the least HP is dealt with first: if everyone would fall in the same rite, the one with the most HP is left standing. The tally shows what the rite cost each player. Then everyone gains 1 corruption and draws 1 card, and the next rite begins.",
                 },
               ].map((step, i) => (
                 <div
