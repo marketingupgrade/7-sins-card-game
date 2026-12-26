@@ -16,6 +16,8 @@ vi.mock("./chronicleEngine", () => ({
 import { lockInCards, swearVow } from "./gameEngine";
 import { DEBT_MARK, OATHBREAKER_MARK, PACT_MARK, PACT_OFFER_MARK, VOW_MARK, isMarkerRow, type VowId } from "../shared/riteRules";
 import { evenHp, fairHp, fitOdds, weigh, wholeHp } from "../shared/weigh";
+import { handHere, weighDecks } from "../shared/weighDecks";
+import { startingHp } from "../shared/scales";
 import { WEIGH_CARDS, WEIGH_EFFECTS, WEIGH_SINS, WeighTable, canWeigh, type TableSeat } from "../shared/weighTable";
 
 const VOWS: VowId[] = ["kindling", "clean_cut", "long_burn", "forgiven", "hoard", "iron", "malice"];
@@ -182,6 +184,20 @@ describe("the weighing", () => {
     expect(canWeigh(seats)).toBe(true);
     expect(canWeigh([seats[0], { sin: seats[1].sin, deck: ["boss_card", ...seats[1].deck.slice(1)] }])).toBe(false);
   });
+
+  it("shares the games out over several hands, and gives the estimate when that fails", async () => {
+    const seats = randomSeats(2, dice(11));
+    const hp = await weighDecks(seats, async () => [await handHere(seats), await handHere(seats)]);
+    expect(Math.abs(hp[0] + hp[1] - 666)).toBeLessThan(8);
+    const quiet = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const guess = startingHp(seats.map((s) => s.sin), seats.map((s) => s.deck));
+    expect(await weighDecks(seats, async () => { throw new Error("no workers"); })).toEqual(guess);
+    expect(quiet).toHaveBeenCalled();
+    quiet.mockRestore();
+    // A campaign boss brings cards of its own: not weighed.
+    const boss = [seats[0], { sin: seats[1].sin, deck: ["boss_card", ...seats[1].deck.slice(1)] }];
+    expect(await weighDecks(boss)).toEqual(startingHp(boss.map((s) => s.sin), boss.map((s) => s.deck)));
+  }, 60_000);
 
   it("makes a lopsided table even", async () => {
     // Every cheap card of one sin against every dear card of another.

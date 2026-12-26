@@ -210,8 +210,10 @@ describe("Matchup Matrix Data Consistency", () => {
   it("the measured balance is close to even in every line-up", () => {
     for (const t of BALANCE_SIZES) {
       expect(t.even).toBeCloseTo(100 / t.players, 1);
-      expect(t.highest, t.label).toBeLessThanOrEqual(t.even + 1.5);
-      expect(t.within, t.label).toBeLessThanOrEqual(t.lineups);
+      expect(t.limit, t.label).toBeLessThanOrEqual(t.even + 1);
+      expect(t.highest, t.label).toBeLessThanOrEqual(t.limit);
+      expect(t.tables, t.label).toBeGreaterThanOrEqual(t.lineups);
+      expect(t.within, t.label).toBe(t.tables);
     }
     for (const a of FACTIONS) for (const b of FACTIONS) expect(Math.abs(MATCHUP_DATA[a][b] - 50), `${a} ${b}`).toBeLessThanOrEqual(1.5);
   });

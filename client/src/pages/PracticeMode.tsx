@@ -343,7 +343,7 @@ export default function PracticeMode() {
                 className="text-sm text-white/50"
                 style={{ fontFamily: "var(--font-body)" }}
               >
-                The Scales weigh both decks, so you start with an equal chance…
+                The cathedral weighs both decks, so you start with an equal chance…
               </p>
             </motion.div>
           )}

@@ -3,7 +3,7 @@
  * `hands` are the threads that play; without any, the games are played right here with a breath in between.
  */
 import { startingHp } from "./scales";
-import { LAST_LOOKS, weigh, type PlayGames } from "./weigh";
+import { weigh, type PlayGames } from "./weigh";
 import { GAMES_PER_CALL, WeighTable, canWeigh, type TableSeat } from "./weighTable";
 
 /** Something that plays games at one table: a worker in the browser, or this thread. */
@@ -11,8 +11,8 @@ export interface Hand {
   play(hp: readonly number[], games: number, jitter: number, seed: number): Promise<Int16Array>;
 }
 
-/** Nobody waits longer than about this for the long look; a slow device plays fewer games. */
-const LONG_LOOK_MS = 4000;
+/** The weighing ends about here; a slow device plays fewer games instead of waiting longer. */
+const TIME_MS = 9000;
 
 const seed = () => 1 + Math.floor(Math.random() * 2 ** 31);
 const now = () => (typeof performance === "undefined" ? Date.now() : performance.now());
@@ -52,8 +52,9 @@ export async function weighDecks(seats: readonly TableSeat[], open: () => Promis
   try {
     const pace = { perMs: 0 };
     const play = shareOut(await open(), pace);
-    const affordable = () => Math.min(1, Math.max(0.15, (pace.perMs * LONG_LOOK_MS) / LAST_LOOKS[seats.length][LAST_LOOKS[seats.length].length - 1][0]));
-    return await weigh(seats.length, play, guess, affordable);
+    const end = now() + TIME_MS;
+    const share = (games: number) => Math.min(1, Math.max(0, ((end - now()) * pace.perMs) / games));
+    return await weigh(seats.length, play, guess, share);
   } catch (e) {
     console.warn("[scales] could not weigh the decks, using the averages:", e instanceof Error ? e.message : e);
     return guess;

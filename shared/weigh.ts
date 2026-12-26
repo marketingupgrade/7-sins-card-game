@@ -151,8 +151,8 @@ export function fairHp(hp: readonly number[], perHp: readonly number[]): number[
   return hp.map((v, k) => Math.max(LOWEST_START, Math.round(k === most ? v : v + extra / perHp[k])));
 }
 
-/** Weigh the decks behind `play`. `guess` is where to begin; `share` below 1 plays fewer games in the long look (slow devices); it is asked just before that look. */
-export async function weigh(players: number, play: PlayGames, guess?: readonly number[], share: () => number = () => 1): Promise<number[]> {
+/** Weigh the decks behind `play`. `guess` is where to begin; `share` says which part of the games there is time for (slow devices): asked before every long look, 0 = time is up. */
+export async function weigh(players: number, play: PlayGames, guess?: readonly number[], share: (games: number) => number = () => 1): Promise<number[]> {
   const usual = PER_HP[players] ?? 0.012;
   let hp = guess ? [...guess] : new Array(players).fill(STARTING_HP);
   // What a hit point is worth to each player: more for someone who starts low.
@@ -179,7 +179,7 @@ export async function weigh(players: number, play: PlayGames, guess?: readonly n
   for (let i = 0; i < last.length; i++) {
     const [games, jitter] = last[i];
     const at = fairHp(hp, worth);
-    const seen = await play(at, Math.round(i === last.length - 1 ? games * share() : games), jitter, asked++);
+    const seen = await play(at, Math.round(i === last.length - 1 ? games * Math.max(0.2, share(games)) : games), jitter, asked++);
     near.push(...seen);
     const fit = players > 2 ? fitOdds(near, at, worth, check ? 0.5 : 1) : fitOdds(seen, at, worth);
     hp = evenHp(at, fit, STARTING_HP, 60);
@@ -192,7 +192,9 @@ export async function weigh(players: number, play: PlayGames, guess?: readonly n
   let least = Infinity;
   let next = answer;
   for (let i = 0; i < check.tries; i++) {
-    const seen = await play(next, Math.round(check.games * share()), 0, asked++);
+    const part = share(check.games);
+    if (part < 0.25) break;
+    const seen = await play(next, Math.round(check.games * part), 0, asked++);
     const wins = new Array(players).fill(0);
     let games = 0;
     for (const s of seen) for (let o = 0; o < s.length; o += players + 1) if (s[o] >= 0) { wins[s[o]]++; games++; }

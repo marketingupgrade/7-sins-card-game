@@ -15,8 +15,8 @@ export async function weighAtTable(seats: readonly TableSeat[]): Promise<number[
   try {
     return await weighDecks(seats, async () => {
       try {
-        // One core stays free for the screen; more than four hardly helps.
-        const threads = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 1));
+        // One core stays free for the screen.
+        const threads = Math.min(6, Math.max(1, (navigator.hardwareConcurrency || 4) - 1));
         for (let i = 0; i < threads; i++) workers.push(new Worker(new URL("./weigh.worker.ts", import.meta.url), { type: "module" }));
         await Promise.all(workers.map((w) => ask(w, { seats })));
         return workers.map((w): Hand => ({ play: (hp, games, jitter, seed) => ask(w, { hp, games, jitter, seed }) }));

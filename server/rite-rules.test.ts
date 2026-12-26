@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemorySupabase } from "./testing/memorySupabase";
 
 const mem = vi.hoisted(() => ({ db: null as unknown as MemorySupabase }));
+// The decks are weighed in weigh.test.ts; here everyone starts at 333.
+vi.mock("../shared/weighDecks", () => ({ weighDecks: async (seats: readonly unknown[]) => seats.map(() => 333) }));
 vi.mock("./supabaseServer", () => ({ getServerSupabase: () => mem.db }));
 vi.mock("./chronicleEngine", () => ({
   generateAndSaveRoundNarrative: async () => undefined,

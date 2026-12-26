@@ -270,9 +270,12 @@ export default function Lobby() {
     <div className="h-dvh relative overflow-hidden flex flex-col bg-[#0a0810]">
       <FirstVisitIntro />
       {isStarting && <ScalesScreen sins={players.flatMap((p) => (p.chosenSin ? [p.chosenSin as SinType] : []))} />}
-      <Suspense fallback={null}>
-        <LobbyBabylonScene className="opacity-35" />
-      </Suspense>
+      {/* The weighing needs the processor: no 3D scene behind it. */}
+      {!isStarting && (
+        <Suspense fallback={null}>
+          <LobbyBabylonScene className="opacity-35" />
+        </Suspense>
+      )}
 
       <header className="relative z-10 shrink-0 w-full max-w-2xl mx-auto h-14 flex items-center gap-2 px-2">
         <button type="button" onClick={() => setLocation("/")} aria-label="Leave the table" className="w-11 h-11 flex items-center justify-center text-foreground/75 hover:text-foreground">
