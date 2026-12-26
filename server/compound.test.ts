@@ -105,7 +105,7 @@ describe("forecastActive", () => {
     const hit = card({ effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }] });
     const f = forecastPending([{ card: hit, targetPlayerId: "b" }], lust, [lust, player("b")], 2);
     expect(f.b.map((s) => s.net)).toEqual([-30, -40]);
-    expect(f.a.map((s) => s.net)).toEqual([15, 30]);
+    expect(f.a.map((s) => s.net)).toEqual([20, 40].map((dmg) => Math.round(dmg * LUST_TEMPTATION_PCT)));
   });
 
   it("credits heal_steal to its caster", () => {

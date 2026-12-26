@@ -21,6 +21,7 @@ import { chooseSin, startGame, getGameState, setCustomDeck, setTurnTimer, setAIS
 import { addBot, botChooseSin, isBot } from "@/lib/botEngine";
 import { getClientSupabase } from "@shared/supabaseClient";
 import { FirstVisitIntro } from "@/components/RiteIntro";
+import { ScalesScreen } from "@/components/ScalesScreen";
 import type { GameState, SinType } from "@shared/gameTypes";
 import { TIMER_OPTIONS, DEFAULT_TURN_TIMER, PRIDE_HUBRIS_MULT } from "@shared/gameTypes";
 import { startingHp } from "@shared/scales";
@@ -160,7 +161,7 @@ export default function Lobby() {
   const emptySeats = Math.max(0, 4 - players.length);
   const undecided = players.filter((p) => !p.chosenSin && p.id !== playerId);
   const decks = savedDecks(me?.chosenSin);
-  // The Scales: about what each sin starts with here. The decks are dealt later and decide the exact number.
+  // The Scales: about what each sin starts with here. The exact number comes when the decks are weighed at the start.
   const scales = players.length > 1 && players.every((p) => p.chosenSin) ? startingHp(players.map((p) => p.chosenSin as SinType)) : null;
 
   /** Run a change on the server; say so in plain words when it fails. */
@@ -268,6 +269,7 @@ export default function Lobby() {
   return (
     <div className="h-dvh relative overflow-hidden flex flex-col bg-[#0a0810]">
       <FirstVisitIntro />
+      {isStarting && <ScalesScreen sins={players.flatMap((p) => (p.chosenSin ? [p.chosenSin as SinType] : []))} />}
       <Suspense fallback={null}>
         <LobbyBabylonScene className="opacity-35" />
       </Suspense>
@@ -455,7 +457,7 @@ export default function Lobby() {
             className="w-full h-14 rounded-2xl text-lg font-black uppercase tracking-wider active:scale-[0.985] transition-transform disabled:opacity-60"
             style={{ ...HEADING, background: "linear-gradient(180deg, oklch(0.82 0.14 88), oklch(0.7 0.16 75))", color: "oklch(0.14 0.03 70)" }}
           >
-            {isStarting ? "Starting…" : "Begin the judgment"}
+            {isStarting ? "Weighing the decks…" : "Begin the judgment"}
           </button>
         )}
       </footer>

@@ -3,10 +3,10 @@ import type { SinType } from "./gameTypes";
 type PerSin = Record<SinType, number>;
 export const BALANCE_DATE = "Measuring now";
 export const BALANCE_GAMES = 1;
-export const BALANCE_SIZES: readonly { players: number; label: string; short: string; even: number; limit: number; lineups: number; within: number; highest: number; before: number; games: number }[] = [
-  { players: 2, label: "Duels", short: "1v1", even: 50.00, limit: 50.99, lineups: 21, within: 21, highest: 50.99, before: 80, games: 1 },
-  { players: 3, label: "Three players", short: "1v1v1", even: 33.33, limit: 33.99, lineups: 77, within: 77, highest: 33.99, before: 80, games: 1 },
-  { players: 4, label: "Four players", short: "1v1v1v1", even: 25.00, limit: 25.99, lineups: 203, within: 203, highest: 25.99, before: 80, games: 1 },
+export const BALANCE_SIZES: readonly { players: number; label: string; short: string; even: number; limit: number; lineups: number; tables: number; within: number; highest: number; before: number; games: number }[] = [
+  { players: 2, label: "Duels", short: "1v1", even: 50.00, limit: 50.99, lineups: 28, tables: 28, within: 21, highest: 50.99, before: 80, games: 1 },
+  { players: 3, label: "Three players", short: "1v1v1", even: 33.33, limit: 33.99, lineups: 84, tables: 84, within: 77, highest: 33.99, before: 80, games: 1 },
+  { players: 4, label: "Four players", short: "1v1v1v1", even: 25.00, limit: 25.99, lineups: 210, tables: 210, within: 203, highest: 25.99, before: 80, games: 1 },
 ];
 export const BALANCE_TABLES: readonly { label: string; now: PerSin }[] = [
   { label: "Duels", now: { wrath: 50, sloth: 50, greed: 50, envy: 50, pride: 50, lust: 50, gluttony: 50 } },

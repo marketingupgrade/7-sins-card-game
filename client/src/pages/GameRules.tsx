@@ -438,8 +438,8 @@ export default function GameRules() {
               <p>
                 The 7 Deadly Sins is a <strong>free-for-all for two to four players</strong>. Each commands one of
                 seven factions, one per deadly sin. A table starts with <strong>{STARTING_HP} HP</strong> a head on
-                average. Some sins are stronger against each other, so <strong>the Scales</strong> give the stronger one
-                fewer HP and the weaker one more. Your deck counts too: the stronger its cards, the lower you start. Everyone fights over at most <strong>{MAX_ROUNDS} rites</strong> (rounds) with cards that keep hitting after they are
+                average. Some decks are stronger against each other, so <strong>the Scales</strong> weigh them before the first
+                rite: your decks play each other thousands of times, and everyone starts with the HP that gives an equal chance. Everyone fights over at most <strong>{MAX_ROUNDS} rites</strong> (rounds) with cards that keep hitting after they are
                 played, harder each time.
               </p>
               <p>

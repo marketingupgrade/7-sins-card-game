@@ -81,12 +81,12 @@ const Section = memo(function Section({
   );
 });
 
-/* ─── The most uneven line-up, before and now ────────────────── */
+/* ─── The most uneven table, before and now ────────────────── */
 function WinRateChart() {
   return (
     <figure className="my-6 rounded-xl border border-white/5 p-4 sm:p-6" style={{ background: "rgba(15, 12, 10, 0.6)" }} data-win-chart>
       <figcaption className="text-base text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>
-        How often the strongest sin wins in the most uneven line-up
+        How often the strongest deck wins at the most uneven table
       </figcaption>
       <p className="text-sm text-white/55 mb-4 flex flex-wrap gap-x-5 gap-y-1" style={{ fontFamily: "var(--font-body)" }}>
         <span className="inline-flex items-center gap-2"><i className="inline-block w-4 h-2.5 rounded-sm" style={{ background: "#f59e0b" }} />Now</span>
@@ -312,9 +312,9 @@ export default function BalanceAnalysis() {
 
           {/* Key stats row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-10 max-w-3xl mx-auto">
-            <StatCard value={String(BALANCE_SIZES.reduce((n, t) => n + t.lineups, 0))} label="Line-ups Tested" />
+            <StatCard value={String(BALANCE_SIZES.reduce((n, t) => n + t.tables, 0))} label="Tables Tested" />
             <StatCard value="424" label="Total Cards" />
-            <StatCard value={`${(BALANCE_GAMES / 1e6).toFixed(1)}M`} label="Simulated Games" />
+            <StatCard value={`${Math.round(BALANCE_GAMES / 1e6)}M`} label="Simulated Games" />
             <StatCard value={BALANCE_DATE} label="Latest Tuning" />
           </div>
 
@@ -333,21 +333,24 @@ export default function BalanceAnalysis() {
         <Section id="summary" number="01" title="Where we stand">
           <div className="prose-gothic">
             <p>
-              We used to look at averages. An average can be even while single games are not: a sin that loses every duel and wins at
-              every full table looks fine. So now we measure <strong>every line-up on its own</strong>: every pair, every three and every four sins.
-              The aim is that no sin wins more than one point above its fair share, in any of them.
+              An average can be even while single games are not: a sin that loses every duel and wins at every full table looks fine.
+              So we measure <strong>every line-up of sins on its own</strong>, and with every kind of deck: random ones, themed ones, the strongest and
+              the weakest we can build, and one against the other. The aim is that no deck wins more than one point above its fair share.
             </p>
           </div>
           <WinRateChart />
           <DataTable
-            headers={["Table", "Line-ups", "Even", "Highest win rate", "Limit", "Within"]}
-            rows={BALANCE_SIZES.map((t) => [t.label, String(t.lineups), `${t.even.toFixed(2)}%`, `${t.highest.toFixed(2)}%`, `${t.limit.toFixed(2)}%`, `${t.within} of ${t.lineups}`])}
+            headers={["Table", "Tables tested", "Even", "Highest win rate", "Limit", "Within"]}
+            rows={BALANCE_SIZES.map((t) => [t.label, String(t.tables), `${t.even.toFixed(2)}%`, `${t.highest.toFixed(2)}%`, `${t.limit.toFixed(2)}%`, `${t.within} of ${t.tables}`])}
           />
+          <p className="text-sm text-white/60" style={{ fontFamily: "var(--font-body)" }}>
+            Before: the old card numbers, with 333 HP for everyone and the same kinds of decks.
+          </p>
         </Section>
 
         <Section id="tables" number="02" title="Sin by sin">
           <div className="prose-gothic">
-            <p>Win rate of each sin, averaged over all its line-ups. Even is 50% in a duel, 33.33% with three players and 25% with four.</p>
+            <p>Win rate of each sin, averaged over all its tables. Even is 50% in a duel, 33.33% with three players and 25% with four.</p>
           </div>
           <DataTable
             headers={["Table", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
@@ -359,14 +362,15 @@ export default function BalanceAnalysis() {
           <div className="prose-gothic">
             <p>
               A card is as strong in one game as in the next, so card numbers alone cannot make Wrath even against Sloth and against Envy
-              at the same time. <strong>Starting HP can.</strong> Each line-up has its own: the stronger sin starts lower, the weaker one higher, and
-              the table still averages 333 a head. The lobby shows about what everyone gets.
+              at the same time. We tried to add up what cards are worth, too. It fails: a card that is good next to one card is wasted next to another,
+              and with the best formula we found some decks still won 63% of their duels.
             </p>
             <p>
-              <strong>Your deck is weighed too.</strong> Every card has a value in HP, measured the same way. The values of your 30 cards add up, and
-              whoever brings the stronger deck starts lower. The deck builder shows what your deck does to your HP.
+              So <strong>the game weighs the decks that are really on the table</strong>. When the host begins, those decks play each other tens of
+              thousands of times on the host's device, with the same rules as your game. From that it works out the starting HP at which everyone wins
+              about equally often. The stronger side starts lower, the weaker one higher, and a table averages 333 a head.
             </p>
-            <p>Starting HP of the row against the column in a duel, with average decks:</p>
+            <p>About what the row starts with against the column in a duel, with random decks:</p>
           </div>
           <DataTable
             headers={["", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
@@ -402,8 +406,12 @@ export default function BalanceAnalysis() {
           <div className="prose-gothic">
             <p>
               <strong>Corruption wins games, not damage.</strong> You gain one corruption a rite. Corruption effects compound like
-              everything else, so a card that steals 1 for three rites takes 4, and 12 from a full table. Greed kept winning
-              even when we took all its damage away. Its thefts are shorter now, and so are the corruption gains of Greed and Pride.
+              everything else, so a card that steals 1 for three rites takes 4, and 12 from a full table. Most of those thefts and gains
+              are shorter now, or gone. So are extra cards.
+            </p>
+            <p>
+              <strong>Cards of one sin are worth the same.</strong> We measured what each of the 424 cards adds to a deck and moved its numbers or its
+              cost until they were close together.
             </p>
             <p>
               <strong>Hubris rounded up.</strong> Pride's bonus turned +1 corruption into +2. It no longer touches corruption or card draw.
@@ -413,11 +421,8 @@ export default function BalanceAnalysis() {
               called Lust the strongest sin, so its healing was cut to 1%. In the real game Lust was the weakest. Both passives work again.
             </p>
             <p>
-              <strong>Cards.</strong> Wrath and Envy were made for one rival and Sloth for a full table. Damage to a single rival is now lower for
-              Wrath and Envy and higher for Sloth. Damage to several rivals went up for Wrath and Envy.
-            </p>
-            <p>
-              <strong>Starting HP.</strong> The Scales close what is left, line-up by line-up.
+              <strong>One hit point decided too much.</strong> The player with the fewest HP went first and took every unaimed hit. With
+              different starting HP that was settled before the first card. Now the share of HP you have left counts.
             </p>
           </div>
         </Section>
@@ -425,15 +430,19 @@ export default function BalanceAnalysis() {
         <Section id="uneven" number="06" title="Still uneven">
           <div className="prose-gothic">
             <p>
-              <strong>Phantoms among themselves.</strong> The Scales are set for players who know the game. Phantoms play simpler, and when they
-              fight each other Gluttony wins far more than its share and Envy far less.
-            </p>
-            <p>
-              <strong>Decks you build.</strong> We measure with random decks of 30. A sharp deck beats a random one, as it should, and nobody can
-              measure every deck.
-            </p>
-            <p>
               <strong>People.</strong> You bluff, hold grudges and make deals. That is the point of the game, and no simulation catches it.
+              If you play better than your rivals, you win more often. The Scales weigh decks, not players.
+            </p>
+            <p>
+              <strong>Phantoms.</strong> The Scales are set for players who know the game. Phantoms play simpler, and against each other some sins
+              still win more than their share.
+            </p>
+            <p>
+              <strong>Slow phones.</strong> The weighing takes a few seconds, up to about ten on a slow phone. Such a phone plays fewer games, so its result is
+              a little less exact.
+            </p>
+            <p>
+              <strong>Decks we did not try.</strong> There are more decks than anyone can test. We tried many kinds, and each game weighs its own.
             </p>
           </div>
         </Section>
@@ -441,12 +450,16 @@ export default function BalanceAnalysis() {
         <Section id="methodology" number="07" title="How we measure">
           <div className="prose-gothic">
             <p>
-              {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}, on the same engine that runs yours, with random decks of 30 from
-              each sin. The players pick their best cards for the corruption they have, borrow, sacrifice, swear vows and ally. Some of them backstab.
-              Starting HP was set on other games than the ones counted here.
+              {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}. For each table we let the Scales weigh the decks exactly as in a real game,
+              and then played 100,000 new games with the HP that came out. The players pick their best cards for the corruption they have,
+              borrow, sacrifice, swear vows and ally. Some of them backstab. They learned what is worth playing from millions of games against each other.
             </p>
             <p>
-              Tables where everyone plays the same sin are even by themselves and are not counted. Per pair of sins, see
+              The simulation is a fast copy of the rules. A test plays its games again in the engine that runs yours and compares every
+              hand, hit point and curse after every rite.
+            </p>
+            <p>
+              Even 100,000 games leave some luck: about 0.16 points in a duel. Per pair of sins, see
               the <Link href="/matchups" className="underline hover:text-white">matchup matrix</Link>.
             </p>
           </div>

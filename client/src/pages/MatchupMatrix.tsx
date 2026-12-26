@@ -518,9 +518,9 @@ export default function MatchupMatrix() {
               Methodology Note
             </h3>
             <p className="text-xs text-white/35 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-              Computer players duelled with random decks and the full rules: vows, sacrifices and debt. They ran on the same engine
-              that runs your games, in {BALANCE_DATE}. With three or four players the starting HP is different again: the lobby shows
-              it. People play in ways a computer does not.
+              Computer players duelled with many kinds of decks and the full rules: vows, sacrifices and debt, in {BALANCE_DATE}. The
+              win rates are with the HP the Scales gave each deck. The HP shown is about what a random deck gets; yours is weighed when
+              the game starts. People play in ways a computer does not.
             </p>
           </div>
         </div>

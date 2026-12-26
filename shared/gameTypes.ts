@@ -205,11 +205,11 @@ export const WRATH_VENGEANCE_PCT = 0.3;
 export const SLOTH_ENDURANCE_MULT = 0.2;
 export const SLOTH_ENDURANCE_CAP = 23;
 export const SLOTH_ENDURANCE_AOE_MULT = 1.5; // damage to every rival per corruption held, each rite
-export const GREED_TAX_PCT = 0.3;
+export const GREED_TAX_PCT = 0.4;
 export const GREED_TAX_TICK = 2; // triggers on tick index 2
 export const ENVY_JEALOUSY_PCT = 0.6; // the worst curse on the target grows by this much
 export const PRIDE_HUBRIS_MULT = 1.15; // damage, healing and ward only, see withHubris
-export const LUST_TEMPTATION_PCT = 0.75;
+export const LUST_TEMPTATION_PCT = 0.5;
 export const GLUTTONY_DEVOURER_ENERGY = 0.4; // rounded: 1 card burned gives 0, 2 or 3 give 1, 4 to 6 give 2
 
 /**

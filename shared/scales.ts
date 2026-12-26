@@ -1,24 +1,24 @@
 /**
- * The Scales: what each player starts with, worked out from the sins and the decks at the table.
+ * What each player starts with on average, from the sins and the decks at the table. It is an estimate: at the start
+ * of a real game the decks themselves are weighed (weighDecks.ts), and this is where the weighing begins.
  *
- *   starting HP = 333 + (what this sin gets in this line-up)
+ *   starting HP = 333 + (what this sin gets in this line-up, with random decks)
  *                     - (worth of this deck - average worth of the decks at the table)
  *
  * The worth of a deck is a plain sum: every card has a value in HP (CARD_WORTH), one for each table size,
- * counted from the average card of its sin. So a random deck is worth about 0, a deck of strong cards more,
- * and whoever brings the stronger deck starts lower. The table always averages 333 HP a head.
+ * counted from the average card of its sin. The lobby, the deck builder and the balance pages show this estimate.
  *
- * SCALES and CARD_WORTH are measured in simulated games on the real engine (scaleData.ts). Change a card or
- * a passive and they are no longer true.
+ * SCALES and CARD_WORTH are measured in simulated games (scaleData.ts). Change a card or a passive and they
+ * are out of date; the weighing itself is not, it reads the cards as they are.
  */
 import type { SinType } from "./gameTypes";
 import { CARDS_PER_DECK, STARTING_HP } from "./gameTypes";
 import { CARD_WORTH, SCALES } from "./scaleData";
+import { LOWEST_START } from "./weigh";
 
 export const SIN_ORDER: readonly SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
 
-/** Nobody starts below this, whatever they bring. */
-export const LOWEST_START = 100;
+export { LOWEST_START };
 
 /** The same line-up has one name, whoever sits where. */
 export function lineupKey(sins: readonly SinType[]): string {

@@ -10,7 +10,7 @@
  * Defensive card values scaled ×1.75.
  */
 
-import { startingHp } from "@shared/scales";
+import { weighAtTable } from "./weighDecks";
 import { byShareLeft, inTickOrder, inTurnOrder, mostHpFirst, tieRank } from "@shared/turnOrder";
 import { getClientSupabase } from "../../../shared/supabaseClient";
 import { getCardById, getDeckForSin } from "../../../shared/cardData";
@@ -259,8 +259,8 @@ export async function startGame(gameId: string): Promise<void> {
       ? (custom as string[])
       : shuffleDeck(getDeckForSin(player.chosen_sin as SinType)).slice(0, CARDS_PER_DECK);
   });
-  // The Scales: starting HP for these sins with these decks, so that everyone wins equally often.
-  const hp = startingHp(players.map((p) => p.chosen_sin as SinType), decks);
+  // The Scales: these decks play each other many thousands of times to find the starting HP at which everyone wins equally often.
+  const hp = await weighAtTable(players.map((p, i) => ({ sin: p.chosen_sin as SinType, deck: decks[i] })));
 
   for (let seat = 0; seat < players.length; seat++) {
     const player = players[seat];

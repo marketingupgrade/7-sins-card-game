@@ -11,7 +11,8 @@ function lineups(n: number, from = 0): SinType[][] {
 }
 const ALL = [2, 3, 4].flatMap((n) => lineups(n));
 
-describe("the Scales: starting HP per line-up", () => {
+/** What the lobby and the deck builder show, and where the weighing begins. The weighing itself: weigh.test.ts. */
+describe("the estimate of starting HP", () => {
   it("knows all 301 line-ups with more than one sin, and nothing else", () => {
     const mixed = ALL.filter((l) => new Set(l).size > 1).map(lineupKey);
     expect(mixed).toHaveLength(301);
@@ -34,10 +35,10 @@ describe("the Scales: starting HP per line-up", () => {
     }
   });
 
-  it("starts nobody below half or above one and a half times the average", () => {
+  it("keeps everyone with a random deck within 60% of the average", () => {
     for (const l of ALL) for (const hp of startingHp(l)) {
-      expect(hp).toBeGreaterThan(STARTING_HP * 0.5);
-      expect(hp).toBeLessThan(STARTING_HP * 1.5);
+      expect(hp).toBeGreaterThan(STARTING_HP * 0.4);
+      expect(hp).toBeLessThan(STARTING_HP * 1.6);
     }
   });
 

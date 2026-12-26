@@ -240,7 +240,7 @@ export default function DeckGuide({ deck, pool, plan, sin, onAdd, onRemove, onOp
             </Section>
           )}
 
-          <Section title="On the Scales" note="The strength of your cards sets the HP you start with. A stronger deck starts lower, a weaker one higher. Compared with a random deck of your sin:">
+          <Section title="On the Scales" note="Before a game the decks are weighed against each other: a stronger deck starts lower, a weaker one higher. About what yours does, compared with a random deck of your sin:">
             <div className="grid grid-cols-3 gap-1.5" data-scales>
               {[2, 3, 4].map((n) => {
                 const hp = -Math.round(deckWorth(deck.map((c) => c.id), n) * (1 - 1 / n));

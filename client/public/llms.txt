@@ -13,10 +13,10 @@ Each faction has a unique passive ability and 12 cards:
 
 - **Wrath** (Ira) — Passive: VENGEANCE. Reflects 30% of the damage it takes back to the attacker. Aggressive, high-risk playstyle.
 - **Sloth** (Acedia) — Passive: ENDURANCE. Each rite, the corruption it holds gives ward and deals 1.5 damage per point to every rival. Defensive, attrition-based.
-- **Greed** (Avaritia) — Passive: TAX. 30% of the third tick of its damage becomes ward. Resource accumulation playstyle.
+- **Greed** (Avaritia) — Passive: TAX. 40% of the third tick of its damage becomes ward. Resource accumulation playstyle.
 - **Envy** (Invidia) — Passive: JEALOUSY. A hit makes the target's worst curse 60% stronger. Debuff-focused.
 - **Pride** (Superbia) — Passive: HUBRIS. Sealing the most expensive card makes damage, healing and ward 15% stronger. High-cost, high-reward.
-- **Lust** (Luxuria) — Passive: TEMPTATION. Damage over time heals it for 75% of what it deals. Sustain and drain.
+- **Lust** (Luxuria) — Passive: TEMPTATION. Damage over time heals it for 50% of what it deals. Sustain and drain.
 - **Gluttony** (Gula) — Passive: DEVOURER. Burning cards gives corruption, about 2 for every 5 cards. Disruption and consumption.
 
 ### Card Types

@@ -13,7 +13,7 @@
 - Price: Free to play
 - Setting: Dark fantasy gothic cathedral
 - Rounds: Up to 20 rounds per game
-- Starting HP: 333 on average per table. The Scales: each line-up of sins has its own starting HP, lower for the stronger sin and higher for the weaker, so that every sin wins equally often in simulated games. Decks count too: every card has a value in HP, and a stronger deck starts with less
+- Starting HP: 333 on average per table. The Scales: when a game starts, the actual decks at the table play each other tens of thousands of times in a fast copy of the rules, and everyone starts with the HP at which all of them win about equally often. A stronger deck starts with less, a weaker one with more
 - Factions: 7 (one per deadly sin)
 - Total unique cards: 84+ (12 per faction)
 - Website: https://www.7sinscardgame.com
@@ -42,7 +42,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Twilight indigo
 
 ### Greed (Avaritia) — The Collector
-- **Passive: TAX** — 30% of the third tick of its damage becomes ward
+- **Passive: TAX** — 40% of the third tick of its damage becomes ward
 - **Playstyle**: Resource engine. Tax everything, hoard energy, and buy your way to victory.
 - **Strengths**: Energy generation and resource advantage, Tax passive creates shields from damage dealt, strong economy
 - **Weaknesses**: Moderate direct damage, relies on compound ticks for Tax value, vulnerable to energy steal
@@ -69,7 +69,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Divine silver-white
 
 ### Lust (Luxuria) — The Temptress
-- **Passive: TEMPTATION** — Damage over time heals it for 75% of what it deals
+- **Passive: TEMPTATION** — Damage over time heals it for 50% of what it deals
 - **Playstyle**: Sustain predator. Drain life from every wound you inflict and never stop.
 - **Strengths**: Temptation passive heals through damage ticks, sustain and drain simultaneously, spread pressure
 - **Weaknesses**: Lowest per-hit damage, healing tied to dealing damage, weak burst potential

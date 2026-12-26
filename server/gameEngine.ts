@@ -10,7 +10,7 @@
  * Defensive card values scaled ×1.75.
  */
 
-import { startingHp } from "../shared/scales";
+import { weighDecks } from "../shared/weighDecks";
 import { byShareLeft, inTickOrder, inTurnOrder, mostHpFirst, tieRank } from "../shared/turnOrder";
 import { getCardById, getDeckForSin } from "../shared/cardData";
 import {
@@ -209,7 +209,7 @@ export async function startGame(gameId: string): Promise<void> {
       : shuffleDeck(getDeckForSin(player.chosen_sin as SinType)).slice(0, CARDS_PER_DECK);
   });
   // The Scales: starting HP for these sins with these decks, so that everyone wins equally often.
-  const hp = startingHp(players.map((p) => p.chosen_sin as SinType), decks);
+  const hp = await weighDecks(players.map((p, i) => ({ sin: p.chosen_sin as SinType, deck: decks[i] })));
 
   for (let seat = 0; seat < players.length; seat++) {
     const player = players[seat];

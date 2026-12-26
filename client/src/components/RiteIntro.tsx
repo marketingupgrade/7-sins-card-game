@@ -85,7 +85,7 @@ function StepGoal() {
       </div>
       <ul className="space-y-2 text-[15px] leading-snug text-foreground/80">
         <li>
-          Everyone starts with <b className="text-foreground">{START_HP} HP</b>. Reach zero and you are out.
+          You start with about <b className="text-foreground">{START_HP} HP</b>: a stronger deck gets less, a weaker one more. Reach zero and you are out.
         </li>
         <li>
           The last sinner standing wins. Two to four play at once.

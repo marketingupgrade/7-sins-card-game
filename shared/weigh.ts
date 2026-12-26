@@ -15,7 +15,7 @@ export type PlayGames = (hp: readonly number[], games: number, jitter: number, s
 export const LOWEST_START = 60;
 
 /** Games for the last, precise look, by number of players: enough to stay well within the allowed margin. */
-export const WEIGH_GAMES: Record<number, number> = { 2: 60000, 3: 96000, 4: 72000 };
+export const WEIGH_GAMES: Record<number, readonly [settle: number, long: number]> = { 2: [30000, 120000], 3: [15000, 96000], 4: [12000, 72000] };
 
 /** How much 1 HP moves the odds, roughly, by number of players: only where the fit starts. */
 const PER_HP: Record<number, number> = { 2: 0.009, 3: 0.012, 4: 0.015 };
@@ -129,22 +129,30 @@ export function wholeHp(hp: readonly number[]): number[] {
   return out;
 }
 
-/** Weigh the decks behind `play`. `guess` is where to begin; `share` below 1 plays fewer games (slow devices). */
-export async function weigh(players: number, play: PlayGames, guess?: readonly number[], share = 1): Promise<number[]> {
+/** Weigh the decks behind `play`. `guess` is where to begin; `share` below 1 plays fewer games in the long look (slow devices); it is asked just before that look. */
+export async function weigh(players: number, play: PlayGames, guess?: readonly number[], share: () => number = () => 1): Promise<number[]> {
   const usual = PER_HP[players] ?? 0.012;
   let hp = guess ? [...guess] : new Array(players).fill(STARTING_HP);
   let slope = usual;
   // Quick looks to get close, then one long look right on the answer: a single HP can matter there
   // (two players on full HP at rite 20), and a wide look would smooth that over.
   const looks: Array<[games: number, jitter: number, furthest: number]> = [[2000, 90, 170], [3000, 60, 120], [8000, 30, 60], [12000, 8, 30]];
-  for (let i = 0; i < looks.length; i++) {
-    const [games, jitter, furthest] = looks[i];
-    const at = wholeHp(hp);
-    const fit = fitOdds(await play(at, games, jitter, i), at, slope);
-    if (jitter > 20) slope = Math.max(usual * 0.3, fit.perHp.reduce((a, b) => a + b, 0) / players);
-    hp = evenHp(at, fit, STARTING_HP, furthest);
+  let asked = 0;
+  for (const [games, jitter, furthest] of looks) {
+    // Very uneven decks need HP far from the average, where a hit point counts differently: look again until it settles.
+    for (let again = 0; again < 5; again++) {
+      const at = wholeHp(hp);
+      const fit = fitOdds(await play(at, games, jitter, asked++), at, slope);
+      if (jitter > 20) slope = Math.max(usual * 0.3, fit.perHp.reduce((a, b) => a + b, 0) / players);
+      hp = evenHp(at, fit, STARTING_HP, furthest);
+      if (hp.every((v, k) => Math.abs(v - at[k]) < Math.max(4, jitter * 0.8))) break;
+    }
   }
-  const at = wholeHp(hp);
-  const last = await play(at, Math.round((WEIGH_GAMES[players] ?? 60000) * share), 1.4, looks.length);
-  return wholeHp(evenHp(at, fitOdds(last, at, slope), STARTING_HP, 60));
+  // Right on the answer: once to settle, once long.
+  const [settle, long] = WEIGH_GAMES[players] ?? WEIGH_GAMES[2];
+  for (const games of [settle, long * share()]) {
+    const at = wholeHp(hp);
+    hp = evenHp(at, fitOdds(await play(at, Math.round(games), 1.4, asked++), at, slope), STARTING_HP, 60);
+  }
+  return wholeHp(hp);
 }
