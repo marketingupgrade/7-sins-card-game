@@ -23,6 +23,7 @@ import { getClientSupabase } from "@shared/supabaseClient";
 import { FirstVisitIntro } from "@/components/RiteIntro";
 import type { GameState, SinType } from "@shared/gameTypes";
 import { TIMER_OPTIONS, DEFAULT_TURN_TIMER, PRIDE_HUBRIS_MULT } from "@shared/gameTypes";
+import { startingHp } from "@shared/scales";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const LobbyBabylonScene = lazy(() => import("@/components/LobbyBabylonScene"));
@@ -32,7 +33,7 @@ const SINS: { id: SinType; name: string; power: string }[] = [
   { id: "wrath", name: "Wrath", power: "Attackers get their own damage thrown back." },
   { id: "sloth", name: "Sloth", power: "The corruption you hold gives you ward and hurts every rival." },
   { id: "greed", name: "Greed", power: "Damage that lasts gives you ward." },
-  { id: "envy", name: "Envy", power: "Your damage doubles a rival's worst curse." },
+  { id: "envy", name: "Envy", power: "Your damage makes a rival's worst curse grow." },
   { id: "pride", name: "Pride", power: `Play the most expensive card and your damage, healing and ward are ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% stronger.` },
   { id: "lust", name: "Lust", power: "Your damage over time heals you." },
   { id: "gluttony", name: "Gluttony", power: "Destroying rivals' cards gives you corruption." },
@@ -159,6 +160,8 @@ export default function Lobby() {
   const emptySeats = Math.max(0, 4 - players.length);
   const undecided = players.filter((p) => !p.chosenSin && p.id !== playerId);
   const decks = savedDecks(me?.chosenSin);
+  // The Scales: each sin starts with the HP that makes this exact line-up even.
+  const scales = players.length > 1 && players.every((p) => p.chosenSin) ? startingHp(players.map((p) => p.chosenSin as SinType)) : null;
 
   /** Run a change on the server; say so in plain words when it fails. */
   const attempt = async (failure: string, fn: () => Promise<void>): Promise<boolean> => {
@@ -362,6 +365,7 @@ export default function Lobby() {
                   <span className="flex-1 min-w-0 truncate text-[16px] font-bold" style={HEADING}>{p.username || `Player ${i + 1}`}</span>
                   <span className="shrink-0 text-[15px]" style={{ color: p.chosenSin ? runeOf(p.chosenSin).core : "oklch(0.8 0.01 80 / 0.6)" }}>
                     {p.chosenSin ? sinName(p.chosenSin) : p.id === playerId ? "Not chosen yet" : "Choosing…"}
+                    {scales && <span className="block text-right text-[14px] leading-tight text-foreground/70 tabular-nums" data-start-hp>{scales[i]} HP</span>}
                   </span>
                   <span className="shrink-0 w-[62px] text-right text-[14px] text-foreground/50">
                     {p.id === playerId ? "You" : isBot(p.id) ? "Phantom" : p.seatIndex === 0 ? "Host" : "Player"}
@@ -392,6 +396,9 @@ export default function Lobby() {
                 )
               )}
             </div>
+            {scales && scales.some((hp) => hp !== scales[0]) && (
+              <p className="mt-2 px-1 text-[15px] leading-snug text-foreground/60">Starting HP differs so that these sins are evenly matched.</p>
+            )}
             {emptySeats > 0 && <p className="mt-2 px-1 text-[15px] leading-snug text-foreground/60">Playing with friends? They join with the code at the top.</p>}
           </Section>
 

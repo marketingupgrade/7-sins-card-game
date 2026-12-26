@@ -737,7 +737,7 @@ export default function HowToPlay() {
       estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
       tool: [{ "@type": "HowToTool", name: "Web browser (Chrome, Firefox, Safari, Edge)" }],
       step: [
-        { "@type": "HowToStep", position: 1, name: "Choose Your Sin", text: "Pick one of seven sins: Wrath, Sloth, Greed, Pride, Envy, Gluttony or Lust. Each has its own cards and a passive that works by itself. Two to four sinners play; each starts with 333 HP." },
+        { "@type": "HowToStep", position: 1, name: "Choose Your Sin", text: "Pick one of seven sins: Wrath, Sloth, Greed, Pride, Envy, Gluttony or Lust. Each has its own cards and a passive that works by itself. Two to four sinners play; a table starts with 333 HP a head on average, less for the stronger sin and more for the weaker." },
         { "@type": "HowToStep", position: 2, name: "Pick Your Cards", text: "Each rite (round), everyone chooses cards in secret and pays for them with corruption. You start with 2 corruption, gain 1 each rite, and hold up to 7; what you do not spend carries over. Cards cost 0 to 6." },
         { "@type": "HowToStep", position: 3, name: "Seal or Abstain", text: "Seal your cards when you are done, or abstain to play nothing. A card aimed at one foe needs a target. The first sinner to seal starts a short clock for everyone else." },
         { "@type": "HowToStep", position: 4, name: "Watch the Reveal", text: "When all are sealed the cards are revealed and land one by one: cards marked FIRST, then the sinner with the least HP, cheapest card first." },
@@ -850,7 +850,7 @@ export default function HowToPlay() {
                   <Heart className="w-6 h-6 text-green-400" />
                 </div>
                 <p className="text-2xl font-bold text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>333 HP</p>
-                <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>Your mortal coil</p>
+                <p className="text-xs text-white/62" style={{ fontFamily: "var(--font-body)" }}>On average. The lobby shows yours</p>
               </div>
               <div className="rounded-xl p-4 border border-white/8 bg-black/40 text-center">
                 <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3">

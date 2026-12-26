@@ -69,7 +69,7 @@ const FAQ_DATA: FAQItem[] = [
   // Factions
   {
     question: "What are the seven sin factions and their abilities?",
-    answer: "There are seven. Wrath throws part of the damage back at whoever hits it. Sloth turns the corruption it holds into ward and into damage on every rival. Greed turns lasting damage into ward and steals corruption. Envy doubles the worst curse on whoever it hits. Pride is stronger in every rite where it sealed the costliest card. Lust heals from its damage over time. Gluttony burns rivals' cards and gains corruption for it.",
+    answer: "There are seven. Wrath throws part of the damage back at whoever hits it. Sloth turns the corruption it holds into ward and into damage on every rival. Greed turns lasting damage into ward and steals corruption. Envy feeds the worst curse on whoever it hits. Pride is stronger in every rite where it sealed the costliest card. Lust heals from its damage over time. Gluttony burns rivals' cards and gains corruption for it.",
     category: "factions",
   },
   {

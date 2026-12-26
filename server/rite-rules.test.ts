@@ -419,6 +419,41 @@ describe("the last sinner standing", () => {
     expect(game.winner_id).toBe(pid("a"));
   });
 
+  it("a card stops when Wrath's vengeance kills its caster between two hits", async () => {
+    const twice = ALL_CARDS.find((c) => c.sin !== "wrath" && c.effects.filter((e) => e.type === "damage" && e.targetMode !== "self").length >= 2 && c.effects[0].type === "damage");
+    const double = twice ?? ALL_CARDS.find((c) => c.sin !== "wrath" && c.effects[0].type === "damage" && c.effects.slice(1).some((e) => e.type === "heal_steal"))!;
+    await newGame();
+    for (const s of ["c", "d"] as const) Object.assign(row(s), { is_alive: false, current_hp: 0 });
+    Object.assign(row("a"), { current_hp: 1, chosen_sin: double.sin, current_energy: 7, hand: [double.id] });
+    Object.assign(row("b"), { chosen_sin: "wrath", current_hp: double.effects[0].baseValue + 1, current_shield: 0 });
+    await rite({ a: { cards: [{ cardId: double.id, targetPlayerId: pid("b") }] } });
+    expect(row("b")).toMatchObject({ is_alive: true, current_hp: 1 });
+    expect(mem.db.table("games")[0]).toMatchObject({ status: "finished", winner_id: pid("b") });
+  });
+
+  it("leaves one standing when two alliances all draw their knives at once", async () => {
+    await newGame();
+    await rite({ a: { cards: [], extras: { pactWith: pid("b") } }, b: { cards: [], extras: { pactWith: pid("a") } }, c: { cards: [], extras: { pactWith: pid("d") } }, d: { cards: [], extras: { pactWith: pid("c") } } });
+    for (const s of ["a", "b", "c", "d"] as const) Object.assign(row(s), { current_hp: 1 });
+    const stab = { cards: [], extras: { backstab: true } };
+    await rite({ a: stab, b: stab, c: stab, d: stab });
+    const game = mem.db.table("games")[0];
+    expect(game.status).toBe("finished");
+    expect(game.winner_id).toBeTruthy();
+  });
+
+  // Wrath's costly cards used to kill the last rival and then their own caster: nobody won.
+  it("wins with a card that would have cost them their life", async () => {
+    const costly = ALL_CARDS.find((c) => c.effects[0].type === "damage" && c.effects.slice(1).some((e) => e.type === "self_damage"))!;
+    await newGame();
+    for (const s of ["c", "d"] as const) Object.assign(row(s), { is_alive: false, current_hp: 0 });
+    Object.assign(row("a"), { current_hp: 1, current_energy: 7, hand: [costly.id] });
+    Object.assign(row("b"), { current_hp: 1, current_shield: 0 });
+    await rite({ a: { cards: [{ cardId: costly.id, targetPlayerId: pid("b") }] } });
+    expect(row("a")).toMatchObject({ is_alive: true, current_hp: 1 });
+    expect(mem.db.table("games")[0]).toMatchObject({ status: "finished", winner_id: pid("a") });
+  });
+
   // Endurance strikes after the rite has closed. A death there used to be noticed a rite late.
   it("wins the moment Endurance fells the last rival", async () => {
     await newGame();

@@ -266,7 +266,7 @@ const STATIC_PAGES: Record<
   "/balance": {
     title: "Balance Analysis - 7 Deadly Sins Card Game",
     description:
-      "Measured win rates of the seven sins, what each passive does, what we changed and what is still uneven.",
+      "Measured win rates of every line-up of the seven sins, how starting HP evens them out, and what is still uneven.",
   },
   "/changelog": {
     title: "Changelog - 7 Deadly Sins Card Game",

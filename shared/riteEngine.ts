@@ -300,6 +300,8 @@ export async function openReveal(sb: Sb, gameId: string, round: number, players:
   }
   const fresh = new Set<string>();
   for (const { by, on, stack } of stabs) {
+    // The last sinner standing has won, even when everyone draws a knife at once.
+    if (alive.filter((x) => x.is_alive).length <= 1) break;
     const mutual = stabs.some((x) => x.by.id === on.id);
     const drained = mutual ? 0 : backstabDrain(stack);
     on.current_hp = Math.max(0, (on.current_hp ?? 0) - stack);

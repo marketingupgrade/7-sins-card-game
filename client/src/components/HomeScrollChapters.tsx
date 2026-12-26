@@ -1405,7 +1405,7 @@ const BALANCE_JOURNEY: BalanceMilestone[] = [
   { version: "v4",    story: "Scaled card values to their cost." },
   { version: "v5.11", story: "Tuned passives and card values together for the first time." },
   { version: "v5.12", story: "Retuned fifty-nine cards and all seven passives, on a model that got Lust wrong." },
-  { version: "v8.1", story: "Measured on the real game. In simulated games every sin now wins 21 to 27 in a hundred." },
+  { version: "v8.1", story: "Measured every line-up on the real game, and gave each its own starting HP." },
 ];
 
 function MilestoneRow({

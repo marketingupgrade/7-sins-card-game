@@ -1,8 +1,8 @@
 /**
  * Matchup Matrix Page — 7x7 Faction Win Rate Heatmap
  *
- * Visualizes pairwise faction matchup dynamics in a 4-player FFA context.
- * Data derived from Monte Carlo simulation (v5.12 balance: 333 HP, x1.75 defense, Final Reckoning, 59 rebalanced cards, 7 retuned passives).
+ * One duel per cell: what the row sin starts with against the column sin, and how often it wins.
+ * Starting HP comes from shared/scales.ts, win rates from shared/balanceData.ts.
  *
  * Features:
  * - Interactive 7x7 heatmap grid with color-coded cells
@@ -17,7 +17,8 @@ import { useState, useMemo, memo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { SinType, PASSIVE_INFO } from "@shared/gameTypes";
-import { BALANCE_DATE, MATCHUPS, MATCHUP_GAMES } from "@shared/balanceData";
+import { BALANCE_DATE, BALANCE_SIZES, MATCHUPS } from "@shared/balanceData";
+import { startingHp } from "@shared/scales";
 import EmberField from "@/components/EmberField";
 import ScrollReveal from "@/components/ScrollReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -46,39 +47,29 @@ const FACTION_LABELS: Record<SinType, string> = {
   gluttony: "Gluttony",
 };
 
-/** How often the row sin finishes ahead of the column sin at the same table. Measured, see shared/balanceData.ts. */
+/** How often the row sin wins a duel against the column sin. Measured, see shared/balanceData.ts. */
 const MATCHUP_DATA = MATCHUPS;
+const DUEL_GAMES = BALANCE_SIZES[0].games;
+/** What the row sin starts with in that duel. */
+const duelHp = (a: SinType, b: SinType) => startingHp([a, b])[0];
 
 /** What to do about each sin when it sits across the table. */
 const HOW_TO_BEAT: Record<SinType, string> = {
   wrath: "Steal its HP instead of wounding it: theft is not thrown back.",
   sloth: "Drain its corruption. Its ward and the damage it does to everyone both come from what it holds.",
   greed: "Spend your corruption, because Greed can only steal what you still hold. Sacrifice a card to end its long curses before the third tick.",
-  envy: "Halve or end your worst curse before Envy hits you again. It only doubles what is already there.",
+  envy: "Halve or end your worst curse before Envy hits you again. It only feeds what is already there.",
   pride: "Seal something more expensive. If your card costs more than Pride's, it gets no bonus that rite.",
   lust: "Sacrifice a card to cut its curses short. Every later tick that lands on you heals Lust.",
   gluttony: "Expect your discard pile to burn, and strike early, before the burns pay for its expensive cards.",
 };
 
-/* ─── Color Interpolation ───────────────────────────────────── */
-function getHeatColor(value: number): string {
-  // 50 = neutral, <50 = disadvantage (red), >50 = advantage (green)
-  const deviation = value - 50;
-  if (Math.abs(deviation) < 0.5) return "rgba(255, 255, 255, 0.06)";
-  if (deviation > 0) {
-    const intensity = Math.min(deviation / 4, 1);
-    return `rgba(34, 197, 94, ${0.08 + intensity * 0.25})`;
-  } else {
-    const intensity = Math.min(Math.abs(deviation) / 4, 1);
-    return `rgba(239, 68, 68, ${0.08 + intensity * 0.25})`;
-  }
-}
-
-function getTextColor(value: number): string {
-  const deviation = value - 50;
-  if (Math.abs(deviation) < 0.5) return "rgba(255, 255, 255, 0.4)";
-  if (deviation > 0) return "rgba(134, 239, 172, 0.9)";
-  return "rgba(252, 165, 165, 0.9)";
+/* ─── Colour: who starts higher ─────────────────────────────── */
+function getHeatColor(hp: number): string {
+  const d = hp - 333;
+  const intensity = Math.min(Math.abs(d) / 60, 1);
+  if (Math.abs(d) < 3) return "rgba(255, 255, 255, 0.06)";
+  return d > 0 ? `rgba(34, 197, 94, ${0.08 + intensity * 0.3})` : `rgba(239, 68, 68, ${0.08 + intensity * 0.3})`;
 }
 
 /* ─── Heatmap Cell ──────────────────────────────────────────── */
@@ -105,7 +96,7 @@ const HeatmapCell = memo(function HeatmapCell({
     <td
       className={`relative text-center transition-all duration-150 ${hasDetail ? "cursor-pointer" : ""}`}
       style={{
-        background: isDiagonal ? "rgba(255, 255, 255, 0.02)" : getHeatColor(value),
+        background: isDiagonal ? "rgba(255, 255, 255, 0.02)" : getHeatColor(duelHp(attacker, defender)),
         borderBottom: "1px solid rgba(255, 255, 255, 0.04)",
         borderRight: "1px solid rgba(255, 255, 255, 0.04)",
         padding: "0",
@@ -122,11 +113,9 @@ const HeatmapCell = memo(function HeatmapCell({
         {isDiagonal ? (
           <span className="text-white/15 text-xs">—</span>
         ) : (
-          <span
-            className="text-xs sm:text-sm font-mono font-semibold tabular-nums"
-            style={{ color: getTextColor(value) }}
-          >
-            {value.toFixed(1)}%
+          <span className="tabular-nums leading-tight">
+            <span className="block text-sm sm:text-base font-semibold text-white/85">{duelHp(attacker, defender)}</span>
+            <span className="block text-xs text-white/55">{value.toFixed(1)}%</span>
           </span>
         )}
       </div>
@@ -146,10 +135,6 @@ function MatchupDrillDown({
 }) {
   const rate = MATCHUP_DATA[attacker][defender];
   const reverseRate = MATCHUP_DATA[defender][attacker];
-  // Within three points is a coin flip at this number of games.
-  const winner = rate >= 53 ? attacker : rate <= 47 ? defender : null;
-  const winnerColor = winner ? FACTION_COLORS[winner] : "rgba(255,255,255,0.4)";
-
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
@@ -185,13 +170,9 @@ function MatchupDrillDown({
               </div>
             </div>
             <div className="flex flex-col items-center mx-2">
-              <span className="text-lg font-mono font-bold" style={{ color: getTextColor(rate) }}>
-                {rate.toFixed(1)}%
-              </span>
-              <span className="text-[8px] text-white/20">vs</span>
-              <span className="text-sm font-mono" style={{ color: getTextColor(reverseRate) }}>
-                {reverseRate.toFixed(1)}%
-              </span>
+              <span className="text-lg font-bold tabular-nums text-white/90">{duelHp(attacker, defender)}</span>
+              <span className="text-xs text-white/50">HP</span>
+              <span className="text-lg font-bold tabular-nums text-white/90">{duelHp(defender, attacker)}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="text-right">
@@ -211,25 +192,12 @@ function MatchupDrillDown({
             </button>
           </div>
 
-          {/* Winner badge */}
-          {winner && (
-            <div className="flex items-center justify-center gap-2 mt-3 mb-1">
-              <div className="h-px flex-1" style={{ background: `${winnerColor}20` }} />
-              <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: winnerColor, fontFamily: "var(--font-heading)" }}>
-                {FACTION_LABELS[winner]} ahead
-              </span>
-              <div className="h-px flex-1" style={{ background: `${winnerColor}20` }} />
-            </div>
-          )}
         </div>
 
         {/* Content */}
         <div className="p-5 space-y-4">
           <p className="text-sm text-white/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-            {winner
-              ? `${FACTION_LABELS[winner]} finished ahead more often.`
-              : "Close to a coin flip."}{" "}
-            Two other sins sit at the table as well, and they decide a lot.
+            In simulated duels {FACTION_LABELS[attacker]} won {rate.toFixed(1)}% and {FACTION_LABELS[defender]} {reverseRate.toFixed(1)}%.
           </p>
           {(attacker === defender ? [attacker] : [attacker, defender]).map((f) => (
             <div key={f} className="rounded-lg p-3" style={{ background: `${FACTION_COLORS[f]}0d`, border: `1px solid ${FACTION_COLORS[f]}2e` }} data-beat={f}>
@@ -252,23 +220,20 @@ function MatchupDrillDown({
 export default function MatchupMatrix() {
   usePageMeta({
     title: "Matchup Matrix — Faction vs Faction",
-    description: "Interactive matrix of estimated matchups for every faction combination, measured in simulated games on the live rules.",
+    description: "Starting HP and win rate of every duel between two sins, measured in simulated games on the real engine.",
     canonicalPath: "/matchups",
   });
 
   const [hoveredCell, setHoveredCell] = useState<string | null>(null);
   const [drilldownCell, setDrilldownCell] = useState<string | null>(null);
 
-  // Compute strongest/weakest matchups for each faction
+  // Whom each sin finds easiest and hardest, read from the HP that evens the duel.
   const factionStats = useMemo(() => {
     return FACTIONS.map((faction) => {
-      const matchups = FACTIONS.filter((f) => f !== faction).map((opp) => ({
-        opponent: opp,
-        rate: MATCHUP_DATA[faction][opp],
-      }));
-      const best = matchups.reduce((a, b) => (a.rate > b.rate ? a : b));
-      const worst = matchups.reduce((a, b) => (a.rate < b.rate ? a : b));
-      const avg = matchups.reduce((sum, m) => sum + m.rate, 0) / matchups.length;
+      const duels = FACTIONS.filter((f) => f !== faction).map((opponent) => ({ opponent, hp: duelHp(faction, opponent) }));
+      const best = duels.reduce((a, b) => (a.hp < b.hp ? a : b));
+      const worst = duels.reduce((a, b) => (a.hp > b.hp ? a : b));
+      const avg = duels.reduce((sum, d) => sum + d.hp, 0) / duels.length;
       return { faction, best, worst, avg };
     });
   }, []);
@@ -330,8 +295,8 @@ export default function MatchupMatrix() {
               className="text-sm sm:text-base text-white/40 max-w-xl mx-auto leading-relaxed"
               style={{ fontFamily: "var(--font-body)" }}
             >
-              How often the row sin finishes ahead of the column sin when both sit at the same table of four.
-              Measured in {MATCHUP_GAMES.toLocaleString("en-US")} simulated games on the live rules. 50% is even. Real players can do very differently.
+              What the row sin starts with in a duel against the column sin, and how often it then wins.
+              Measured in {DUEL_GAMES.toLocaleString("en-US")} simulated duels. 50% is even. Real players can do very differently.
             </p>
           </motion.div>
         </div>
@@ -424,18 +389,18 @@ export default function MatchupMatrix() {
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-[10px] text-white/30">
+            <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-sm text-white/55">
               <div className="flex items-center gap-1.5">
                 <div className="w-4 h-3 rounded" style={{ background: "rgba(239, 68, 68, 0.25)" }} />
-                <span>Disadvantage (&lt;50%)</span>
+                <span>Starts lower: the stronger sin</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-4 h-3 rounded" style={{ background: "rgba(255, 255, 255, 0.06)" }} />
-                <span>Even (~50%)</span>
+                <span>Starts level</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-4 h-3 rounded" style={{ background: "rgba(34, 197, 94, 0.25)" }} />
-                <span>Advantage (&gt;50%)</span>
+                <span>Starts higher: the weaker sin</span>
               </div>
               <div className="flex items-center gap-1.5 text-amber-200/30">
                 <span>Tap any cell for details</span>
@@ -463,8 +428,8 @@ export default function MatchupMatrix() {
                   <span className="text-sm font-bold" style={{ color: FACTION_COLORS[tooltipInfo.defender], fontFamily: "var(--font-heading)" }}>
                     {FACTION_LABELS[tooltipInfo.defender]}
                   </span>
-                  <span className="ml-auto text-sm font-mono" style={{ color: getTextColor(tooltipInfo.rate) }}>
-                    {tooltipInfo.rate.toFixed(1)}%
+                  <span className="ml-auto text-sm tabular-nums text-white/80">
+                    {duelHp(tooltipInfo.attacker, tooltipInfo.defender)} against {duelHp(tooltipInfo.defender, tooltipInfo.attacker)} HP, wins {tooltipInfo.rate.toFixed(1)}%
                   </span>
                 </div>
               </motion.div>
@@ -503,25 +468,25 @@ export default function MatchupMatrix() {
                     {FACTION_LABELS[faction]}
                   </span>
                   <span className="ml-auto text-xs font-mono text-white/30">
-                    avg {avg.toFixed(1)}%
+                    {Math.round(avg)} HP on average
                   </span>
                 </div>
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-white/40">Best vs</span>
+                    <span className="text-white/40">Strongest against</span>
                     <span className="flex items-center gap-1">
                       <SinCrest sin={best.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(134, 239, 172, 0.8)" }} className="font-mono">
-                        {best.rate.toFixed(1)}%
+                        {best.hp} HP
                       </span>
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-white/40">Worst vs</span>
+                    <span className="text-white/40">Weakest against</span>
                     <span className="flex items-center gap-1">
                       <SinCrest sin={worst.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(252, 165, 165, 0.8)" }} className="font-mono">
-                        {worst.rate.toFixed(1)}%
+                        {worst.hp} HP
                       </span>
                     </span>
                   </div>
@@ -553,9 +518,9 @@ export default function MatchupMatrix() {
               Methodology Note
             </h3>
             <p className="text-xs text-white/35 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
-              Computer players sat at tables of four with four different sins and the full rules: vows, sacrifices, debt,
-              alliances and backstabs. They ran on the same engine that runs your games, in {BALANCE_DATE}. Whoever falls last
-              finishes highest. A cell can be a few points off by chance, and people play in ways a computer does not.
+              Computer players duelled with random decks and the full rules: vows, sacrifices and debt. They ran on the same engine
+              that runs your games, in {BALANCE_DATE}. With three or four players the starting HP is different again: the lobby shows
+              it. People play in ways a computer does not.
             </p>
           </div>
         </div>

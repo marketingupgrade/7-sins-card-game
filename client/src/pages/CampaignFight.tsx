@@ -203,13 +203,13 @@ export default function CampaignFight() {
       setActiveCampaignMission(m.id, gameId);
       markAttempt(m.id);
 
-      // 6. Start the game. `startGame` resets every player's HP to
-      //    STARTING_HP, so any boss HP boost has to land *after* it.
+      // 6. Start the game. `startGame` sets every player's HP
+      //    from the Scales, so any boss HP boost has to land *after* it, on top.
       await startGame(gameId);
 
       if (m.boss.hpBoost && m.boss.hpBoost > 0) {
-        const { STARTING_HP } = await import("../../../shared/gameTypes");
-        const boostedHp = STARTING_HP + m.boss.hpBoost;
+        const { data: boss } = await sb.from("game_players").select("max_hp").eq("game_id", gameId).eq("player_id", botId).single();
+        const boostedHp = (boss?.max_hp ?? 333) + m.boss.hpBoost;
         await sb
           .from("game_players")
           .update({ current_hp: boostedHp, max_hp: boostedHp })

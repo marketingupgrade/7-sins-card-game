@@ -13,10 +13,11 @@ import { type ReactNode, memo, useCallback, lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import {
-  GREED_TAX_PCT, LUST_TEMPTATION_PCT, PRIDE_HUBRIS_MULT, SLOTH_ENDURANCE_AOE_MULT, WRATH_VENGEANCE_PCT,
+  GREED_TAX_PCT, LUST_TEMPTATION_PCT, PRIDE_HUBRIS_MULT, SLOTH_ENDURANCE_AOE_MULT, WRATH_VENGEANCE_PCT, ENVY_JEALOUSY_PCT,
   type SinType,
 } from "@shared/gameTypes";
-import { BALANCE_DATE, BALANCE_GAMES, BALANCE_TABLES, WIN_BEFORE, WIN_NOW } from "@shared/balanceData";
+import { BALANCE_DATE, BALANCE_GAMES, BALANCE_SIZES, BALANCE_TABLES } from "@shared/balanceData";
+import { startingHp } from "@shared/scales";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import Icon from "@/components/Icon";
@@ -80,30 +81,28 @@ const Section = memo(function Section({
   );
 });
 
-/* ─── Win rates, before and now ──────────────────────────────── */
-const AXIS_MAX = 45;
-
+/* ─── The most uneven line-up, before and now ────────────────── */
 function WinRateChart() {
   return (
     <figure className="my-6 rounded-xl border border-white/5 p-4 sm:p-6" style={{ background: "rgba(15, 12, 10, 0.6)" }} data-win-chart>
       <figcaption className="text-base text-white/80 mb-1" style={{ fontFamily: "var(--font-heading)" }}>
-        Win rate of each sin, average over six kinds of table
+        How often the strongest sin wins in the most uneven line-up
       </figcaption>
       <p className="text-sm text-white/55 mb-4 flex flex-wrap gap-x-5 gap-y-1" style={{ fontFamily: "var(--font-body)" }}>
         <span className="inline-flex items-center gap-2"><i className="inline-block w-4 h-2.5 rounded-sm" style={{ background: "#f59e0b" }} />Now</span>
         <span className="inline-flex items-center gap-2"><i className="inline-block w-4 h-1.5 rounded-sm" style={{ background: "rgba(255,255,255,0.35)" }} />Before</span>
-        <span className="inline-flex items-center gap-2"><i className="inline-block w-0 h-4 border-l border-dashed border-white/60" />25%, even</span>
+        <span className="inline-flex items-center gap-2"><i className="inline-block w-0 h-4 border-l border-dashed border-white/60" />Even</span>
       </p>
-      <div className="relative space-y-3">
-        {SIN_ORDER.map((sin) => (
-          <div key={sin} className="grid grid-cols-[5rem_1fr_3rem] gap-3 items-center" title={`${SIN_LABELS[sin]}: ${WIN_NOW[sin].toFixed(1)}% now, ${WIN_BEFORE[sin].toFixed(1)}% before`}>
-            <span className="text-sm text-white/75" style={{ fontFamily: "var(--font-heading)" }}>{SIN_LABELS[sin]}</span>
+      <div className="relative space-y-4">
+        {BALANCE_SIZES.map((t) => (
+          <div key={t.players} className="grid grid-cols-[6.5rem_1fr_3.75rem] gap-3 items-center" title={`${t.label}: ${t.highest.toFixed(2)}% now, ${t.before.toFixed(1)}% before, ${t.even}% is even`}>
+            <span className="text-sm leading-tight text-white/75" style={{ fontFamily: "var(--font-heading)" }}>{t.label}</span>
             <div className="relative py-0.5">
-              <div className="h-3 rounded-r" style={{ width: `${(WIN_NOW[sin] / AXIS_MAX) * 100}%`, background: "#f59e0b" }} />
-              <div className="h-1.5 mt-0.5 rounded-r" style={{ width: `${(WIN_BEFORE[sin] / AXIS_MAX) * 100}%`, background: "rgba(255,255,255,0.35)" }} />
-              <span className="absolute -inset-y-1.5 border-l border-dashed border-white/60" style={{ left: `${(25 / AXIS_MAX) * 100}%` }} />
+              <div className="h-3 rounded-r" style={{ width: `${t.highest}%`, background: "#f59e0b" }} />
+              <div className="h-1.5 mt-0.5 rounded-r" style={{ width: `${t.before}%`, background: "rgba(255,255,255,0.35)" }} />
+              <span className="absolute -inset-y-1.5 border-l border-dashed border-white/60" style={{ left: `${t.even}%` }} />
             </div>
-            <span className="text-sm text-white/85 text-right tabular-nums">{WIN_NOW[sin].toFixed(0)}%</span>
+            <span className="text-sm text-white/85 text-right tabular-nums">{t.highest.toFixed(1)}%</span>
           </div>
         ))}
       </div>
@@ -204,7 +203,8 @@ function FactionBadge({ name, color }: { name: string; color: string }) {
 /* ─── Table of Contents ──────────────────────────────────────── */
 const TOC_ITEMS = [
   { id: "summary", label: "Where we stand" },
-  { id: "tables", label: "Table by table" },
+  { id: "tables", label: "Sin by sin" },
+  { id: "scales", label: "The Scales" },
   { id: "passives", label: "The seven passives" },
   { id: "changes", label: "What we changed" },
   { id: "uneven", label: "Still uneven" },
@@ -257,7 +257,7 @@ function TableOfContents() {
 export default function BalanceAnalysis() {
   usePageMeta({
     title: "Balance Analysis — How We Tune the Seven Sins",
-    description: "Measured win rates of the seven sins, what each passive does, what we changed and what is still uneven.",
+    description: "Measured win rates of every line-up of the seven sins, how starting HP evens them out, and what is still uneven.",
     canonicalPath: "/balance",
   });
 
@@ -307,14 +307,14 @@ export default function BalanceAnalysis() {
           </h1>
 
           <p className="text-white/40 text-base md:text-lg max-w-2xl mx-auto leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
-            Four players at the table, so every sin should win one game in four. We are not there yet. This is how close it is, and what is still uneven.
+            Whoever you play and whoever you meet, every sin at the table should win equally often. We are not there yet for every way to play. This is how close it is, and what is still uneven.
           </p>
 
           {/* Key stats row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-10 max-w-3xl mx-auto">
-            <StatCard value="25%" label="Target Win Rate" />
+            <StatCard value={String(BALANCE_SIZES.reduce((n, t) => n + t.lineups, 0))} label="Line-ups Tested" />
             <StatCard value="424" label="Total Cards" />
-            <StatCard value="7" label="Passives Tuned" />
+            <StatCard value={`${(BALANCE_GAMES / 1e6).toFixed(1)}M`} label="Simulated Games" />
             <StatCard value={BALANCE_DATE} label="Latest Tuning" />
           </div>
 
@@ -333,32 +333,51 @@ export default function BalanceAnalysis() {
         <Section id="summary" number="01" title="Where we stand">
           <div className="prose-gothic">
             <p>
-              Every sin now wins between <strong>{Math.min(...SIN_ORDER.map((s) => WIN_NOW[s])).toFixed(0)}% and {Math.max(...SIN_ORDER.map((s) => WIN_NOW[s])).toFixed(0)}%</strong> of
-              its games, averaged over six kinds of table. Before this pass it was {Math.min(...SIN_ORDER.map((s) => WIN_BEFORE[s])).toFixed(0)}% to {Math.max(...SIN_ORDER.map((s) => WIN_BEFORE[s])).toFixed(0)}%.
-              These are simulated games between computer players, on the same engine that runs yours.
+              We used to look at averages. An average can be even while single games are not: a sin that loses every duel and wins at
+              every full table looks fine. So now we measure <strong>every line-up on its own</strong>: every pair, every three and every four sins.
+              The aim is that no sin wins more than one point above its fair share, in any of them.
             </p>
           </div>
           <WinRateChart />
-        </Section>
-
-        <Section id="tables" number="02" title="Table by table">
-          <div className="prose-gothic">
-            <p>Win rate now, per kind of table. Even is 25% with four players, 33% with three and 50% in a duel.</p>
-          </div>
           <DataTable
-            headers={["Table", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
-            rows={BALANCE_TABLES.map((t) => [t.label, ...SIN_ORDER.map((s) => `${t.now[s].toFixed(0)}%`)])}
+            headers={["Table", "Line-ups", "Even", "Highest win rate", "Limit", "Within"]}
+            rows={BALANCE_SIZES.map((t) => [t.label, String(t.lineups), `${t.even.toFixed(2)}%`, `${t.highest.toFixed(2)}%`, `${t.limit.toFixed(2)}%`, `${t.within} of ${t.lineups}`])}
           />
         </Section>
 
-        <Section id="passives" number="03" title="The seven passives">
+        <Section id="tables" number="02" title="Sin by sin">
+          <div className="prose-gothic">
+            <p>Win rate of each sin, averaged over all its line-ups. Even is 50% in a duel, 33.33% with three players and 25% with four.</p>
+          </div>
+          <DataTable
+            headers={["Table", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
+            rows={BALANCE_TABLES.map((t) => [t.label, ...SIN_ORDER.map((s) => `${t.now[s].toFixed(1)}%`)])}
+          />
+        </Section>
+
+        <Section id="scales" number="03" title="The Scales">
+          <div className="prose-gothic">
+            <p>
+              A card is as strong in one game as in the next, so card numbers alone cannot make Wrath even against Sloth and against Envy
+              at the same time. <strong>Starting HP can.</strong> Each line-up has its own: the stronger sin starts lower, the weaker one higher, and
+              the table still averages 333 a head. The lobby shows it as soon as everyone has chosen.
+            </p>
+            <p>Starting HP of the row against the column, in a duel:</p>
+          </div>
+          <DataTable
+            headers={["", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}
+            rows={SIN_ORDER.map((a) => [SIN_LABELS[a], ...SIN_ORDER.map((b) => String(startingHp([a, b])[0]))])}
+          />
+        </Section>
+
+        <Section id="passives" number="04" title="The seven passives">
           <ul className="my-6 space-y-3">
             {([
 
-              [<FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "Vengeance", `Throws ${pct(WRATH_VENGEANCE_PCT)} of the damage it takes back at the attacker`, "The same"],
+              [<FactionBadge name="Wrath" color={FACTION_COLORS.wrath} />, "Vengeance", `Throws ${pct(WRATH_VENGEANCE_PCT)} of the damage it takes back at the attacker`, "62%"],
               [<FactionBadge name="Sloth" color={FACTION_COLORS.sloth} />, "Endurance", `Each rite: ward from the corruption it holds, and ${SLOTH_ENDURANCE_AOE_MULT} damage per corruption to every rival`, "1 damage per corruption"],
               [<FactionBadge name="Greed" color={FACTION_COLORS.greed} />, "Tax", `${pct(GREED_TAX_PCT)} of the third tick of its damage becomes ward`, "6%, usually 1 ward"],
-              [<FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "Jealousy", "A hit doubles the target's worst curse", "Made it 48% worse"],
+              [<FactionBadge name="Envy" color={FACTION_COLORS.envy} />, "Jealousy", `A hit makes the target's worst curse ${pct(ENVY_JEALOUSY_PCT)} stronger`, "Made it 48% worse"],
               [<FactionBadge name="Pride" color={FACTION_COLORS.pride} />, "Hubris", `Seal the costliest card: damage, healing and ward ${pct(PRIDE_HUBRIS_MULT - 1)} stronger`, "59% stronger, and corruption doubled"],
               [<FactionBadge name="Lust" color={FACTION_COLORS.lust} />, "Temptation", `Damage over time heals it for ${pct(LUST_TEMPTATION_PCT)}`, "1%, usually 0 HP"],
               [<FactionBadge name="Gluttony" color={FACTION_COLORS.gluttony} />, "Devourer", "About 2 corruption for every 5 cards burned", "About 2 for every card"],
@@ -375,7 +394,7 @@ export default function BalanceAnalysis() {
           </ul>
         </Section>
 
-        <Section id="changes" number="04" title="What we changed, and why">
+        <Section id="changes" number="05" title="What we changed, and why">
           <div className="prose-gothic">
             <p>
               <strong>Corruption wins games, not damage.</strong> You gain one corruption a rite. Corruption effects compound like
@@ -390,41 +409,46 @@ export default function BalanceAnalysis() {
               called Lust the strongest sin, so its healing was cut to 1%. In the real game Lust was the weakest. Both passives work again.
             </p>
             <p>
-              <strong>Cards.</strong> Greed's damage, ward and thefts of HP and ward are about a quarter lower. Envy's damage and thefts are about a tenth higher.
-              The cards of Wrath, Sloth, Lust and Gluttony did not change.
+              <strong>Cards.</strong> Wrath and Envy were made for one rival and Sloth for a full table. Damage to a single rival is now lower for
+              Wrath and Envy and higher for Sloth. Damage to several rivals went up for Wrath and Envy.
+            </p>
+            <p>
+              <strong>Starting HP.</strong> The Scales close what is left, line-up by line-up.
             </p>
           </div>
         </Section>
 
-        <Section id="uneven" number="05" title="Still uneven">
+        <Section id="uneven" number="06" title="Still uneven">
           <div className="prose-gothic">
             <p>
-              <strong>Duels.</strong> With one rival, Wrath and Envy win far more than half and Sloth far less. Changing the passives for duels
-              barely helped, so this needs another answer. The game is built for three and four.
+              <strong>Phantoms among themselves.</strong> The Scales are set for players who know the game. Phantoms play simpler, and when they
+              fight each other Gluttony wins far more than its share and Envy far less.
             </p>
             <p>
-              <strong>Tables of three.</strong> Envy wins about 43% where 33% is even.
+              <strong>Decks you build.</strong> We measure with random decks of 30. A sharp deck beats a random one, as it should, and nobody can
+              measure every deck.
             </p>
             <p>
-              <strong>Phantoms among themselves.</strong> When no human plays, Gluttony wins most often. With you at the table, that edge is nearly gone.
+              <strong>People.</strong> You bluff, hold grudges and make deals. That is the point of the game, and no simulation catches it.
             </p>
           </div>
         </Section>
 
-        <Section id="methodology" number="06" title="How we measure">
+        <Section id="methodology" number="07" title="How we measure">
           <div className="prose-gothic">
             <p>
-              {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}, with random decks of 30 from each sin. The skilled players pick their best cards
-              for the corruption they have, borrow, sacrifice, swear vows and ally. Some of them backstab. Phantoms are the ones you meet in the game.
+              {BALANCE_GAMES.toLocaleString("en-US")} simulated games in {BALANCE_DATE}, on the same engine that runs yours, with random decks of 30 from
+              each sin. The players pick their best cards for the corruption they have, borrow, sacrifice, swear vows and ally. Some of them backstab.
+              Starting HP was set on other games than the ones counted here.
             </p>
             <p>
-              A win rate can be about two points off by chance. And people are not computer players: a deck you built yourself, or a friend who
-              holds a grudge, will change these numbers. Per pairing of sins, see the <Link href="/matchups" className="underline hover:text-white">matchup matrix</Link>.
+              Tables where everyone plays the same sin are even by themselves and are not counted. Per pair of sins, see
+              the <Link href="/matchups" className="underline hover:text-white">matchup matrix</Link>.
             </p>
           </div>
         </Section>
 
-        <Section id="discussion" number="07" title="Discussion">
+        <Section id="discussion" number="08" title="Discussion">
           <div>
             {/* ── Community Discussion (database-backed) ── */}
             <div className="mt-10 pt-8 border-t border-white/5">

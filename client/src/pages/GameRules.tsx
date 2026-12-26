@@ -428,7 +428,7 @@ export default function GameRules() {
           <RuleSection id="core" number="I" title="Core Rules">
             {/* Quick stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6">
-              <StatCard label="Starting HP" value={STARTING_HP} sublabel="per player" />
+              <StatCard label="Starting HP" value={STARTING_HP} sublabel="on average" />
               <StatCard label="Rites" value={MAX_ROUNDS} sublabel="at most" />
               <StatCard label="Players" value="2–4" sublabel="free-for-all" />
               <StatCard label="Cards/Deck" value={CARDS_PER_DECK} sublabel="per faction" />
@@ -437,8 +437,9 @@ export default function GameRules() {
             <div className="prose-gothic text-sm text-white/75 space-y-3" style={{ fontFamily: "var(--font-body)" }}>
               <p>
                 The 7 Deadly Sins is a <strong>free-for-all for two to four players</strong>. Each commands one of
-                seven factions, one per deadly sin. Everyone starts with <strong>{STARTING_HP} HP</strong> and fights
-                over at most <strong>{MAX_ROUNDS} rites</strong> (rounds) with cards that keep hitting after they are
+                seven factions, one per deadly sin. A table starts with <strong>{STARTING_HP} HP</strong> a head on
+                average. Some sins are stronger against each other, so <strong>the Scales</strong> give the stronger one
+                fewer HP and the weaker one more: the lobby shows who starts with what. Everyone fights over at most <strong>{MAX_ROUNDS} rites</strong> (rounds) with cards that keep hitting after they are
                 played, harder each time.
               </p>
               <p>

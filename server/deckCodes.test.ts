@@ -1,4 +1,4 @@
-import { MATCHUPS, WIN_NOW } from "../shared/balanceData";
+import { BALANCE_SIZES, MATCHUPS } from "../shared/balanceData";
 /**
  * Tests for deck import/export codes and matchup matrix data consistency
  */
@@ -207,20 +207,12 @@ describe("Matchup Matrix Data Consistency", () => {
     }
   });
 
-  it("no pairing is a foregone conclusion (35-65%)", () => {
-    for (const a of FACTIONS) {
-      for (const b of FACTIONS) {
-        expect(MATCHUP_DATA[a][b]).toBeGreaterThanOrEqual(35);
-        expect(MATCHUP_DATA[a][b]).toBeLessThanOrEqual(65);
-      }
+  it("the measured balance is close to even in every line-up", () => {
+    for (const t of BALANCE_SIZES) {
+      expect(t.even).toBeCloseTo(100 / t.players, 1);
+      expect(t.highest, t.label).toBeLessThanOrEqual(t.even + 1.5);
+      expect(t.within, t.label).toBeLessThanOrEqual(t.lineups);
     }
-  });
-
-  it("every sin wins between 20% and 30% of its games on average", () => {
-    for (const f of FACTIONS) {
-      const w = (WIN_NOW as Record<string, number>)[f];
-      expect(w).toBeGreaterThanOrEqual(20);
-      expect(w).toBeLessThanOrEqual(30);
-    }
+    for (const a of FACTIONS) for (const b of FACTIONS) expect(Math.abs(MATCHUP_DATA[a][b] - 50), `${a} ${b}`).toBeLessThanOrEqual(1.5);
   });
 });

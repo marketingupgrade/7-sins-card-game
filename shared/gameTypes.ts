@@ -184,8 +184,8 @@ export interface CardDefinition {
  * 2026 on this engine at six kinds of table (see /balance):
  * - Wrath:    VENGEANCE — reflect part of the damage that gets past your ward
  * - Sloth:    ENDURANCE — each rite: ward from corruption × hand, and corruption × AOE_MULT damage to every rival
- * - Greed:    TAX — half of a damage effect's third tick becomes ward
- * - Envy:     JEALOUSY — a hit doubles the target's worst curse
+ * - Greed:    TAX — part of a damage effect's third tick becomes ward
+ * - Envy:     JEALOUSY — a hit makes the target's worst curse stronger
  * - Pride:    HUBRIS — seal the costliest card (ties count): damage, healing and ward × PRIDE_HUBRIS_MULT
  * - Lust:     TEMPTATION — damage over time heals you for most of what it deals
  * - Gluttony: DEVOURER — corruption for burned cards, about 2 for every 5
@@ -201,15 +201,15 @@ export const ENERGY_PER_TURN = 1; // +1 energy gained per round
 export const CONSUME_ENERGY_REFUND = 1; // +1 energy when banishing a card (max 1 consume per turn)
 
 // Passive constants. Change one and the simulated win rates on /balance no longer hold.
-export const WRATH_VENGEANCE_PCT = 0.62;
-export const SLOTH_ENDURANCE_MULT = 0.288;
+export const WRATH_VENGEANCE_PCT = 0.3;
+export const SLOTH_ENDURANCE_MULT = 0.2;
 export const SLOTH_ENDURANCE_CAP = 23;
-export const SLOTH_ENDURANCE_AOE_MULT = 2.5; // damage to every rival per corruption held, each rite
-export const GREED_TAX_PCT = 0.5;
+export const SLOTH_ENDURANCE_AOE_MULT = 1.5; // damage to every rival per corruption held, each rite
+export const GREED_TAX_PCT = 0.3;
 export const GREED_TAX_TICK = 2; // triggers on tick index 2
-export const ENVY_JEALOUSY_PCT = 1; // +100%: doubles the worst curse
-export const PRIDE_HUBRIS_MULT = 1.3; // damage, healing and ward only, see withHubris
-export const LUST_TEMPTATION_PCT = 0.7;
+export const ENVY_JEALOUSY_PCT = 0.6; // the worst curse on the target grows by this much
+export const PRIDE_HUBRIS_MULT = 1.15; // damage, healing and ward only, see withHubris
+export const LUST_TEMPTATION_PCT = 0.75;
 export const GLUTTONY_DEVOURER_ENERGY = 0.4; // rounded: 1 card burned gives 0, 2 or 3 give 1, 4 to 6 give 2
 
 /**
@@ -251,8 +251,8 @@ const HUBRIS_SPARES: readonly EffectType[] = ["energy_gain", "energy_regen", "en
 export const PASSIVE_INFO: Record<SinType, { name: string; description: string; icon: string }> = {
   wrath: { name: "VENGEANCE", description: `Strike me and feel the wound twice. Reflects ${Math.round(WRATH_VENGEANCE_PCT * 100)}% of the damage back to the attacker.`, icon: "⚔" },
   sloth: { name: "ENDURANCE", description: "Patience is armor. Every rite the corruption you hold gives you ward and hurts every rival.", icon: "🛡" },
-  greed: { name: "TAX", description: "Every wound you deal fills my coffers. Half of each third tick of damage becomes your ward.", icon: "💰" },
-  envy: { name: "JEALOUSY", description: "Your suffering looks good on you. A hit doubles the target's worst curse.", icon: "👁" },
+  greed: { name: "TAX", description: `Every wound you deal fills my coffers. ${Math.round(GREED_TAX_PCT * 100)}% of each third tick of damage becomes your ward.`, icon: "💰" },
+  envy: { name: "JEALOUSY", description: `Your suffering looks good on you. A hit makes the target's worst curse ${Math.round(ENVY_JEALOUSY_PCT * 100)}% stronger.`, icon: "👁" },
   pride: { name: "HUBRIS", description: `Assert dominance. Seal the costliest card of the rite (ties count) and your damage, healing and ward are ${Math.round((PRIDE_HUBRIS_MULT - 1) * 100)}% stronger.`, icon: "👑" },
   lust: { name: "TEMPTATION", description: `Your pain is my pleasure. Damage over time heals you for ${Math.round(LUST_TEMPTATION_PCT * 100)}% of what it deals.`, icon: "❤" },
   gluttony: { name: "DEVOURER", description: "Consume their arsenal. Every 2 or 3 cards you burn at once give 1 corruption.", icon: "🔥" },

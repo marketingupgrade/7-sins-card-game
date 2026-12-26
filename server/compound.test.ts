@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from "vitest";
 import type { ActiveEffect, CardDefinition, PlayerState } from "../shared/gameTypes";
+import { LUST_TEMPTATION_PCT } from "../shared/gameTypes";
 import {
   effectTicks,
   forecastActive,
@@ -95,7 +96,7 @@ describe("forecastActive", () => {
   });
 
   it("shows Lust what its damage over time gives back, and nobody else", () => {
-    expect(forecastActive([effect({})], "gp-a", 2, "lust").map((s) => s.net)).toEqual([7, 14]);
+    expect(forecastActive([effect({})], "gp-a", 2, "lust").map((s) => s.net)).toEqual([10, 20].map((dmg) => Math.round(dmg * LUST_TEMPTATION_PCT)));
     expect(forecastActive([effect({})], "gp-a", 2, "wrath").map((s) => s.net)).toEqual([0, 0]);
   });
 
@@ -104,7 +105,7 @@ describe("forecastActive", () => {
     const hit = card({ effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }] });
     const f = forecastPending([{ card: hit, targetPlayerId: "b" }], lust, [lust, player("b")], 2);
     expect(f.b.map((s) => s.net)).toEqual([-30, -40]);
-    expect(f.a.map((s) => s.net)).toEqual([14, 28]);
+    expect(f.a.map((s) => s.net)).toEqual([15, 30]);
   });
 
   it("credits heal_steal to its caster", () => {

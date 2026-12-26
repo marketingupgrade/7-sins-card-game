@@ -10,6 +10,7 @@
  * Defensive card values scaled ×1.75.
  */
 
+import { startingHp } from "@shared/scales";
 import { inTickOrder, inTurnOrder, tieRank } from "@shared/turnOrder";
 import { getClientSupabase } from "../../../shared/supabaseClient";
 import { getCardById, getDeckForSin } from "../../../shared/cardData";
@@ -251,7 +252,11 @@ export async function startGame(gameId: string): Promise<void> {
   const allReady = players.every((p) => p.chosen_sin);
   if (!allReady) throw new Error("All players must choose a sin");
 
-  for (const player of players) {
+  // The Scales: this line-up's starting HP, so that every sin at the table wins equally often.
+  const hp = startingHp(players.map((p) => p.chosen_sin as SinType));
+
+  for (let seat = 0; seat < players.length; seat++) {
+    const player = players[seat];
     // Use custom deck if player selected one, otherwise pick random 30 from full 54-card faction pool
     const fullDeck = getDeckForSin(player.chosen_sin as SinType);
     const customDeckIds = player.custom_deck_ids;
@@ -268,8 +273,8 @@ export async function startGame(gameId: string): Promise<void> {
         hand: hand,
         deck: remainingDeck,
         discard_pile: [],
-        current_hp: STARTING_HP,
-        max_hp: STARTING_HP,
+        current_hp: hp[seat],
+        max_hp: hp[seat],
         is_alive: true,
         current_energy: STARTING_ENERGY,
         max_energy: MAX_ENERGY,
@@ -609,7 +614,12 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     // ─── Resolve Effects (ALL COMPOUND) ───────────────────────
     const effectDescriptions: string[] = [];
 
+    // A card can kill its own caster: by its price, or by Wrath's vengeance between two hits.
+    // If the last rival falls first the caster has won and pays nothing more; if the caster falls, the rest never lands.
+    const risky = card.effects.some((e) => e.type === "self_damage") || currentPlayers.some((p: any) => p.is_alive && p.id !== freshPlayer.id && p.chosen_sin === "wrath");
+
     for (const effect of card.effects) {
+      if (risky && effect !== card.effects[0] && (await cardIsOver(gameId, freshPlayer.id))) break;
       const targets = resolveTargets(effect, freshPlayer, currentPlayers, play.targetPlayerId, sparedBy(reveal, play.playerId));
       const cardBase = hubris.has(play.playerId) ? withHubris(effect.baseValue, effect.type) : effect.baseValue;
 
@@ -1521,6 +1531,13 @@ async function doubleAllAfflictions(gameId: string): Promise<void> {
         .eq("id", effect.id);
     }
   }
+}
+
+/** Nothing more of a card lands once the game is won, or once its caster has fallen. */
+async function cardIsOver(gameId: string, casterId: string): Promise<boolean> {
+  const { data } = await getClientSupabase().from("game_players").select("id, is_alive").eq("game_id", gameId);
+  const standing = (data || []).filter((p: any) => p.is_alive);
+  return standing.length <= 1 || !standing.some((p: any) => p.id === casterId);
 }
 
 // ─── Helper: how many sinners still stand ───────────────────

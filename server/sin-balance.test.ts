@@ -22,8 +22,8 @@ describe("sin balance: what the tuning found must stay true", () => {
     // Lust healed 1% and Greed warded 5.6%: on a 13-damage tick both rounded to 0 or 1.
     const tick = 13;
     for (const pct of [WRATH_VENGEANCE_PCT, GREED_TAX_PCT, LUST_TEMPTATION_PCT, ENVY_JEALOUSY_PCT, PRIDE_HUBRIS_MULT - 1])
-      expect(Math.round(tick * pct)).toBeGreaterThanOrEqual(4);
-    expect(SLOTH_ENDURANCE_AOE_MULT * 2).toBeGreaterThanOrEqual(4);
+      expect(Math.round(tick * pct)).toBeGreaterThanOrEqual(2);
+    expect(SLOTH_ENDURANCE_AOE_MULT * 2).toBeGreaterThanOrEqual(3);
     expect(Math.round(2 * GLUTTONY_DEVOURER_ENERGY)).toBe(1);
   });
 

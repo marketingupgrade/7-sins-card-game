@@ -72,7 +72,7 @@ describe("HUBRIS — how much", () => {
 
   it("leaves corruption and cards alone, so +1 never becomes +2", () => {
     for (const type of ["energy_regen", "energy_steal", "draw_boost", "discard_burn"] as const) expect(withHubris(2, type)).toBe(2);
-    for (const type of ["damage", "heal_gain", "shield_gain"] as const) expect(withHubris(10, type)).toBe(13);
+    for (const type of ["damage", "heal_gain", "shield_gain"] as const) expect(withHubris(10, type)).toBe(Math.round(10 * PRIDE_HUBRIS_MULT));
   });
 
   it("every later tick compounds from the amplified base", () => {

@@ -13,7 +13,7 @@
 - Price: Free to play
 - Setting: Dark fantasy gothic cathedral
 - Rounds: Up to 20 rounds per game
-- Starting HP: 333
+- Starting HP: 333 on average per table. The Scales: each line-up of sins has its own starting HP, lower for the stronger sin and higher for the weaker, so that every sin wins equally often in simulated games
 - Factions: 7 (one per deadly sin)
 - Total unique cards: 84+ (12 per faction)
 - Website: https://www.7sinscardgame.com
@@ -24,7 +24,7 @@
 Each of the seven deadly sins represents a distinct playstyle with a unique passive ability that triggers automatically during gameplay. Factions are tuned with Monte Carlo simulations, aiming for each to win about 25% of four-player games. Tuning is ongoing.
 
 ### Wrath (Ira) — The Destroyer
-- **Passive: VENGEANCE** — Reflects 62% of the damage it takes back to the attacker
+- **Passive: VENGEANCE** — Reflects 30% of the damage it takes back to the attacker
 - **Playstyle**: Aggressive berserker. Hit hard, hit fast, make them regret attacking you.
 - **Strengths**: Highest raw damage output, Vengeance passive punishes attackers, many low-cost aggressive cards
 - **Weaknesses**: Low survivability, self-damage cards are risky at low HP, weak shields and healing
@@ -33,7 +33,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Hellfire crimson
 
 ### Sloth (Acedia) — The Enduring
-- **Passive: ENDURANCE** — Each rite, the corruption it holds gives ward and deals 2.5 damage per point to every rival
+- **Passive: ENDURANCE** — Each rite, the corruption it holds gives ward and deals 1.5 damage per point to every rival
 - **Playstyle**: Patient tank. Build shields, radiate AOE damage, and outlast everyone.
 - **Strengths**: Strongest passive shields in the game, AOE damage scales with energy reserves, excellent survivability
 - **Weaknesses**: Low direct damage output, slow to build momentum, energy drain cripples passive
@@ -42,7 +42,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Twilight indigo
 
 ### Greed (Avaritia) — The Collector
-- **Passive: TAX** — Half of the third tick of its damage becomes ward
+- **Passive: TAX** — 30% of the third tick of its damage becomes ward
 - **Playstyle**: Resource engine. Tax everything, hoard energy, and buy your way to victory.
 - **Strengths**: Energy generation and resource advantage, Tax passive creates shields from damage dealt, strong economy
 - **Weaknesses**: Moderate direct damage, relies on compound ticks for Tax value, vulnerable to energy steal
@@ -51,7 +51,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Tarnished gold
 
 ### Envy (Invidia) — The Mimic
-- **Passive: JEALOUSY** — A hit doubles the target's worst curse
+- **Passive: JEALOUSY** — A hit makes the target's worst curse 60% stronger
 - **Playstyle**: Saboteur. Steal what they have, amplify what hurts them, and watch them crumble.
 - **Strengths**: Affliction amplification compounds damage, steal and copy opponent advantages, strong disruption
 - **Weaknesses**: Needs existing afflictions to amplify, lower base damage than Wrath, weak self-sustain
@@ -60,7 +60,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Poison emerald
 
 ### Pride (Superbia) — The Exalted
-- **Passive: HUBRIS** — Sealing the most expensive card makes damage, healing and ward 30% stronger
+- **Passive: HUBRIS** — Sealing the most expensive card makes damage, healing and ward 15% stronger
 - **Playstyle**: Dominator. Play the biggest card, drain their energy, and assert supremacy.
 - **Strengths**: Hubris multiplier amplifies all effects, strong energy drain shuts down opponents, massive payoffs
 - **Weaknesses**: Expensive cards need energy to function, Hubris only triggers on highest-cost plays, vulnerable when energy-starved
@@ -69,7 +69,7 @@ Each of the seven deadly sins represents a distinct playstyle with a unique pass
 - **Color**: Divine silver-white
 
 ### Lust (Luxuria) — The Temptress
-- **Passive: TEMPTATION** — Damage over time heals it for 70% of what it deals
+- **Passive: TEMPTATION** — Damage over time heals it for 75% of what it deals
 - **Playstyle**: Sustain predator. Drain life from every wound you inflict and never stop.
 - **Strengths**: Temptation passive heals through damage ticks, sustain and drain simultaneously, spread pressure
 - **Weaknesses**: Lowest per-hit damage, healing tied to dealing damage, weak burst potential
