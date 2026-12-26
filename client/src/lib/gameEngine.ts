@@ -607,7 +607,8 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     const hand: string[] = freshPlayer.hand || [];
     const newHand = hand.filter((id: string) => id !== play.cardId);
     const discard: string[] = freshPlayer.discard_pile || [];
-    discard.push(play.cardId);
+    // A rival may have knocked this card out of the hand already: then it lies in the discard, and a second one would be a copy.
+    if (hand.includes(play.cardId)) discard.push(play.cardId);
 
     await sb.from("game_players")
       .update({ hand: newHand, discard_pile: discard, current_energy: newEnergy })
