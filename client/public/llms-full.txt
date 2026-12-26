@@ -13,7 +13,7 @@
 - Price: Free to play
 - Setting: Dark fantasy gothic cathedral
 - Rounds: Up to 20 rounds per game
-- Starting HP: 333 on average per table. The Scales: each line-up of sins has its own starting HP, lower for the stronger sin and higher for the weaker, so that every sin wins equally often in simulated games
+- Starting HP: 333 on average per table. The Scales: each line-up of sins has its own starting HP, lower for the stronger sin and higher for the weaker, so that every sin wins equally often in simulated games. Decks count too: every card has a value in HP, and a stronger deck starts with less
 - Factions: 7 (one per deadly sin)
 - Total unique cards: 84+ (12 per faction)
 - Website: https://www.7sinscardgame.com

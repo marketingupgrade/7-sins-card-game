@@ -201,18 +201,19 @@ export async function startGame(gameId: string): Promise<void> {
   const allReady = players.every((p) => p.chosen_sin);
   if (!allReady) throw new Error("All players must choose a sin");
 
-  // The Scales: this line-up's starting HP, so that every sin at the table wins equally often.
-  const hp = startingHp(players.map((p) => p.chosen_sin as SinType));
+  // A deck the player built, otherwise 30 random cards of their sin.
+  const decks = players.map((player) => {
+    const custom = player.custom_deck_ids;
+    return Array.isArray(custom) && custom.length > 0
+      ? (custom as string[])
+      : shuffleDeck(getDeckForSin(player.chosen_sin as SinType)).slice(0, CARDS_PER_DECK);
+  });
+  // The Scales: starting HP for these sins with these decks, so that everyone wins equally often.
+  const hp = startingHp(players.map((p) => p.chosen_sin as SinType), decks);
 
   for (let seat = 0; seat < players.length; seat++) {
     const player = players[seat];
-    // Use custom deck if set, otherwise pick random 30 from the full 54-card faction pool
-    const fullDeck = getDeckForSin(player.chosen_sin as SinType);
-    const customDeckIds = player.custom_deck_ids;
-    const deckCards = (customDeckIds && Array.isArray(customDeckIds) && customDeckIds.length > 0)
-      ? customDeckIds as string[]
-      : shuffleDeck(fullDeck).slice(0, CARDS_PER_DECK);
-    const shuffled = shuffleDeck(deckCards);
+    const shuffled = shuffleDeck(decks[seat]);
     const hand = shuffled.slice(0, HAND_SIZE);
     const remainingDeck = shuffled.slice(HAND_SIZE);
 

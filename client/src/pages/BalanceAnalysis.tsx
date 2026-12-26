@@ -360,9 +360,13 @@ export default function BalanceAnalysis() {
             <p>
               A card is as strong in one game as in the next, so card numbers alone cannot make Wrath even against Sloth and against Envy
               at the same time. <strong>Starting HP can.</strong> Each line-up has its own: the stronger sin starts lower, the weaker one higher, and
-              the table still averages 333 a head. The lobby shows it as soon as everyone has chosen.
+              the table still averages 333 a head. The lobby shows about what everyone gets.
             </p>
-            <p>Starting HP of the row against the column, in a duel:</p>
+            <p>
+              <strong>Your deck is weighed too.</strong> Every card has a value in HP, measured the same way. The values of your 30 cards add up, and
+              whoever brings the stronger deck starts lower. The deck builder shows what your deck does to your HP.
+            </p>
+            <p>Starting HP of the row against the column in a duel, with average decks:</p>
           </div>
           <DataTable
             headers={["", ...SIN_ORDER.map((s) => SIN_LABELS[s])]}

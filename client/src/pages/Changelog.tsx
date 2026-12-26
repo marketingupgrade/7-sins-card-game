@@ -92,6 +92,8 @@ const CHANGELOG: PatchNote[] = [
       "Every line-up was measured on its own: every duel, every three and every four sins, millions of simulated games. Each now has its own starting HP, so that no sin has an edge just from who sits across the table. Your saved decks still work, but most cards have new numbers.",
     changes: [
       { category: "feature", text: "The Scales: starting HP depends on the sins at the table. The stronger one starts lower, the weaker one higher, and a table still averages 333 a head. The lobby shows it once everyone has chosen." },
+      { category: "feature", text: "Your deck is weighed too. Every card has a value in HP, and the stronger deck starts lower. The deck builder shows what yours does to your HP." },
+      { category: "breaking", text: "Cards that gave ward, healing, corruption and cards all at once are weaker, and weak cards are stronger. Cards of one sin are now worth much the same in a deck." },
       { category: "breaking", text: "Lust: Temptation heals 75% of your damage over time. It was 1%, which rounded to nothing. Damage to several rivals is about a fifth lower.", factions: ["Lust"] },
       { category: "breaking", text: "Pride: Hubris makes damage, healing and ward 15% stronger, was 59%. It no longer doubles the corruption you gain. Damage to one rival is about a quarter lower, damage to several about a quarter higher.", factions: ["Pride"] },
       { category: "breaking", text: "Gluttony: Devourer gives about 2 corruption for every 5 cards burned, was about 2 for every card. Damage to several rivals is about a fifth lower.", factions: ["Gluttony"] },

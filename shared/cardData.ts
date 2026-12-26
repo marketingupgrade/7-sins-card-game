@@ -29,7 +29,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_01", name: "Fury Swipe", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
@@ -41,7 +41,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_03", name: "Rage Pulse", sin: "wrath",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
@@ -65,13 +65,13 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_07", name: "Wrathful Cry", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }],
     description: "A common wrath card",
   },
   {
     id: "wrath_08", name: "Scorch Mark", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
@@ -83,7 +83,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_10", name: "Provoke", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 6, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 9, duration: 2, targetMode: "self" }],
     description: "A common wrath card",
   },
   {
@@ -95,19 +95,19 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_12", name: "Smoldering Rage", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 5, duration: 5, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 5, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
     id: "wrath_13", name: "Firebrand", sin: "wrath",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 17, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "duo" }],
     description: "A common wrath card",
   },
   {
     id: "wrath_14", name: "Ignite", sin: "wrath",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
@@ -131,19 +131,19 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_18", name: "War Cry", sin: "wrath",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }],
     description: "A common wrath card",
   },
   {
     id: "wrath_19", name: "Kindle", sin: "wrath",
     cost: 0, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 4, duration: 4, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 4, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
     id: "wrath_20", name: "Fury Spike", sin: "wrath",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }],
     description: "A common wrath card",
   },
   {
@@ -185,7 +185,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_27", name: "Wrath Unleashed", sin: "wrath",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare wrath card",
   },
   {
@@ -203,7 +203,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_30", name: "Berserk Slash", sin: "wrath",
     cost: 2, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 9, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 9, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare wrath card",
   },
   {
@@ -239,7 +239,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_36", name: "Pyroclasm", sin: "wrath",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 3, duration: 2, targetMode: "single" }],
     description: "A rare wrath card",
   },
   {
@@ -251,25 +251,25 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_38", name: "Hellfire Rush", sin: "wrath",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 18, duration: 3, targetMode: "duo" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "duo" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "A hellfire rush that scorches two foes at once",
   },
   {
     id: "wrath_39", name: "Apocalypse Fist", sin: "wrath",
     cost: 5, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 21, duration: 3, targetMode: "aoe" }, { type: "self_damage", baseValue: 11, duration: 2, targetMode: "self" }, { type: "affliction_amplify", baseValue: 7, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "aoe" }, { type: "self_damage", baseValue: 11, duration: 2, targetMode: "self" }, { type: "affliction_amplify", baseValue: 5, duration: 2, targetMode: "aoe" }],
     description: "An apocalyptic fist that shatters everything",
   },
   {
     id: "wrath_40", name: "Ragnarok", sin: "wrath",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 30, duration: 4, targetMode: "aoe" }, { type: "self_damage", baseValue: 9, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 20, duration: 4, targetMode: "aoe" }, { type: "self_damage", baseValue: 9, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "aoe" }],
     description: "Volcanic eruption of pure concentrated rage",
   },
   {
     id: "wrath_41", name: "Phoenix Rebirth", sin: "wrath",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "self_damage", baseValue: 13, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 26, duration: 4, targetMode: "self" }, { type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 13, duration: 2, targetMode: "self" }],
+    effects: [{ type: "self_damage", baseValue: 13, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 17, duration: 4, targetMode: "self" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 9, duration: 2, targetMode: "self" }],
     description: "The berserker's final gambit — all or nothing",
   },
   {
@@ -281,13 +281,13 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_43", name: "Blood Nova", sin: "wrath",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 27, duration: 4, targetMode: "duo" }, { type: "self_damage", baseValue: 11, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 16, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 23, duration: 4, targetMode: "duo" }, { type: "self_damage", baseValue: 11, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 14, duration: 3, targetMode: "self" }],
     description: "A storm of blades fueled by bottomless anger",
   },
   {
     id: "wrath_44", name: "Infernal Judgment", sin: "wrath",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 9, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 6, duration: 2, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "Wrath's echo reverberates through every wound",
   },
   {
@@ -299,19 +299,19 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_46", name: "Wrath of God", sin: "wrath",
     cost: 6, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 27, duration: 3, targetMode: "aoe" }, { type: "self_damage", baseValue: 12, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 18, duration: 3, targetMode: "aoe" }, { type: "self_damage", baseValue: 12, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
     description: "A cataclysmic strike born from suffering",
   },
   {
     id: "wrath_47", name: "Hellstorm", sin: "wrath",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 21, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 16, duration: 3, targetMode: "self" }, { type: "self_damage", baseValue: 9, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 26, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 20, duration: 3, targetMode: "self" }, { type: "self_damage", baseValue: 9, duration: 3, targetMode: "self" }],
     description: "Rage crystallized into devastating force",
   },
   {
     id: "wrath_48", name: "Undying Fury", sin: "wrath",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 9, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 13, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 9, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 9, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "The fury of a thousand battles compressed into one blow",
   },
   {
@@ -351,7 +351,7 @@ export const WRATH_CARDS: CardDefinition[] = [
   {
     id: "wrath_54", name: "Preemptive Fury", sin: "wrath",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "Attack is the best defense — but a little armor doesn't hurt.",
     skipQueue: true,
   },
@@ -417,7 +417,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_04", name: "Nap Time", sin: "sloth",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 8, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 12, duration: 3, targetMode: "self" }],
     description: "A common sloth card",
   },
   {
@@ -453,7 +453,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_10", name: "Lethargic Pulse", sin: "sloth",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "A common sloth card",
   },
   {
@@ -471,7 +471,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_13", name: "Pillow Fort", sin: "sloth",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }],
     description: "A common sloth card",
   },
   {
@@ -489,7 +489,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_16", name: "Cozy Blanket", sin: "sloth",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 5, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common sloth card",
   },
   {
@@ -519,13 +519,13 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_21", name: "Deep Slumber", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "heal_gain", baseValue: 10, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 8, duration: 4, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 13, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_22", name: "Comatose", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 4, targetMode: "single" }],
+    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 4, targetMode: "single" }],
     description: "A rare sloth card",
   },
   {
@@ -537,19 +537,19 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_24", name: "Quicksand", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "duo" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "duo" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "duo" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_25", name: "Stonewall", sin: "sloth",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 11, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 6, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 16, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 9, duration: 2, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_26", name: "Entropy", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "A rare sloth card",
   },
   {
@@ -561,13 +561,13 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_28", name: "Soporific Mist", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 6, duration: 3, targetMode: "self" }],
+    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 9, duration: 3, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_29", name: "Glacial Pace", sin: "sloth",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 6, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 9, duration: 4, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
@@ -585,61 +585,61 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_32", name: "Inertia", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_33", name: "Fortress of Sloth", sin: "sloth",
     cost: 4, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "heal_gain", baseValue: 8, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 24, duration: 4, targetMode: "self" }, { type: "heal_gain", baseValue: 12, duration: 3, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_34", name: "Slow Decay", sin: "sloth",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "duo" }, { type: "heal_gain", baseValue: 5, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "duo" }, { type: "heal_gain", baseValue: 8, duration: 3, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_35", name: "Stasis Field", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "energy_block", baseValue: 1, duration: 2, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "energy_block", baseValue: 1, duration: 2, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_36", name: "Tranquility", sin: "sloth",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare sloth card",
   },
   {
     id: "sloth_37", name: "Sandman's Touch", sin: "sloth",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
+    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "single" }, { type: "shield_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
     description: "Lethargy spreads like a contagion through the battlefield",
   },
   {
     id: "sloth_38", name: "Eternal Rest", sin: "sloth",
     cost: 4, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "heal_gain", baseValue: 8, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 10, duration: 5, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 12, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 15, duration: 5, targetMode: "self" }],
     description: "The weight of inaction crushes all ambition",
   },
   {
     id: "sloth_39", name: "Absolute Zero", sin: "sloth",
     cost: 5, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 11, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 5, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "shield_gain", baseValue: 14, duration: 4, targetMode: "self" }],
     description: "A yawn so powerful it drains the will to fight",
   },
   {
     id: "sloth_40", name: "Cryogenic Sleep", sin: "sloth",
     cost: 5, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "heal_gain", baseValue: 11, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 16, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 7, duration: 5, targetMode: "self" }, { type: "shield_gain", baseValue: 11, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "Entropy accelerates — everything slows to a crawl",
   },
   {
     id: "sloth_41", name: "Time Stop", sin: "sloth",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 11, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 8, duration: 3, targetMode: "self" }],
+    effects: [{ type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 5, duration: 3, targetMode: "self" }],
     description: "The comfort of stagnation becomes a fortress",
   },
   {
@@ -657,13 +657,13 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_44", name: "Suspended Animation", sin: "sloth",
     cost: 4, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "shield_gain", baseValue: 11, duration: 5, targetMode: "self" }, { type: "heal_gain", baseValue: 8, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 4, targetMode: "self" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "shield_gain", baseValue: 7, duration: 5, targetMode: "self" }, { type: "heal_gain", baseValue: 5, duration: 5, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
     description: "A torpor so deep it becomes impenetrable armor",
   },
   {
     id: "sloth_45", name: "Gravity Well", sin: "sloth",
     cost: 5, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 7, duration: 4, targetMode: "self" }],
     description: "The lazy path proves the most efficient",
   },
   {
@@ -675,39 +675,39 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_47", name: "Cocoon", sin: "sloth",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 18, duration: 4, targetMode: "self" }, { type: "heal_gain", baseValue: 11, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "heal_gain", baseValue: 10, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "Rest becomes a weapon more potent than any blade",
   },
   {
     id: "sloth_48", name: "Petrify", sin: "sloth",
     cost: 5, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 5, duration: 5, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 5, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 5, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }],
     description: "The ultimate expression of doing absolutely nothing",
   },
   {
     id: "sloth_49", name: "Dormant Power", sin: "sloth",
     cost: 4, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "shield_gain", baseValue: 11, duration: 5, targetMode: "self" }, { type: "damage", baseValue: 3, duration: 5, targetMode: "duo" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 7, duration: 5, targetMode: "self" }, { type: "damage", baseValue: 2, duration: 5, targetMode: "duo" }, { type: "energy_regen", baseValue: 1, duration: 3, targetMode: "self" }],
     description: "Procrastination elevated to an art form of survival",
   },
   {
     id: "sloth_50", name: "Nirvana", sin: "sloth",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 11, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 11, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "In stillness, true power is conserved",
   },
   // ── Skip-Queue (Priority) Cards ──
   {
     id: "sloth_51", name: "Drowsy Ward", sin: "sloth",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 16, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 24, duration: 3, targetMode: "self" }],
     description: "A lazy barrier that somehow blocks everything.",
     skipQueue: true,
   },
   {
     id: "sloth_52", name: "Yawning Hex", sin: "sloth",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "energy_block", baseValue: 1, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 10, duration: 2, targetMode: "self" }],
+    effects: [{ type: "energy_block", baseValue: 1, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 15, duration: 2, targetMode: "self" }],
     description: "Your yawn is contagious — and draining.",
     skipQueue: true,
   },
@@ -721,7 +721,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_54", name: "Idle Absorption", sin: "sloth",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 11, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 7, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "Do nothing, gain everything. The slothful way.",
     skipQueue: true,
   },
@@ -734,7 +734,7 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_56", name: "Lazy Block", sin: "sloth",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 12, duration: 2, targetMode: "self" }],
     description: "Too tired to dodge, too stubborn to fall.",
   },
   {
@@ -746,13 +746,13 @@ export const SLOTH_CARDS: CardDefinition[] = [
   {
     id: "sloth_58", name: "Nap Time", sin: "sloth",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 4, duration: 2, targetMode: "self" }],
     description: "A quick rest never hurt.",
   },
   {
     id: "sloth_59", name: "Heavy Eyelids", sin: "sloth",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
     description: "Even sloth can sting.",
   },
 ];
@@ -763,7 +763,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_01", name: "Coin Toss", sin: "greed",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
     description: "A common greed card",
   },
   {
@@ -775,7 +775,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_03", name: "Toll Collector", sin: "greed",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
     description: "A common greed card",
   },
   {
@@ -817,7 +817,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_10", name: "Loan Shark", sin: "greed",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "duo" }],
     description: "A common greed card",
   },
   {
@@ -829,19 +829,19 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_12", name: "Swindle", sin: "greed",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 7, duration: 2, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 10, duration: 2, targetMode: "single" }],
     description: "A common greed card",
   },
   {
     id: "greed_13", name: "Hoard", sin: "greed",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common greed card",
   },
   {
     id: "greed_14", name: "Usury", sin: "greed",
     cost: 2, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }],
     description: "A common greed card",
   },
   {
@@ -865,13 +865,13 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_18", name: "Fleece", sin: "greed",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
+    effects: [{ type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "single" }],
     description: "A common greed card",
   },
   {
     id: "greed_19", name: "Compound Interest", sin: "greed",
     cost: 1, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
     description: "A common greed card",
   },
   {
@@ -889,55 +889,55 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_22", name: "Ponzi Scheme", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "duo" }, { type: "heal_steal", baseValue: 4, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "duo" }, { type: "heal_steal", baseValue: 6, duration: 3, targetMode: "duo" }],
     description: "A rare greed card",
   },
   {
     id: "greed_23", name: "Golden Parachute", sin: "greed",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 14, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 9, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare greed card",
   },
   {
     id: "greed_24", name: "Market Crash", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }, { type: "damage", baseValue: 3, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }],
     description: "A rare greed card",
   },
   {
     id: "greed_25", name: "Insider Trading", sin: "greed",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
+    effects: [{ type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }, { type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
     description: "A rare greed card",
   },
   {
     id: "greed_26", name: "Bankruptcy", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "energy_steal", baseValue: 2, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+    effects: [{ type: "energy_steal", baseValue: 2, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
     description: "A rare greed card",
   },
   {
     id: "greed_27", name: "Monopoly", sin: "greed",
     cost: 4, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 1, targetMode: "aoe" }],
     description: "A rare greed card",
   },
   {
     id: "greed_28", name: "Hedge Fund", sin: "greed",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }],
     description: "A rare greed card",
   },
   {
     id: "greed_29", name: "Leverage", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 16, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 4, duration: 2, targetMode: "self" }],
     description: "A rare greed card",
   },
   {
     id: "greed_30", name: "Asset Strip", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_steal", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "single" }],
+    effects: [{ type: "shield_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 10, duration: 3, targetMode: "single" }],
     description: "A rare greed card",
   },
   {
@@ -973,19 +973,19 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_36", name: "Debt Collector", sin: "greed",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 7, duration: 2, targetMode: "single" }],
     description: "A rare greed card",
   },
   {
     id: "greed_37", name: "Offshore Account", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 18, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "Every coin stolen fuels the next heist",
   },
   {
     id: "greed_38", name: "Pyramid Scheme", sin: "greed",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "The taxman cometh, and he takes everything",
   },
   {
@@ -997,7 +997,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_40", name: "Golden Age", sin: "greed",
     cost: 5, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
     description: "Avarice knows no bounds — take it all",
   },
   {
@@ -1021,13 +1021,13 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_44", name: "Gilded Fortress", sin: "greed",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 21, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 14, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "The vault grows deeper as enemies grow poorer",
   },
   {
     id: "greed_45", name: "Robber Baron", sin: "greed",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "duo" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "duo" }, { type: "heal_steal", baseValue: 4, duration: 3, targetMode: "duo" }],
     description: "A hostile takeover of body, mind, and soul",
   },
   {
@@ -1051,13 +1051,13 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_49", name: "Plutocracy", sin: "greed",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "shield_gain", baseValue: 14, duration: 3, targetMode: "self" }, { type: "heal_steal", baseValue: 4, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 4, targetMode: "aoe" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "shield_gain", baseValue: 9, duration: 3, targetMode: "self" }, { type: "heal_steal", baseValue: 3, duration: 3, targetMode: "aoe" }],
     description: "A pyramid scheme of pain and profit",
   },
   {
     id: "greed_50", name: "Infinite Greed", sin: "greed",
     cost: 6, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "aoe" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "aoe" }, { type: "heal_steal", baseValue: 4, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 2, duration: 1, targetMode: "aoe" }, { type: "shield_steal", baseValue: 4, duration: 2, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 2, targetMode: "aoe" }],
     description: "The final audit reveals everything was already taken",
   },
   // ── Skip-Queue (Priority) Cards ──
@@ -1071,7 +1071,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_52", name: "Tax Collector's Rush", sin: "greed",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_steal", baseValue: 7, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "The taxman arrives before the battle — nothing escapes the ledger.",
     skipQueue: true,
   },
@@ -1085,7 +1085,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_54", name: "Advance Payment", sin: "greed",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "Collect interest before the debt is even owed.",
     skipQueue: true,
   },
@@ -1104,19 +1104,19 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_57", name: "Hoard", sin: "greed",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 4, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 6, duration: 3, targetMode: "self" }],
     description: "Pile it higher.",
   },
   {
     id: "greed_58", name: "Bargain", sin: "greed",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
     description: "Buy low, sell high.",
   },
   {
     id: "greed_59", name: "Tax Bite", sin: "greed",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
     description: "The collector always comes.",
   },
   {
@@ -1128,7 +1128,7 @@ export const GREED_CARDS: CardDefinition[] = [
   {
     id: "greed_61", name: "Nickel and Dime", sin: "greed",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "aoe" }],
     description: "Death by a thousand fees.",
   },
 ];
@@ -1139,7 +1139,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_01", name: "Covetous Strike", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
     description: "A common envy card",
   },
   {
@@ -1151,13 +1151,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_03", name: "Bitter Touch", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
     description: "A common envy card",
   },
   {
     id: "envy_04", name: "Jealous Whisper", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
     description: "A common envy card",
   },
   {
@@ -1169,13 +1169,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_06", name: "Envy's Grasp", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 6, duration: 3, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 9, duration: 3, targetMode: "single" }],
     description: "A common envy card",
   },
   {
     id: "envy_07", name: "Resentment", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "duo" }],
     description: "A common envy card",
   },
   {
@@ -1193,7 +1193,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_10", name: "Grudge", sin: "envy",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "single" }],
     description: "A common envy card",
   },
   {
@@ -1223,7 +1223,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_15", name: "Inferiority Complex", sin: "envy",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 4, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 6, duration: 2, targetMode: "single" }],
     description: "A common envy card",
   },
   {
@@ -1235,13 +1235,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_17", name: "Sidelong Glance", sin: "envy",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "A common envy card",
   },
   {
     id: "envy_18", name: "Comparison", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }],
     description: "A common envy card",
   },
   {
@@ -1253,13 +1253,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_20", name: "Bitter Pill", sin: "envy",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common envy card",
   },
   {
     id: "envy_21", name: "Doppelganger", sin: "envy",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 4, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 6, duration: 2, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
@@ -1271,7 +1271,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_23", name: "Mirror Match", sin: "envy",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "affliction_transfer", baseValue: 5, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
+    effects: [{ type: "affliction_transfer", baseValue: 3, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
@@ -1295,7 +1295,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_27", name: "Festering Wound", sin: "envy",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 4, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 5, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
@@ -1313,7 +1313,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_30", name: "Voodoo Doll", sin: "envy",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
@@ -1331,25 +1331,25 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_33", name: "Resentful Strike", sin: "envy",
     cost: 4, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 16, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
     id: "envy_34", name: "Soul Siphon", sin: "envy",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 12, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 8, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
     id: "envy_35", name: "Torment", sin: "envy",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 2, duration: 2, targetMode: "single" }],
     description: "A rare envy card",
   },
   {
     id: "envy_36", name: "Bitter Harvest", sin: "envy",
     cost: 3, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 11, duration: 5, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 1, duration: 4, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 16, duration: 5, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "duo" }],
     description: "A rare envy card",
   },
   {
@@ -1367,13 +1367,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_39", name: "Pandemic", sin: "envy",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 17, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "A pandemic of jealousy that infects all",
   },
   {
     id: "envy_40", name: "Identity Theft", sin: "envy",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 15, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 10, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 10, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }],
     description: "Covetous eyes see every vulnerability",
   },
   {
@@ -1385,31 +1385,31 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_42", name: "Nemesis", sin: "envy",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 14, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 21, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 15, duration: 2, targetMode: "single" }],
     description: "What they have, you want — and you'll take it",
   },
   {
     id: "envy_43", name: "Mass Hysteria", sin: "envy",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "Envy's whisper turns allies against each other",
   },
   {
     id: "envy_44", name: "Dread Mirror", sin: "envy",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "affliction_transfer", baseValue: 8, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "affliction_transfer", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }],
     description: "A mirror that reflects only the worst in others",
   },
   {
     id: "envy_45", name: "Existential Crisis", sin: "envy",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 18, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 11, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "aoe" }],
     description: "The curse of comparison amplifies all suffering",
   },
   {
     id: "envy_46", name: "Seven Deadly Sins", sin: "envy",
     cost: 6, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 20, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 11, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 7, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
     description: "Jealousy festers, turning small wounds into mortal ones",
   },
   {
@@ -1427,13 +1427,13 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_49", name: "Envious Apocalypse", sin: "envy",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 18, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 4, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "A toxic comparison that poisons everything it touches",
   },
   {
     id: "envy_50", name: "Absolute Jealousy", sin: "envy",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 11, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 12, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 10, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 10, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 8, duration: 2, targetMode: "single" }],
     description: "In the end, envy consumes the envious most of all",
   },
   // ── Skip-Queue (Priority) Cards ──
@@ -1447,7 +1447,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_52", name: "Stolen Moment", sin: "envy",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 8, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_steal", baseValue: 12, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "What's yours is mine — especially your health.",
     skipQueue: true,
   },
@@ -1486,7 +1486,7 @@ export const ENVY_CARDS: CardDefinition[] = [
   {
     id: "envy_58", name: "Petty Theft", sin: "envy",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_steal", baseValue: 3, duration: 2, targetMode: "single" }],
+    effects: [{ type: "shield_steal", baseValue: 4, duration: 2, targetMode: "single" }],
     description: "If I can't have it, neither can you.",
   },
   {
@@ -1515,13 +1515,13 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_02", name: "Arrogant Slash", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
     description: "A common pride card",
   },
   {
     id: "pride_03", name: "Vainglory", sin: "pride",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 3, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
     description: "A common pride card",
   },
   {
@@ -1533,7 +1533,7 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_05", name: "Condescend", sin: "pride",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common pride card",
   },
   {
@@ -1563,7 +1563,7 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_10", name: "Narcissism", sin: "pride",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 3, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
     description: "A common pride card",
   },
   {
@@ -1587,19 +1587,19 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_14", name: "Preen", sin: "pride",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 4, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 6, duration: 3, targetMode: "self" }],
     description: "A common pride card",
   },
   {
     id: "pride_15", name: "Disdain", sin: "pride",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "A common pride card",
   },
   {
     id: "pride_16", name: "Magnificent", sin: "pride",
     cost: 3, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common pride card",
   },
   {
@@ -1617,7 +1617,7 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_19", name: "Crown Jewel", sin: "pride",
     cost: 3, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A common pride card",
   },
   {
@@ -1641,7 +1641,7 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_23", name: "Coronation", sin: "pride",
     cost: 4, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "A rare pride card",
   },
   {
@@ -1653,13 +1653,13 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_25", name: "Glorious Charge", sin: "pride",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 2, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "self_damage", baseValue: 2, duration: 2, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare pride card",
   },
   {
     id: "pride_26", name: "Majestic Barrier", sin: "pride",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }],
     description: "A rare pride card",
   },
   {
@@ -1671,7 +1671,7 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_28", name: "Regal Splendor", sin: "pride",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 6, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 9, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 9, duration: 3, targetMode: "self" }],
     description: "A rare pride card",
   },
   {
@@ -1713,13 +1713,13 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_35", name: "Vanity Mirror", sin: "pride",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "shield_gain", baseValue: 3, duration: 2, targetMode: "self" }],
     description: "A rare pride card",
   },
   {
     id: "pride_36", name: "Domination", sin: "pride",
     cost: 4, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 3, duration: 2, targetMode: "aoe" }],
     description: "A rare pride card",
   },
   {
@@ -1731,43 +1731,43 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_38", name: "Overbearing Force", sin: "pride",
     cost: 5, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "duo" }, { type: "shield_steal", baseValue: 6, duration: 2, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 15, duration: 3, targetMode: "duo" }, { type: "shield_steal", baseValue: 9, duration: 2, targetMode: "duo" }],
     description: "Overbearing force that crushes lesser beings",
   },
   {
     id: "pride_39", name: "God Complex", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "A god complex made manifest in devastating power",
   },
   {
     id: "pride_40", name: "Manifest Destiny", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 4, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "The crown weighs heavy but grants absolute authority",
   },
   {
     id: "pride_41", name: "Emperor's Wrath", sin: "pride",
     cost: 5, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 6, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 4, duration: 2, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
     description: "Narcissistic brilliance that blinds all who witness it",
   },
   {
     id: "pride_42", name: "Absolute Monarchy", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 8, duration: 4, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
     description: "The pedestal grows higher with every victory",
   },
   {
     id: "pride_43", name: "Divine Right", sin: "pride",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 7, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "Arrogance so pure it becomes a shield",
   },
   {
     id: "pride_44", name: "Megalomania", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "aoe" }],
     description: "The lion's roar silences all opposition",
   },
   {
@@ -1779,38 +1779,38 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_46", name: "Apotheosis", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 12, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 14, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "heal_gain", baseValue: 8, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 9, duration: 4, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }, { type: "damage", baseValue: 3, duration: 3, targetMode: "aoe" }],
     description: "The throne demands sacrifice from all who approach",
   },
   {
     id: "pride_47", name: "Titan's Decree", sin: "pride",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 10, duration: 3, targetMode: "self" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 15, duration: 3, targetMode: "self" }, { type: "affliction_amplify", baseValue: 3, duration: 3, targetMode: "aoe" }],
     description: "Vanity's mirror reflects only perfection",
   },
   {
     id: "pride_48", name: "Eternal Glory", sin: "pride",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 10, duration: 4, targetMode: "aoe" }, { type: "heal_gain", baseValue: 10, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 15, duration: 4, targetMode: "aoe" }, { type: "heal_gain", baseValue: 15, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 15, duration: 4, targetMode: "self" }],
     description: "The summit of pride — looking down on everything",
   },
   {
     id: "pride_49", name: "Supreme Being", sin: "pride",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "duo" }, { type: "shield_steal", baseValue: 6, duration: 3, targetMode: "duo" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "duo" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "duo" }, { type: "shield_steal", baseValue: 4, duration: 3, targetMode: "duo" }, { type: "draw_reduction", baseValue: 1, duration: 2, targetMode: "duo" }],
     description: "An ego so massive it warps reality itself",
   },
   {
     id: "pride_50", name: "Narcissus Bloom", sin: "pride",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 10, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 10, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 7, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 7, duration: 4, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "Pride goeth before destruction — but what a glorious fall",
   },
   // ── Skip-Queue (Priority) Cards ──
   {
     id: "pride_51", name: "Regal Decree", sin: "pride",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 9, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 9, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 14, duration: 2, targetMode: "single" }, { type: "shield_gain", baseValue: 14, duration: 2, targetMode: "self" }],
     description: "The king speaks first. Always.",
     skipQueue: true,
   },
@@ -1838,25 +1838,25 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_55", name: "Sneer", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
     description: "Beneath contempt.",
   },
   {
     id: "pride_56", name: "Posture", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "Stand tall. Look down.",
   },
   {
     id: "pride_57", name: "Condescend", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 1, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 2, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 1, targetMode: "single" }],
     description: "You're not worth my time.",
   },
   {
     id: "pride_58", name: "Self-Admire", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }],
     description: "Perfection heals itself.",
   },
   {
@@ -1868,25 +1868,25 @@ export const PRIDE_CARDS: CardDefinition[] = [
   {
     id: "pride_60", name: "Preen", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 3, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
     description: "Admire the plumage.",
   },
   {
     id: "pride_61", name: "Scoff", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }],
     description: "Is that all?",
   },
   {
     id: "pride_62", name: "Vainglory", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 4, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 4, targetMode: "single" }],
     description: "The mirror never lies.",
   },
   {
     id: "pride_63", name: "Haughty Gaze", sin: "pride",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 2, targetMode: "aoe" }],
     description: "All are beneath me.",
   },
   {
@@ -1903,19 +1903,19 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_01", name: "Seductive Touch", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }],
     description: "A common lust card",
   },
   {
     id: "lust_02", name: "Charm", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }],
     description: "A common lust card",
   },
   {
     id: "lust_03", name: "Allure", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 6, duration: 2, targetMode: "self" }],
     description: "A common lust card",
   },
   {
@@ -1927,31 +1927,31 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_05", name: "Kiss of Death", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 5, duration: 3, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 8, duration: 3, targetMode: "single" }],
     description: "A common lust card",
   },
   {
     id: "lust_06", name: "Enchant", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
     description: "A common lust card",
   },
   {
     id: "lust_07", name: "Passion Burn", sin: "lust",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }],
     description: "A common lust card",
   },
   {
     id: "lust_08", name: "Desire", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "single" }, { type: "heal_gain", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }, { type: "heal_gain", baseValue: 3, duration: 3, targetMode: "self" }],
     description: "A common lust card",
   },
   {
     id: "lust_09", name: "Heartbreaker", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "duo" }],
     description: "A common lust card",
   },
   {
@@ -1969,7 +1969,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_12", name: "Infatuation", sin: "lust",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "duo" }],
     description: "A common lust card",
   },
   {
@@ -1987,7 +1987,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_15", name: "Obsession", sin: "lust",
     cost: 2, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }],
     description: "A common lust card",
   },
   {
@@ -1999,13 +1999,13 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_17", name: "Caress", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 9, duration: 3, targetMode: "self" }],
     description: "A common lust card",
   },
   {
     id: "lust_18", name: "Flirt", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 6, duration: 2, targetMode: "self" }],
     description: "A common lust card",
   },
   {
@@ -2017,37 +2017,37 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_20", name: "Mesmerize", sin: "lust",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 6, duration: 2, targetMode: "self" }],
     description: "A common lust card",
   },
   {
     id: "lust_21", name: "Succubus Kiss", sin: "lust",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "heal_steal", baseValue: 14, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "single" }],
+    effects: [{ type: "heal_steal", baseValue: 9, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "single" }],
     description: "A rare lust card",
   },
   {
     id: "lust_22", name: "Heartstring Pull", sin: "lust",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }, { type: "heal_steal", baseValue: 4, duration: 4, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "single" }, { type: "heal_steal", baseValue: 6, duration: 4, targetMode: "single" }],
     description: "A rare lust card",
   },
   {
     id: "lust_23", name: "Aphrodite's Wrath", sin: "lust",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "duo" }, { type: "heal_gain", baseValue: 5, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "duo" }, { type: "heal_gain", baseValue: 7, duration: 3, targetMode: "self" }],
     description: "A rare lust card",
   },
   {
     id: "lust_24", name: "Love Poison", sin: "lust",
     cost: 2, tier: "rare", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 5, targetMode: "single" }, { type: "heal_block", baseValue: 2, duration: 3, targetMode: "single" }],
     description: "A rare lust card",
   },
   {
     id: "lust_25", name: "Seduction", sin: "lust",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 4, duration: 2, targetMode: "aoe" }],
     description: "A rare lust card",
   },
   {
@@ -2059,7 +2059,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_27", name: "Passionate Fury", sin: "lust",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 5, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 3, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "A rare lust card",
   },
   {
@@ -2095,7 +2095,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_33", name: "Pheromone Cloud", sin: "lust",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 3, targetMode: "aoe" }, { type: "heal_gain", baseValue: 4, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "heal_gain", baseValue: 6, duration: 3, targetMode: "self" }],
     description: "A rare lust card",
   },
   {
@@ -2125,7 +2125,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_38", name: "Rose Thorns", sin: "lust",
     cost: 2, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 4, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 6, duration: 2, targetMode: "self" }],
     description: "Passion's embrace heals as it destroys",
   },
   {
@@ -2137,13 +2137,13 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_40", name: "Lilith's Embrace", sin: "lust",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 9, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 14, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 9, duration: 4, targetMode: "single" }, { type: "shield_steal", baseValue: 3, duration: 2, targetMode: "single" }],
     description: "Desire made weapon — every touch steals life",
   },
   {
     id: "lust_41", name: "Mass Seduction", sin: "lust",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 2, targetMode: "aoe" }],
     description: "A seductive whisper that weakens all resolve",
   },
   {
@@ -2155,7 +2155,7 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_43", name: "Forbidden Love", sin: "lust",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 12, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 14, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 4, targetMode: "single" }, { type: "heal_steal", baseValue: 9, duration: 4, targetMode: "single" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "single" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "single" }],
     description: "Obsession fuels an endless cycle of taking",
   },
   {
@@ -2167,44 +2167,44 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_45", name: "Aphrodisiac Storm", sin: "lust",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 3, duration: 2, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "shield_steal", baseValue: 2, duration: 2, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
     description: "Infatuation blinds while lust devours",
   },
   {
     id: "lust_46", name: "Heartless", sin: "lust",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 6, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 6, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "single" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "single" }, { type: "shield_gain", baseValue: 5, duration: 2, targetMode: "self" }],
     description: "A charm so potent it turns enemies into fuel",
   },
   {
     id: "lust_47", name: "Siren's Requiem", sin: "lust",
     cost: 4, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "heal_gain", baseValue: 6, duration: 4, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 2, duration: 5, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "heal_gain", baseValue: 5, duration: 4, targetMode: "self" }],
     description: "The web of desire ensnares all who draw near",
   },
   {
     id: "lust_48", name: "Cupid's Arrow", sin: "lust",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 4, targetMode: "duo" }, { type: "heal_steal", baseValue: 5, duration: 4, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 2, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 5, duration: 4, targetMode: "duo" }, { type: "heal_steal", baseValue: 3, duration: 4, targetMode: "duo" }, { type: "affliction_amplify", baseValue: 1, duration: 3, targetMode: "duo" }],
     description: "Passion's fire burns brightest in the darkest moments",
   },
   {
     id: "lust_49", name: "Eternal Devotion", sin: "lust",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "heal_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 16, duration: 4, targetMode: "self" }, { type: "damage", baseValue: 3, duration: 3, targetMode: "duo" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "heal_gain", baseValue: 11, duration: 4, targetMode: "self" }, { type: "shield_gain", baseValue: 11, duration: 4, targetMode: "self" }, { type: "damage", baseValue: 2, duration: 3, targetMode: "duo" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "Every stolen glance becomes a stolen breath",
   },
   {
     id: "lust_50", name: "Lust Incarnate", sin: "lust",
     cost: 6, tier: "epic", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 6, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 5, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 5, targetMode: "aoe" }, { type: "heal_steal", baseValue: 3, duration: 5, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "heal_block", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "The ultimate seduction — life itself surrendered willingly",
   },
   // ── Skip-Queue (Priority) Cards ──
   {
     id: "lust_51", name: "Alluring Whisper", sin: "lust",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 6, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 9, duration: 2, targetMode: "self" }],
     description: "A sweet nothing that cuts like a blade.",
     skipQueue: true,
   },
@@ -2218,21 +2218,21 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_53", name: "Heartstring Tug", sin: "lust",
     cost: 0, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 2, targetMode: "single" }],
     description: "A gentle pull that tears something vital.",
     skipQueue: true,
   },
   {
     id: "lust_54", name: "Passion's Edge", sin: "lust",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "Desire sharpened to a point — it strikes before reason.",
     skipQueue: true,
   },
   {
     id: "lust_55", name: "Wink", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 2, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
     description: "A glance that lingers.",
   },
   {
@@ -2250,19 +2250,19 @@ export const LUST_CARDS: CardDefinition[] = [
   {
     id: "lust_58", name: "Blush", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 5, duration: 3, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 8, duration: 3, targetMode: "self" }],
     description: "Flushed with power.",
   },
   {
     id: "lust_59", name: "Whisper", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 2, duration: 2, targetMode: "duo" }, { type: "heal_gain", baseValue: 3, duration: 2, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 2, targetMode: "duo" }, { type: "heal_gain", baseValue: 4, duration: 2, targetMode: "self" }],
     description: "Sweet nothings that sting.",
   },
   {
     id: "lust_60", name: "Longing", sin: "lust",
     cost: 0, tier: "common", compoundPattern: "slowburn",
-    effects: [{ type: "damage", baseValue: 3, duration: 4, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 4, duration: 4, targetMode: "single" }],
     description: "Desire is patient.",
   },
 ];
@@ -2273,7 +2273,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_01", name: "Nibble", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
@@ -2285,13 +2285,13 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_03", name: "Chomp", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 13, duration: 3, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
     id: "gluttony_04", name: "Gorge", sin: "gluttony",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 7, duration: 2, targetMode: "single" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 2, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 2, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
@@ -2303,25 +2303,25 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_06", name: "Belch", sin: "gluttony",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 8, duration: 3, targetMode: "aoe" }],
     description: "A common gluttony card",
   },
   {
     id: "gluttony_07", name: "Crunch", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 11, duration: 2, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 16, duration: 2, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
     id: "gluttony_08", name: "Devour Scraps", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 9, duration: 2, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 2, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 14, duration: 2, targetMode: "self" }],
     description: "A common gluttony card",
   },
   {
     id: "gluttony_09", name: "Ravenous Bite", sin: "gluttony",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 12, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 18, duration: 3, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
@@ -2345,7 +2345,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_13", name: "Acid Spit", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 5, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 8, duration: 2, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
@@ -2369,7 +2369,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_17", name: "Hungry Eyes", sin: "gluttony",
     cost: 1, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "duo" }],
     description: "A common gluttony card",
   },
   {
@@ -2381,7 +2381,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_19", name: "Stomach Acid", sin: "gluttony",
     cost: 2, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 3, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 2, duration: 3, targetMode: "single" }],
     description: "A common gluttony card",
   },
   {
@@ -2393,7 +2393,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_21", name: "Feeding Frenzy", sin: "gluttony",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "single" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare gluttony card",
   },
   {
@@ -2405,7 +2405,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_23", name: "Acid Rain", sin: "gluttony",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "discard_burn", baseValue: 2, duration: 2, targetMode: "aoe" }],
     description: "A rare gluttony card",
   },
   {
@@ -2417,7 +2417,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_25", name: "Binge", sin: "gluttony",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 16, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 2, targetMode: "single" }, { type: "heal_gain", baseValue: 11, duration: 3, targetMode: "self" }, { type: "energy_regen", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "A rare gluttony card",
   },
   {
@@ -2435,7 +2435,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_28", name: "Gluttony's Maw", sin: "gluttony",
     cost: 3, tier: "rare", compoundPattern: "aggressive",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 14, duration: 3, targetMode: "single" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }],
     description: "A rare gluttony card",
   },
   {
@@ -2495,37 +2495,37 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_38", name: "Voracious Appetite", sin: "gluttony",
     cost: 3, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "duo" }, { type: "heal_gain", baseValue: 12, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "duo" }, { type: "heal_gain", baseValue: 8, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "The feast never ends — there's always room for more",
   },
   {
     id: "gluttony_39", name: "Consume the World", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
     description: "A bottomless pit that swallows hope and health",
   },
   {
     id: "gluttony_40", name: "Eternal Hunger", sin: "gluttony",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 8, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }, { type: "heal_steal", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
     description: "Ravenous consumption fuels unstoppable growth",
   },
   {
     id: "gluttony_41", name: "Black Hole", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 17, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 12, duration: 2, targetMode: "single" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 12, duration: 3, targetMode: "single" }, { type: "energy_steal", baseValue: 2, duration: 3, targetMode: "single" }, { type: "shield_steal", baseValue: 8, duration: 2, targetMode: "single" }],
     description: "The glutton's banquet — your loss is their gain",
   },
   {
     id: "gluttony_42", name: "Apocalyptic Feast", sin: "gluttony",
     cost: 6, tier: "epic", compoundPattern: "aggressive",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 11, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 3, targetMode: "aoe" }],
     description: "Devouring not just flesh but spirit and will",
   },
   {
     id: "gluttony_43", name: "Obese Monstrosity", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 30, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 21, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 23, duration: 3, targetMode: "self" }, { type: "heal_gain", baseValue: 16, duration: 3, targetMode: "self" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }],
     description: "An appetite for destruction that knows no satiation",
   },
   {
@@ -2537,37 +2537,37 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_45", name: "Void Stomach", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 14, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 6, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 9, duration: 3, targetMode: "single" }, { type: "affliction_amplify", baseValue: 4, duration: 2, targetMode: "single" }, { type: "energy_regen", baseValue: 2, duration: 3, targetMode: "self" }],
     description: "A consuming void that turns waste into power",
   },
   {
     id: "gluttony_46", name: "Famine", sin: "gluttony",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 7, duration: 3, targetMode: "aoe" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "draw_reduction", baseValue: 1, duration: 4, targetMode: "aoe" }, { type: "energy_steal", baseValue: 1, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 5, duration: 3, targetMode: "aoe" }],
     description: "Gluttony's curse — always hungry, never satisfied",
   },
   {
     id: "gluttony_47", name: "All-Consuming", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "duo" }, { type: "damage", baseValue: 11, duration: 3, targetMode: "duo" }, { type: "heal_steal", baseValue: 10, duration: 3, targetMode: "duo" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "duo" }, { type: "damage", baseValue: 8, duration: 3, targetMode: "duo" }, { type: "heal_steal", baseValue: 7, duration: 3, targetMode: "duo" }],
     description: "The feast of fools — everyone's invited, no one leaves",
   },
   {
     id: "gluttony_48", name: "Leviathan", sin: "gluttony",
     cost: 6, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "damage", baseValue: 10, duration: 4, targetMode: "aoe" }, { type: "shield_steal", baseValue: 10, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 4, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 4, targetMode: "aoe" }, { type: "damage", baseValue: 7, duration: 4, targetMode: "aoe" }, { type: "shield_steal", baseValue: 7, duration: 3, targetMode: "aoe" }, { type: "energy_regen", baseValue: 2, duration: 4, targetMode: "self" }],
     description: "Metabolizing misery into raw energy",
   },
   {
     id: "gluttony_49", name: "Glutton King", sin: "gluttony",
     cost: 5, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 9, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 24, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 3, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 3, duration: 3, targetMode: "aoe" }, { type: "damage", baseValue: 6, duration: 3, targetMode: "aoe" }, { type: "shield_gain", baseValue: 16, duration: 3, targetMode: "self" }, { type: "draw_boost", baseValue: 1, duration: 2, targetMode: "self" }],
     description: "An all-you-can-eat buffet of suffering",
   },
   {
     id: "gluttony_50", name: "Singularity", sin: "gluttony",
     cost: 4, tier: "epic", compoundPattern: "standard",
-    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 15, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 21, duration: 3, targetMode: "self" }],
+    effects: [{ type: "discard_burn", baseValue: 5, duration: 3, targetMode: "single" }, { type: "damage", baseValue: 10, duration: 3, targetMode: "single" }, { type: "heal_gain", baseValue: 14, duration: 3, targetMode: "self" }],
     description: "The final course — everything that remains",
   },
   // ── Skip-Queue (Priority) Cards ──
@@ -2595,7 +2595,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_54", name: "Hunger Pang", sin: "gluttony",
     cost: 1, tier: "rare", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 6, duration: 2, targetMode: "single" }, { type: "heal_steal", baseValue: 7, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 9, duration: 2, targetMode: "single" }, { type: "heal_steal", baseValue: 10, duration: 2, targetMode: "single" }],
     description: "The hunger strikes before the feast begins.",
     skipQueue: true,
   },
@@ -2608,7 +2608,7 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_56", name: "Burp", sin: "gluttony",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 2, targetMode: "aoe" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 2, targetMode: "aoe" }],
     description: "Excuse me.",
   },
   {
@@ -2620,19 +2620,19 @@ export const GLUTTONY_CARDS: CardDefinition[] = [
   {
     id: "gluttony_58", name: "Gorge", sin: "gluttony",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "shield_gain", baseValue: 8, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 5, duration: 2, targetMode: "self" }],
+    effects: [{ type: "shield_gain", baseValue: 12, duration: 2, targetMode: "self" }, { type: "heal_gain", baseValue: 8, duration: 2, targetMode: "self" }],
     description: "Stuff yourself. Feel invincible.",
   },
   {
     id: "gluttony_59", name: "Crumb Trail", sin: "gluttony",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
+    effects: [{ type: "damage", baseValue: 3, duration: 3, targetMode: "single" }, { type: "draw_boost", baseValue: 1, duration: 1, targetMode: "self" }],
     description: "Follow the crumbs.",
   },
   {
     id: "gluttony_60", name: "Taste", sin: "gluttony",
     cost: 0, tier: "common", compoundPattern: "standard",
-    effects: [{ type: "damage", baseValue: 4, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "single" }],
+    effects: [{ type: "damage", baseValue: 6, duration: 3, targetMode: "single" }, { type: "discard_burn", baseValue: 1, duration: 2, targetMode: "single" }],
     description: "Just a sample.",
   },
 ];

@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { X } from "@/components/icons";
 import type { CardDefinition, EffectType, SinType } from "@shared/gameTypes";
 import { MAX_ENERGY } from "@shared/gameTypes";
+import { deckWorth } from "@shared/scales";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { SIN_HEX_COLORS } from "@/lib/sinColors";
@@ -238,6 +239,20 @@ export default function DeckGuide({ deck, pool, plan, sin, onAdd, onRemove, onOp
               </ul>
             </Section>
           )}
+
+          <Section title="On the Scales" note="The strength of your cards sets the HP you start with. A stronger deck starts lower, a weaker one higher. Compared with a random deck of your sin:">
+            <div className="grid grid-cols-3 gap-1.5" data-scales>
+              {[2, 3, 4].map((n) => {
+                const hp = -Math.round(deckWorth(deck.map((c) => c.id), n) * (1 - 1 / n));
+                return (
+                  <div key={n} className="rounded-lg px-2 py-2 text-center" style={{ background: "oklch(1 0 0 / 0.05)" }}>
+                    <b className="block text-lg tabular-nums text-foreground" style={HEAD}>{hp > 0 ? "+" : hp < 0 ? "\u2212" : ""}{Math.abs(hp)} HP</b>
+                    <span className="block text-xs text-foreground/70">{n === 2 ? "in a duel" : `with ${n} players`}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </Section>
 
           <Section title="Costs" note={`Average ${(deck.reduce((n, c) => n + c.cost, 0) / deck.length).toFixed(1)} corruption. You start with 2 and gain 1 a rite.`}>
             <div className="flex items-end gap-1.5 h-20">

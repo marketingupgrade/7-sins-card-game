@@ -160,7 +160,7 @@ export default function Lobby() {
   const emptySeats = Math.max(0, 4 - players.length);
   const undecided = players.filter((p) => !p.chosenSin && p.id !== playerId);
   const decks = savedDecks(me?.chosenSin);
-  // The Scales: each sin starts with the HP that makes this exact line-up even.
+  // The Scales: about what each sin starts with here. The decks are dealt later and decide the exact number.
   const scales = players.length > 1 && players.every((p) => p.chosenSin) ? startingHp(players.map((p) => p.chosenSin as SinType)) : null;
 
   /** Run a change on the server; say so in plain words when it fails. */
@@ -365,7 +365,7 @@ export default function Lobby() {
                   <span className="flex-1 min-w-0 truncate text-[16px] font-bold" style={HEADING}>{p.username || `Player ${i + 1}`}</span>
                   <span className="shrink-0 text-[15px]" style={{ color: p.chosenSin ? runeOf(p.chosenSin).core : "oklch(0.8 0.01 80 / 0.6)" }}>
                     {p.chosenSin ? sinName(p.chosenSin) : p.id === playerId ? "Not chosen yet" : "Choosing…"}
-                    {scales && <span className="block text-right text-[14px] leading-tight text-foreground/70 tabular-nums" data-start-hp>{scales[i]} HP</span>}
+                    {scales && <span className="block text-right text-[14px] leading-tight text-foreground/70 tabular-nums" data-start-hp>about {scales[i]} HP</span>}
                   </span>
                   <span className="shrink-0 w-[62px] text-right text-[14px] text-foreground/50">
                     {p.id === playerId ? "You" : isBot(p.id) ? "Phantom" : p.seatIndex === 0 ? "Host" : "Player"}
@@ -396,8 +396,8 @@ export default function Lobby() {
                 )
               )}
             </div>
-            {scales && scales.some((hp) => hp !== scales[0]) && (
-              <p className="mt-2 px-1 text-[15px] leading-snug text-foreground/60">Starting HP differs so that these sins are evenly matched.</p>
+            {scales && (
+              <p className="mt-2 px-1 text-[15px] leading-snug text-foreground/60">Starting HP evens out the sins and the decks. A stronger deck starts a little lower.</p>
             )}
             {emptySeats > 0 && <p className="mt-2 px-1 text-[15px] leading-snug text-foreground/60">Playing with friends? They join with the code at the top.</p>}
           </Section>

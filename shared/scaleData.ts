@@ -99,3 +99,6 @@ export const SCALES: Record<string, readonly number[]> = {
   "lust+lust+gluttony": [-3, 7],
   "lust+gluttony+gluttony": [-7, 4],
 };
+
+/** What each card adds to a deck, in HP, with 2, 3 and 4 players. Counted from the average card of its sin. */
+export const CARD_WORTH: Record<string, readonly [number, number, number]> = {};

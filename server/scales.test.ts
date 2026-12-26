@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { SCALES } from "../shared/scaleData";
-import { SIN_ORDER, lineupKey, startingHp } from "../shared/scales";
+import { CARD_WORTH, SCALES } from "../shared/scaleData";
+import { SIN_ORDER, deckWorth, lineupKey, startingHp } from "../shared/scales";
+import { ALL_CARDS } from "../shared/cardData";
 import { STARTING_HP, type SinType } from "../shared/gameTypes";
 
 /** Every line-up of n players: sins in SIN_ORDER, the same one allowed more than once. */
@@ -38,6 +39,22 @@ describe("the Scales: starting HP per line-up", () => {
       expect(hp).toBeGreaterThan(STARTING_HP * 0.5);
       expect(hp).toBeLessThan(STARTING_HP * 1.5);
     }
+  });
+
+  it("knows what every card is worth, and the cards of a sin average out at 0", () => {
+    expect(Object.keys(CARD_WORTH).sort()).toEqual(ALL_CARDS.map((c) => c.id).sort());
+    for (const s of SIN_ORDER) for (const n of [2, 3, 4]) {
+      expect(Math.abs(deckWorth(ALL_CARDS.filter((c) => c.sin === s).map((c) => c.id), n)), `${s} ${n}`).toBeLessThan(3);
+    }
+  });
+
+  it("starts the stronger deck lower and keeps the table average", () => {
+    const byWorth = (s: SinType) => ALL_CARDS.filter((c) => c.sin === s).map((c) => c.id).sort((a, b) => CARD_WORTH[b][0] - CARD_WORTH[a][0]);
+    const strong = byWorth("sloth").slice(0, 30), weak = byWorth("sloth").slice(-30);
+    const [a, b] = startingHp(["sloth", "sloth"], [strong, weak]);
+    expect(a).toBeLessThan(b);
+    expect(Math.abs((a + b) / 2 - STARTING_HP)).toBeLessThanOrEqual(1);
+    expect(a - b).toBeCloseTo(deckWorth(weak, 2) - deckWorth(strong, 2), -1);
   });
 
   it("leaves a table of one sin at 333", () => {
