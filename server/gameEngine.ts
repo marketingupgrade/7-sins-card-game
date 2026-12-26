@@ -10,6 +10,7 @@
  * Defensive card values scaled ×1.75.
  */
 
+import { inTickOrder, inTurnOrder, tieRank } from "../shared/turnOrder";
 import { getCardById, getDeckForSin } from "../shared/cardData";
 import {
   ActiveEffect,
@@ -370,6 +371,7 @@ export async function lockInCards(
           currentHp: gp.current_hp,
           maxHp: gp.max_hp,
           isAlive: gp.is_alive,
+          tieRank: tieRank(gameId, game.current_round, gp.player_id),
           hand: gp.hand || [],
           deckSize: (gp.deck || []).length,
           discardSize: (gp.discard_pile || []).length,
@@ -435,12 +437,14 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
   if (!game) return [];
 
-  const { data: allPlayers } = await sb
+  const { data: seated } = await sb
     .from("game_players")
     .select("*")
     .eq("game_id", gameId)
     .order("seat_index");
-  if (!allPlayers) return [];
+  if (!seated) return [];
+  // Every loop below runs in turn order, so no seat has an edge.
+  const allPlayers: any[] = inTurnOrder(seated as any[], gameId, game.current_round);
 
   const merged: LockedPlay[] = Array.isArray(game.locked_plays) ? game.locked_plays : [];
   const lockedPlays = sealedPlays(allPlayers, merged);
@@ -457,9 +461,7 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     const hpA = playerA?.current_hp ?? 999;
     const hpB = playerB?.current_hp ?? 999;
     if (hpA !== hpB) return hpA - hpB;
-    const seatA = playerA?.seat_index ?? 999;
-    const seatB = playerB?.seat_index ?? 999;
-    if (seatA !== seatB) return seatA - seatB;
+    if (a.playerId !== b.playerId) return tieRank(gameId, game.current_round, a.playerId) - tieRank(gameId, game.current_round, b.playerId);
     const cardA = getCardById(a.cardId);
     const cardB = getCardById(b.cardId);
     return (cardA?.cost ?? 0) - (cardB?.cost ?? 0);
@@ -490,12 +492,13 @@ async function resolveLockedPlays(gameId: string): Promise<LockedPlay[]> {
     const card = getCardById(play.cardId);
     if (!card) continue;
 
-    const { data: currentPlayers } = await sb
+    const { data: currentRows } = await sb
       .from("game_players")
       .select("*")
       .eq("game_id", gameId)
       .order("seat_index");
-    if (!currentPlayers) continue;
+    if (!currentRows) continue;
+    const currentPlayers: any[] = inTurnOrder(currentRows as any[], gameId, game.current_round);
     // The last sinner standing has won: nothing more needs to land.
     if (currentPlayers.filter((p: any) => p.is_alive).length <= 1) break;
 
@@ -638,6 +641,7 @@ export async function getGameState(gameId: string): Promise<GameState> {
       currentHp: gp.current_hp,
       maxHp: gp.max_hp,
       isAlive: gp.is_alive,
+      tieRank: tieRank(gameId, game.current_round, gp.player_id),
       hand: gp.hand || [],
       deckSize: (gp.deck || []).length,
       discardSize: (gp.discard_pile || []).length,
@@ -1176,12 +1180,13 @@ async function advanceRound(gameId: string): Promise<void> {
   const { data: game } = await sb.from("games").select("*").eq("id", gameId).single();
   if (!game) return;
 
-  const { data: allPlayers } = await sb
+  const { data: seated } = await sb
     .from("game_players")
     .select("*")
     .eq("game_id", gameId)
     .order("seat_index");
-  if (!allPlayers) return;
+  if (!seated) return;
+  const allPlayers: any[] = inTurnOrder(seated as any[], gameId, game.current_round);
 
   const alivePlayers = allPlayers.filter((p: any) => p.is_alive);
 
@@ -1256,7 +1261,8 @@ async function advanceRound(gameId: string): Promise<void> {
       .eq("is_alive", true)
       .order("current_hp", { ascending: false });
 
-    const sortedByHp = postReckoningPlayers || alivePlayers;
+    // Highest HP wins the Reckoning; an exact tie goes by the draw.
+    const sortedByHp = inTurnOrder((postReckoningPlayers || alivePlayers) as any[], gameId, MAX_ROUNDS).reverse();
     const winner = sortedByHp[0];
     await sb.from("games").update({
       status: "finished",
@@ -1293,10 +1299,11 @@ async function advanceRound(gameId: string): Promise<void> {
     .select("*")
     .eq("game_id", gameId)
     .order("seat_index");
-  const stillAlive = (postEffectPlayers || []).filter((p: any) => p.is_alive);
+  const stillAlive: any[] = inTurnOrder((postEffectPlayers || []) as any[], gameId, newRound).filter((p: any) => p.is_alive);
 
-  if (stillAlive.length <= 1) {
-    const winner = stillAlive[0];
+  const endIfDecided = async (standing: any[]): Promise<boolean> => {
+    if (standing.length > 1) return false;
+    const winner = standing[0];
     await sb.from("games").update({
       status: "finished",
       winner_id: winner?.player_id || null,
@@ -1314,8 +1321,9 @@ async function advanceRound(gameId: string): Promise<void> {
     } catch (e) {
       console.error("[Chronicle] Failed to trigger assembly:", e);
     }
-    return;
-  }
+    return true;
+  };
+  if (await endIfDecided(stillAlive)) return;
 
   for (const p of stillAlive) {
     const { data: freshPlayer } = await sb
@@ -1358,6 +1366,10 @@ async function advanceRound(gameId: string): Promise<void> {
       await drawCard(freshPlayer);
     }
   }
+
+  // Endurance strikes after the check above, so it can be what ends the game.
+  const { data: afterEndurance } = await sb.from("game_players").select("*").eq("game_id", gameId).order("seat_index");
+  if (await endIfDecided((afterEndurance || []).filter((p: any) => p.is_alive))) return;
 
   // Pact income and extra draws for the new rite.
   await beginRite(sb, gameId, async (rowId) => {
@@ -1437,12 +1449,16 @@ async function resolveActiveEffects(gameId: string, currentRound: number): Promi
   const sb = getServerSupabase();
   let standing = await countStanding(gameId);
 
-  const { data: effects } = await sb
+  const { data: stored } = await sb
     .from("active_effects")
     .select("*")
     .eq("game_id", gameId);
 
-  if (!effects) return;
+  if (!stored) return;
+
+  // Whoever has the most HP is dealt with last: if everyone would fall, they are the one left standing.
+  const { data: seated } = await sb.from("game_players").select("id, player_id, current_hp").eq("game_id", gameId);
+  const effects: any[] = inTickOrder(stored as any[], inTurnOrder((seated || []) as any[], gameId, currentRound));
 
   for (const effect of effects) {
     // Debts, vows and pacts are kept as marker rows: they are not curses.
@@ -1633,6 +1649,7 @@ export async function enforceSelectionDeadline(
       currentHp: gp.current_hp,
       maxHp: gp.max_hp,
       isAlive: gp.is_alive,
+      tieRank: tieRank(gameId, game.current_round, gp.player_id),
       hand: gp.hand || [],
       deckSize: (gp.deck || []).length,
       discardSize: (gp.discard_pile || []).length,

@@ -9,6 +9,7 @@
  * 5. Simultaneous lock-in via lockInCards() — no duplicate resolution
  */
 
+import { inTurnOrder } from "@shared/turnOrder";
 import { getClientSupabase } from "../../../shared/supabaseClient";
 import { getCardById } from "../../../shared/cardData";
 import {
@@ -332,7 +333,7 @@ export async function botPlayTurn(gameId: string, botId: string): Promise<{
     if (ritePlan.follow) return ritePlan.follow;
     if (!ritePlan.spare || wanted !== ritePlan.spare) return wanted;
     const others = enemies.filter((p: any) => p.player_id !== ritePlan.spare);
-    return others.sort((a: any, b: any) => a.current_hp - b.current_hp)[0]?.player_id ?? wanted;
+    return inTurnOrder(others as any[], gameId, game.current_round)[0]?.player_id ?? wanted;
   };
 
   // A card played on credit goes first and takes everything the bot holds.

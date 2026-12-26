@@ -343,7 +343,7 @@ export function getBaseEnergyForRound(round: number): number {
  *                are "locked in" but hidden from opponents.
  *
  *   RESOLUTION — Cards resolve one-by-one in priority order:
- *                1. Lowest HP plays first (tiebreak: lowest seat index)
+ *                1. Lowest HP plays first (ties: a draw that is new every rite)
  *                2. Within each player's locked cards: lowest cost first
  *                3. Skip-queue cards resolve before normal cards
  *
@@ -392,6 +392,8 @@ export interface PlayerState {
   gamePlayerId: string;
   username: string;
   seatIndex: number;
+  /** Who goes first on equal HP this rite; lower is earlier (shared/turnOrder.ts). */
+  tieRank?: number;
   chosenSin: SinType | null;
   currentHp: number;
   maxHp: number;

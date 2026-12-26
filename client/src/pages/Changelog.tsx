@@ -85,6 +85,17 @@ const FACTION_COLORS: Record<string, string> = {
 
 const CHANGELOG: PatchNote[] = [
   {
+    version: "8.0.1",
+    date: "December 2026",
+    title: "Every Seat Is Equal",
+    summary: "Where you sat used to decide who won ties. It no longer does.",
+    changes: [
+      { category: "breaking", text: "Your seat no longer matters. Ties were settled seat by seat, so among four skilled players the first seat won 21% and the last 29%. Now the player with the least HP goes first, and exact ties go by a new draw every rite." },
+      { category: "breaking", text: "If everyone would fall in the same rite, the one with the most HP is left standing. It used to be the last seat." },
+      { category: "fix", text: "A rival killed by Sloth's Endurance ends the game at once, and frees their ally. Both used to take one more rite." },
+    ],
+  },
+  {
     version: "8.0.0",
     date: "December 2026",
     title: "Trust Compounds",

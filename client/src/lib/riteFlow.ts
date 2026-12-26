@@ -278,8 +278,8 @@ export function orderPlays(plays: readonly LockedPlay[], players: readonly Playe
       const pb = byId.get(b.playerId);
       const hp = (pa?.currentHp ?? 999) - (pb?.currentHp ?? 999);
       if (hp) return hp;
-      const seat = (pa?.seatIndex ?? 999) - (pb?.seatIndex ?? 999);
-      if (seat) return seat;
+      const draw = (pa?.tieRank ?? pa?.seatIndex ?? 0) - (pb?.tieRank ?? pb?.seatIndex ?? 0);
+      if (draw) return draw;
       return (CARD_MAP[a.cardId]?.cost ?? 0) - (CARD_MAP[b.cardId]?.cost ?? 0);
     });
 }

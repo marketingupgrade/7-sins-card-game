@@ -455,7 +455,7 @@ describe("Resolution Animation: Play Ordering", () => {
       const hpA = playerA?.currentHp ?? 999;
       const hpB = playerB?.currentHp ?? 999;
       if (hpA !== hpB) return hpA - hpB;
-      // Lowest seat index
+      // Ties: the real rule is a draw, tested in turn-order.test.ts
       const seatA = playerA?.seatIndex ?? 999;
       const seatB = playerB?.seatIndex ?? 999;
       return seatA - seatB;
@@ -486,18 +486,5 @@ describe("Resolution Animation: Play Ordering", () => {
     ];
     const sorted = sortPlays(plays, players);
     expect(sorted[0].playerId).toBe("p2"); // Lower HP goes first
-  });
-
-  it("should sort by seat index when HP is equal", () => {
-    const plays: MockPlay[] = [
-      { playerId: "p1", cardId: "c1" },
-      { playerId: "p2", cardId: "c2" },
-    ];
-    const players: MockPlayer[] = [
-      { id: "p1", currentHp: 150, seatIndex: 2 },
-      { id: "p2", currentHp: 150, seatIndex: 0 },
-    ];
-    const sorted = sortPlays(plays, players);
-    expect(sorted[0].playerId).toBe("p2"); // Lower seat goes first
   });
 });
