@@ -28,7 +28,7 @@ function Row({ icon, label, onClick, on }: { icon: ReactNode; label: string; onC
       aria-checked={on}
       className="w-full h-[52px] flex items-center gap-3 text-left text-[17px] text-foreground/90 border-b border-white/[0.07] last:border-b-0"
     >
-      <span className="w-5 text-foreground/55">{icon}</span>
+      <span className="w-5 text-foreground/60">{icon}</span>
       <span className="flex-1">{label}</span>
       {on !== undefined && (
         <span className="w-11 h-6 rounded-full p-0.5 transition-colors" style={{ background: on ? "oklch(0.75 0.14 85)" : "oklch(1 0 0 / 0.14)" }}>
@@ -90,7 +90,7 @@ const GameMenu = memo(function GameMenu({ sortMode, onSort, onLog, onRules, onLe
                 <Row icon={<Music className="w-5 h-5" />} label="Music" on={music} onClick={() => setMusic(!musicEngine.toggleMute())} />
                 <div className="py-3 border-b border-white/[0.07]">
                   <div className="flex items-center gap-3 text-[17px] text-foreground/90">
-                    <ArrowUpDown className="w-5 h-5 text-foreground/55" /> Sort my hand
+                    <ArrowUpDown className="w-5 h-5 text-foreground/60" /> Sort my hand
                   </div>
                   <div className="mt-2.5 grid grid-cols-4 gap-1.5">
                     {SORTS.map((s) => (

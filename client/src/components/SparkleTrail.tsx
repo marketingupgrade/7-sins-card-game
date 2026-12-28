@@ -20,7 +20,7 @@ const SIN_SPARKLE_COLORS: Record<string, string[]> = {
   envy: ["#10b981", "#34d399", "#6ee7b7"],
   pride: ["#ffffff", "#e5e7eb", "#fbbf24"],
   lust: ["#ec4899", "#f472b6", "#f9a8d4"],
-  gluttony: ["#b45309", "#d97706", "#f59e0b"],
+  gluttony: ["#cf6f24", "#d97706", "#f59e0b"],
 };
 
 interface Sparkle {

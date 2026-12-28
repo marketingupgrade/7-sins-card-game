@@ -6,12 +6,13 @@
  * keeps the board's guide line on and gives a two-minute turn clock.
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/lib/reducedMotion";
 import { useLocation } from "wouter";
 import { usePlayerId } from "@/hooks/usePlayerId";
-import { GraduationCap, ChevronRight } from "@/components/icons";
+import { GraduationCap } from "@/components/icons";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { SIN_ARCHETYPE_ICONS } from "@/lib/iconUtils";
 import { PASSIVE_INFO } from "@shared/gameTypes";
@@ -40,7 +41,7 @@ const PRACTICE_SINS: { sin: SinType; label: string; desc: string; difficulty: st
 
 const SIN_COLORS: Record<string, string> = {
   wrath: "#ef4444", sloth: "#a855f7", greed: "#eab308",
-  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#b45309",
+  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#cf6f24",
 };
 
 export default function PracticeMode() {
@@ -126,17 +127,7 @@ export default function PracticeMode() {
     <div className="min-h-screen relative overflow-hidden" style={{ background: "linear-gradient(180deg, #0a0810 0%, #12101a 50%, #0a0810 100%)" }}>
       <EmberField count={20} />
 
-      {/* Back button */}
-      <motion.button
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        onClick={() => setLocation("/")}
-        className="fixed top-4 left-4 z-50 flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 transition-colors"
-        style={{ fontFamily: "var(--font-heading)" }}
-      >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        BACK
-      </motion.button>
+      <BackLink />
 
       {/* Top-anchored, not vertically centred: picking a sin reveals the
           passive panel, and in a centred column that growth shoved the whole
@@ -171,12 +162,12 @@ export default function PracticeMode() {
                   Choose Your Sin
                 </h1>
                 <p
-                  className="text-sm italic text-amber-200/50 mb-2"
+                  className="text-sm italic text-amber-200/75 mb-2"
                   style={{ fontFamily: "var(--font-narrator)" }}
                 >
                   "Seven deadly sins. Seven ways to lose everything. But first, you must learn."
                 </p>
-                <p className="text-sm text-white/40" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-sm text-white/60" style={{ fontFamily: "var(--font-body)" }}>
                   Pick a faction. You'll face a single bot in the training grounds.
                 </p>
               </div>
@@ -214,11 +205,11 @@ export default function PracticeMode() {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                         {/* Difficulty badge */}
                         <div
-                          className="absolute top-2 right-2 text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded"
+                          className="absolute top-2 right-2 text-[12px] font-bold tracking-wider px-1.5 py-0.5 rounded"
                           style={{
                             fontFamily: "var(--font-heading)",
                             background: item.difficulty === "Easy" ? "rgba(34,197,94,0.2)" : item.difficulty === "Medium" ? "rgba(234,179,8,0.2)" : "rgba(239,68,68,0.2)",
-                            color: item.difficulty === "Easy" ? "#22c55e" : item.difficulty === "Medium" ? "#eab308" : "#ef4444",
+                            color: item.difficulty === "Easy" ? "#22c55e" : item.difficulty === "Medium" ? "#eab308" : "#fb7185",
                           }}
                         >
                           {item.difficulty}
@@ -270,13 +261,13 @@ export default function PracticeMode() {
                         borderColor: `${SIN_COLORS[selectedSin]}20`,
                       }}
                     >
-                      <p className="text-[10px] text-white/30 uppercase tracking-widest mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                      <p className="text-[12px] text-white/60 uppercase tracking-widest mb-2" style={{ fontFamily: "var(--font-heading)" }}>
                         Passive Ability
                       </p>
                       <p className="text-sm font-bold mb-1" style={{ fontFamily: "var(--font-heading)", color: SIN_COLORS[selectedSin] }}>
                         {PASSIVE_INFO[selectedSin].name}
                       </p>
-                      <p className="text-xs text-white/50 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-xs text-white/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                         {PASSIVE_INFO[selectedSin].description}
                       </p>
                     </div>
@@ -290,7 +281,7 @@ export default function PracticeMode() {
                 whileTap={{ scale: 0.98 }}
                 onClick={handleEnter}
                 disabled={!selectedSin}
-                className="w-full max-w-md mx-auto block rounded-xl py-3.5 px-6 text-base font-bold tracking-wider disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="w-full max-w-md mx-auto block rounded-xl py-3.5 px-6 text-base font-bold tracking-wider disabled:opacity-70 disabled:cursor-not-allowed transition-all"
                 style={{
                   fontFamily: "var(--font-heading)",
                   background: selectedSin
@@ -305,7 +296,7 @@ export default function PracticeMode() {
 
               <button
                 onClick={() => setIntro("just-read")}
-                className="block mx-auto mt-4 text-sm text-white/45 hover:text-white/75 underline underline-offset-4 transition-colors"
+                className="block mx-auto mt-4 text-sm text-white/60 hover:text-white/85 underline underline-offset-4 transition-colors"
                 style={{ fontFamily: "var(--font-body)" }}
               >
                 How the game works (1 minute)
@@ -340,7 +331,7 @@ export default function PracticeMode() {
                 />
               </motion.div>
               <p
-                className="text-sm text-white/50"
+                className="text-sm text-white/60"
                 style={{ fontFamily: "var(--font-body)" }}
               >
                 The cathedral weighs both decks, so you start with an equal chance…

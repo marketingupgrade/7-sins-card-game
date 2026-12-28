@@ -20,6 +20,7 @@
  * All images served from CDN.
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -62,7 +63,7 @@ const FACTION_COLORS = [
   { name: "Envy", hex: "#10b981", emotion: "Jealousy, covetousness, poison", title: "Poison Emerald" },
   { name: "Pride", hex: "#f0f0f0", emotion: "Hubris, supremacy, divine light", title: "Divine Silver-White" },
   { name: "Lust", hex: "#ec4899", emotion: "Desire, temptation, forbidden pleasure", title: "Forbidden Rose" },
-  { name: "Gluttony", hex: "#b45309", emotion: "Excess, consumption, decay", title: "Amber Decay" },
+  { name: "Gluttony", hex: "#cf6f24", emotion: "Excess, consumption, decay", title: "Amber Decay" },
 ];
 
 const TYPOGRAPHY_SCALE = [
@@ -124,7 +125,7 @@ const FACTIONS = [
   { name: "Envy", title: "The Poisoner", hex: "#10b981", passive: "JEALOUSY: A hit makes the target's worst curse 60% stronger", archetype: "Debuffer, amplifies enemy weaknesses", compound: "Standard (Fibonacci)", core: "Your suffering looks good on you.", personality: "Vindictive, strategic, exploits weaknesses" },
   { name: "Pride", title: "The Sovereign", hex: "#f0f0f0", passive: "HUBRIS: Sealing the costliest card makes damage, healing and ward 15% stronger", archetype: "Big-spell caster, rewards expensive plays", compound: "Aggressive (powers of 2)", core: "Assert dominance.", personality: "Bold, confident, makes dramatic plays" },
   { name: "Lust", title: "The Seducer", hex: "#ec4899", passive: "TEMPTATION: Damage over time heals for 50% of what it deals", archetype: "Sustain damage dealer, heals through violence", compound: "Standard (Fibonacci)", core: "Your pain is my pleasure.", personality: "Persistent, seductive, wears opponents down" },
-  { name: "Gluttony", title: "The Devourer", hex: "#b45309", passive: "DEVOURER: Burned cards give corruption, about 2 for every 5", archetype: "Resource denial, destroys enemy cards for energy", compound: "Slowburn (flat-ish progression)", core: "Consume their arsenal.", personality: "Relentless, consuming, denies resources" },
+  { name: "Gluttony", title: "The Devourer", hex: "#cf6f24", passive: "DEVOURER: Burned cards give corruption, about 2 for every 5", archetype: "Resource denial, destroys enemy cards for energy", compound: "Slowburn (flat-ish progression)", core: "Consume their arsenal.", personality: "Relentless, consuming, denies resources" },
 ];
 
 const ERROR_EXAMPLES = [
@@ -430,11 +431,11 @@ function TableOfContents({ activeSection }: { activeSection: string }) {
                 : "border-l-2 border-transparent hover:border-[#d4a854]/30"
             }`}
           >
-            <span className={`font-mono text-[10px] ${activeSection === s.id ? "text-[#d4a854]" : "text-[#8b7355]/60"}`}>
+            <span className={`font-mono text-[10px] ${activeSection === s.id ? "text-[#d4a854]" : "text-[#b59a78]"}`}>
               {s.num}
             </span>
             <span className={`font-[Cinzel] text-[10px] tracking-wider transition-colors ${
-              activeSection === s.id ? "text-[#e8e0d0]" : "text-[#8b7355]/60 group-hover:text-[#8b7355]"
+              activeSection === s.id ? "text-[#e8e0d0]" : "text-[#b59a78] group-hover:text-[#8b7355]"
             }`}>
               {s.title}
             </span>
@@ -480,6 +481,7 @@ export default function Brandbook() {
 
   return (
     <div ref={mainRef} className="min-h-screen bg-[#141210] text-[#e8e0d0] relative">
+      <BackLink />
       {/* Subtle background texture */}
       <div className="fixed inset-0 pointer-events-none opacity-[0.03]"
         style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4a854' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}
@@ -501,7 +503,7 @@ export default function Brandbook() {
           <img
             src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
             alt="7S"
-            className="w-20 h-20 md:w-24 md:h-24 mx-auto mb-6 opacity-80"
+            className="logo-fade w-20 h-20 md:w-24 md:h-24 mx-auto mb-6 opacity-80"
           />
           <p className="font-[Cinzel] text-[#d4a854]/60 text-xs tracking-[0.5em] uppercase mb-6">
             Brand Book
@@ -515,17 +517,17 @@ export default function Brandbook() {
           <p className="font-['Cormorant_Garamond'] text-[#8b7355] text-lg md:text-xl italic max-w-xl mx-auto">
             Embrace Your Darkest Nature
           </p>
-          <p className="font-['Cormorant_Garamond'] text-[#8b7355]/60 text-sm mt-4">
+          <p className="font-['Cormorant_Garamond'] text-[#b59a78] text-sm mt-4">
             Version 1.0 | March 2026
           </p>
-          <p className="font-['Cormorant_Garamond'] text-[#8b7355]/40 text-xs mt-2 max-w-md mx-auto">
+          <p className="font-['Cormorant_Garamond'] text-[#b59a78] text-xs mt-2 max-w-md mx-auto">
             Prepared using Behavioral Sciences (Octalysis Framework), Copywriting (Contrarian Positioning), and Mathematics (Golden Ratio Systems)
           </p>
         </div>
 
         {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-          <span className="text-[#8b7355]/40 text-xs font-[Cinzel] tracking-widest">SCROLL</span>
+        <div className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 animate-bounce">
+          <span className="text-[#b59a78] text-xs font-[Cinzel] tracking-widest">SCROLL</span>
           <div className="w-px h-8 bg-gradient-to-b from-[#d4a854]/40 to-transparent" />
         </div>
       </header>
@@ -642,10 +644,10 @@ export default function Brandbook() {
                 <img
                   src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
                   alt="7S Logo — Dark"
-                  className="w-full h-full object-contain"
+                  className="logo-fade w-full h-full object-contain"
                 />
               </div>
-              <span className="text-[10px] tracking-[0.2em] uppercase text-white/40 font-[Cinzel]">On Dark</span>
+              <span className="text-[10px] tracking-[0.2em] uppercase text-white/60 font-[Cinzel]">On Dark</span>
             </div>
             {/* Favicon version */}
             <div className="flex flex-col items-center gap-3">
@@ -681,7 +683,7 @@ export default function Brandbook() {
                   </div>
                 </div>
               </div>
-              <span className="text-[10px] tracking-[0.2em] uppercase text-white/40 font-[Cinzel]">Favicon Sizes</span>
+              <span className="text-[10px] tracking-[0.2em] uppercase text-white/60 font-[Cinzel]">Favicon Sizes</span>
             </div>
           </div>
           <div className="p-4 rounded-lg border border-[#d4a854]/20 bg-[#d4a854]/5 max-w-lg">
@@ -741,7 +743,7 @@ export default function Brandbook() {
           <strong className="text-[#10b981]"> Envy</strong> is green, "green with envy" since Shakespeare.
           <strong className="text-[#f0f0f0]"> Pride</strong> is silver-white, containing all colors within it.
           <strong className="text-[#ec4899]"> Lust</strong> is rose-pink, the color of flushed skin.
-          <strong className="text-[#b45309]"> Gluttony</strong> is amber-brown, the color of overripe excess.
+          <strong className="text-[#cf6f24]"> Gluttony</strong> is amber-brown, the color of overripe excess.
         </BodyText>
 
         {/* ── 06. Typography ───────────────────────────────────── */}
@@ -1193,7 +1195,7 @@ export default function Brandbook() {
             <p className="font-[Cinzel] text-[#d4a854]/40 text-xs tracking-[0.3em] uppercase">
               7 Deadly Sins Card Game — Brand Book v2.0
             </p>
-            <p className="font-['Cormorant_Garamond'] text-[#8b7355]/40 text-sm mt-2 italic">
+            <p className="font-['Cormorant_Garamond'] text-[#b59a78] text-sm mt-2 italic">
               "Every sinner starts somewhere."
             </p>
             <div className="mt-6">

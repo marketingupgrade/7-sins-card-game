@@ -205,7 +205,7 @@ function UserSection({ onClose }: { onClose: () => void }) {
           </svg>
           Sign In
         </Link>
-        <p className="text-[9px] text-white/15 text-center mt-1.5">Save decks & track progress</p>
+        <p className="text-[12px] text-white/50 text-center mt-1.5">Save decks & track progress</p>
       </div>
     );
   }
@@ -222,7 +222,7 @@ function UserSection({ onClose }: { onClose: () => void }) {
           />
         ) : (
           <div className="w-8 h-8 rounded-full border border-amber-500/20 bg-amber-500/10 flex items-center justify-center shrink-0">
-            <span className="text-amber-200/60 text-xs font-bold" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-amber-200/75 text-xs font-bold" style={{ fontFamily: "var(--font-heading)" }}>
               {(displayName || "S")[0].toUpperCase()}
             </span>
           </div>
@@ -237,7 +237,7 @@ function UserSection({ onClose }: { onClose: () => void }) {
             <Link
               href="/account"
               onClick={onClose}
-              className="text-[10px] text-amber-200/40 hover:text-amber-200/70 transition-colors tracking-wider uppercase"
+              className="text-[12px] text-amber-200/75 hover:text-amber-200/90 transition-colors tracking-wider uppercase"
             >
               Account
             </Link>
@@ -247,7 +247,7 @@ function UserSection({ onClose }: { onClose: () => void }) {
                 onClose();
                 navigate("/");
               }}
-              className="text-[10px] text-white/25 hover:text-red-400/60 transition-colors tracking-wider uppercase"
+              className="text-[12px] text-white/55 hover:text-red-400/90 transition-colors tracking-wider uppercase"
             >
               Sign Out
             </button>
@@ -348,7 +348,7 @@ export default function SigilMenu() {
                     <img
                       src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
                       alt="7S"
-                      className="w-8 h-8 opacity-70"
+                      className="logo-fade w-8 h-8 opacity-70"
                     />
                     <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" />
                   </div>
@@ -363,7 +363,7 @@ export default function SigilMenu() {
                 {/* Navigation label */}
                 <div className="px-5 pt-2 pb-1">
                   <p
-                    className="text-[9px] tracking-[0.4em] text-amber-200/30 text-center uppercase"
+                    className="text-[12px] tracking-[0.22em] text-amber-200/75 text-center uppercase"
                     style={{ fontFamily: "var(--font-heading)" }}
                   >
                     Navigation
@@ -393,7 +393,7 @@ export default function SigilMenu() {
                           {/* Icon */}
                           <div
                             className={`mt-0.5 shrink-0 transition-colors duration-200 ${
-                              isActive ? "text-amber-400" : "text-white/30 group-hover:text-amber-400/60"
+                              isActive ? "text-amber-400" : "text-white/60 group-hover:text-amber-400/90"
                             }`}
                           >
                             {link.icon}
@@ -407,7 +407,7 @@ export default function SigilMenu() {
                             >
                               {link.label}
                             </div>
-                            <div className="text-[11px] text-white/30 mt-0.5 leading-tight">
+                            <div className="text-[11px] text-white/60 mt-0.5 leading-tight">
                               {link.description}
                             </div>
                           </div>
@@ -434,7 +434,7 @@ export default function SigilMenu() {
                     <div className="w-1 h-1 rotate-45 bg-amber-500/20" />
                     <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
                   </div>
-                  <p className="text-[8px] tracking-[0.3em] text-white/15 text-center mt-2 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-[12px] tracking-[0.22em] text-white/50 text-center mt-2 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                     424 Cards
                   </p>
                 </div>

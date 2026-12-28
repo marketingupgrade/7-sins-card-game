@@ -12,7 +12,8 @@ import { CARD_ART_URLS } from "@/lib/cardArtUrls";
 import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
 import { getSinCssVar } from "@/lib/sinColors";
 import { effectTicks } from "@/lib/compound";
-import { effectSentence, orderedEffects } from "@/lib/cardText";
+import EffectRune from "@/components/EffectRune";
+import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
 import { EFFECT_META } from "@/lib/effectMeta";
 import CompoundBars, { toneColor } from "@/components/CompoundBars";
 
@@ -81,9 +82,7 @@ const DeckCardTile = memo(function DeckCardTile({ card, inDeck, full, role, onTo
         <div className="flex-1 w-full px-2.5 pt-1.5 pb-2">
           {lead && (
             <>
-              <span className="block text-[11px] font-black uppercase tracking-[0.1em]" style={{ fontFamily: "var(--font-heading)", color: toneColor(EFFECT_META[lead.type].tone) }}>
-                {EFFECT_META[lead.type].name}
-              </span>
+              <EffectRune sin={card.sin} size="sm" live={hovered} className="!text-[15px]">{effectRune(lead, card.compoundPattern)}</EffectRune>
               {!lead.type.endsWith("_block") && (
                 <CompoundBars values={ticks} tone={EFFECT_META[lead.type].tone} sin={card.sin} size="sm" live={hovered} height={38} fit={132} colWidth={28} barWidth={22} className="my-1" />
               )}

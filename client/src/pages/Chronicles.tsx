@@ -20,6 +20,7 @@
  * - Epic Meaning (CD1): "my chronicle could be featured"
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -128,14 +129,11 @@ export default function Chronicles() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-zinc-100">
+      <BackLink />
       {/* Header */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-amber-900/10 via-transparent to-transparent" />
         <div className="relative max-w-5xl mx-auto px-4 pt-16 pb-10">
-          <Link href="/" className="text-amber-500/60 hover:text-amber-400 text-sm font-[Cinzel] tracking-wider mb-6 inline-flex items-center gap-1 transition-colors">
-            <ChevronRight className="w-3 h-3 rotate-180" /> Back to Cathedral
-          </Link>
-
           <div className="flex items-center gap-3 mb-4">
             <Scroll className="w-8 h-8 text-amber-500/80" />
             <h1 className="text-3xl md:text-4xl font-[Cinzel] text-amber-100 tracking-wide">
@@ -161,7 +159,7 @@ export default function Chronicles() {
             <div className="mt-4 flex flex-wrap gap-3">
               {/* Rarity filters */}
               <div className="flex flex-wrap gap-2">
-                <span className="text-xs text-zinc-500 font-[Cinzel] tracking-wider self-center mr-1">
+                <span className="text-xs text-zinc-400 font-[Cinzel] tracking-wider self-center mr-1">
                   RARITY:
                 </span>
                 {(Object.keys(RARITY_CONFIG) as Array<keyof typeof RARITY_CONFIG>).map((tier) => (
@@ -171,7 +169,7 @@ export default function Chronicles() {
                     className={`px-3 py-1 text-xs font-[Cinzel] tracking-wider rounded-full border transition-all ${
                       rarityFilter === tier
                         ? `${RARITY_CONFIG[tier].bg} ${RARITY_CONFIG[tier].border} ${RARITY_CONFIG[tier].color}`
-                        : "border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600"
+                        : "border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600"
                     }`}
                   >
                     {RARITY_CONFIG[tier].label}
@@ -181,7 +179,7 @@ export default function Chronicles() {
 
               {/* Civilization type filters */}
               <div className="flex flex-wrap gap-2">
-                <span className="text-xs text-zinc-500 font-[Cinzel] tracking-wider self-center mr-1">
+                <span className="text-xs text-zinc-400 font-[Cinzel] tracking-wider self-center mr-1">
                   TYPE:
                 </span>
                 {(Object.keys(CIV_CONFIG) as Array<keyof typeof CIV_CONFIG>).map((civ) => {
@@ -193,7 +191,7 @@ export default function Chronicles() {
                       className={`px-3 py-1 text-xs font-[Cinzel] tracking-wider rounded-full border transition-all flex items-center gap-1.5 ${
                         civFilter === civ
                           ? `${config.bg} border-current ${config.color}`
-                          : "border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600"
+                          : "border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600"
                       }`}
                     >
                       <config.icon className="w-3 h-3" />
@@ -212,13 +210,13 @@ export default function Chronicles() {
         {isLoading ? (
           <div className="flex flex-col items-center gap-4 py-20">
             <div className="w-10 h-10 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
-            <p className="text-amber-200/60 text-sm font-[Cinzel] tracking-wider">
+            <p className="text-amber-200/75 text-sm font-[Cinzel] tracking-wider">
               THE CHRONICLER GATHERS THE SCROLLS...
             </p>
           </div>
         ) : chronicles.length === 0 ? (
           <div className="text-center py-20">
-            <Scroll className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
+            <Scroll className="w-12 h-12 text-zinc-400 mx-auto mb-4" />
             <p className="text-zinc-400 font-['Cormorant_Garamond'] text-xl italic">
               No chronicles yet. The Chronicler awaits your first battle.
             </p>
@@ -327,7 +325,7 @@ function ChronicleCard({ chronicle, featured }: ChronicleCardProps) {
             ) : (
               <span />
             )}
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-zinc-400">
               {new Date(chronicle.created_at).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
@@ -358,10 +356,10 @@ function ChronicleCard({ chronicle, featured }: ChronicleCardProps) {
               <CivIcon className="w-3.5 h-3.5" />
               <span className="font-[Cinzel] tracking-wider">{civ.label}</span>
             </span>
-            <span className="text-zinc-600">&middot;</span>
-            <span className="text-zinc-500">{chronicle.total_rounds} rounds</span>
-            <span className="text-zinc-600">&middot;</span>
-            <span className="text-zinc-500">{playerFactions.length} players</span>
+            <span className="text-zinc-400">&middot;</span>
+            <span className="text-zinc-400">{chronicle.total_rounds} rounds</span>
+            <span className="text-zinc-400">&middot;</span>
+            <span className="text-zinc-400">{playerFactions.length} players</span>
           </div>
 
           {/* Player factions */}
@@ -372,21 +370,21 @@ function ChronicleCard({ chronicle, featured }: ChronicleCardProps) {
                   <span className={SIN_COLORS[pf.faction] || "text-zinc-400"}>
                     {pf.faction ? pf.faction.charAt(0).toUpperCase() + pf.faction.slice(1) : "?"}
                   </span>
-                  <span className="text-zinc-500">{pf.name}</span>
+                  <span className="text-zinc-400">{pf.name}</span>
                 </span>
               ))}
             </div>
           )}
 
           {/* View count */}
-          <div className="flex items-center gap-1.5 text-xs text-zinc-600">
+          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
             <Eye className="w-3 h-3" />
             <span>{chronicle.view_count || 0} reads</span>
           </div>
         </div>
 
         {/* Hover arrow */}
-        <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-700 group-hover:text-amber-500/60 transition-all group-hover:translate-x-1 opacity-0 group-hover:opacity-100" />
+        <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 group-hover:text-amber-500/90 transition-all group-hover:translate-x-1 opacity-0 group-hover:opacity-100" />
       </div>
     </Link>
   );

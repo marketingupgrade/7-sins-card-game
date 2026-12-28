@@ -8,6 +8,7 @@
  * Guests can continue without logging in but won't be able to save decks.
  */
 
+import BackLink from "@/components/BackLink";
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useSupabaseAuth } from "@/contexts/AuthContext";
@@ -98,7 +99,8 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-background overflow-hidden px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-background overflow-hidden px-4 pt-14 pb-10">
+      <BackLink />
       <EmberField />
 
       {/* Noise overlay */}
@@ -114,7 +116,7 @@ export default function Login() {
             <img
               src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
               alt="7S"
-              className="w-16 h-16 mx-auto mb-4 opacity-80 hover:opacity-100 transition-opacity"
+              className="logo-fade w-16 h-16 mx-auto mb-4 opacity-80 hover:opacity-100 transition-opacity"
             />
             <h1
               className="text-3xl sm:text-4xl text-amber-100/90 tracking-[0.15em] hover:text-amber-200/100 transition-colors"
@@ -125,13 +127,13 @@ export default function Login() {
           </Link>
           <div className="flex items-center gap-3 justify-center mt-3">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
-            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/40">
+            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/30" />
           </div>
           <p
-            className="text-[10px] tracking-[0.3em] text-amber-200/30 mt-3 uppercase"
+            className="text-[12px] tracking-[0.22em] text-amber-200/75 mt-3 uppercase"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Enter the Cathedral
@@ -163,7 +165,7 @@ export default function Login() {
             {/* Email form — primary auth method */}
             <form onSubmit={handleEmailSubmit} className="space-y-4">
               <div>
-                <label className="block text-[10px] tracking-[0.2em] text-amber-200/40 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                <label className="block text-[12px] tracking-[0.2em] text-amber-200/75 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
                   Email
                 </label>
                 <input
@@ -180,14 +182,14 @@ export default function Login() {
               {emailMode !== "forgot" && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="block text-[10px] tracking-[0.2em] text-amber-200/40 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                    <label className="block text-[12px] tracking-[0.2em] text-amber-200/75 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                       Password
                     </label>
                     {emailMode === "signin" && (
                       <button
                         type="button"
                         onClick={() => { setEmailMode("forgot"); setError(null); setSuccess(null); }}
-                        className="text-[10px] text-amber-400/40 hover:text-amber-400/70 transition-colors"
+                        className="text-[12px] text-amber-400/75 hover:text-amber-400/90 transition-colors"
                       >
                         Forgot password?
                       </button>
@@ -226,7 +228,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => { setEmailMode("signin"); setError(null); setSuccess(null); }}
-                    className="text-center text-xs text-white/30 hover:text-white/50 transition-colors"
+                    className="text-center text-xs text-white/60 hover:text-white/85 transition-colors"
                   >
                     Back to sign in
                   </button>
@@ -238,7 +240,7 @@ export default function Login() {
                       setError(null);
                       setSuccess(null);
                     }}
-                    className="text-center text-xs text-white/30 hover:text-white/50 transition-colors"
+                    className="text-center text-xs text-white/60 hover:text-white/85 transition-colors"
                   >
                     {emailMode === "signin"
                       ? "Don't have an account? Create one"
@@ -252,7 +254,7 @@ export default function Login() {
             {!IS_APP && <div className="mt-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-px flex-1 bg-white/5" />
-                <span className="text-[9px] text-white/15 tracking-widest uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-[12px] text-white/50 tracking-widest uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                   coming soon
                 </span>
                 <div className="h-px flex-1 bg-white/5" />
@@ -262,7 +264,7 @@ export default function Login() {
                 {/* Discord — coming soon */}
                 <button
                   disabled
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#5865F2]/5 border border-[#5865F2]/10 text-white/20 cursor-not-allowed relative group"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#5865F2]/5 border border-[#5865F2]/10 text-white/55 cursor-not-allowed relative group"
                   title="Discord sign-in coming soon"
                 >
                   <DiscordIcon />
@@ -272,7 +274,7 @@ export default function Login() {
                 {/* Google — coming soon */}
                 <button
                   disabled
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white/3 border border-white/5 text-white/20 cursor-not-allowed relative group opacity-60"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white/3 border border-white/5 text-white/55 cursor-not-allowed relative group opacity-60"
                   title="Google sign-in coming soon"
                 >
                   <GoogleIcon />
@@ -282,7 +284,7 @@ export default function Login() {
                 {/* Twitch — coming soon */}
                 <button
                   disabled
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#9146FF]/5 border border-[#9146FF]/10 text-white/20 cursor-not-allowed relative group opacity-60"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#9146FF]/5 border border-[#9146FF]/10 text-white/55 cursor-not-allowed relative group opacity-60"
                   title="Twitch sign-in coming soon"
                 >
                   <TwitchIcon />
@@ -292,7 +294,7 @@ export default function Login() {
             </div>}
 
             {/* Value prop */}
-            <p className="text-center text-white/25 text-[11px] leading-relaxed mt-5" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-center text-white/55 text-[11px] leading-relaxed mt-5" style={{ fontFamily: "var(--font-body)" }}>
               The cathedral remembers those who return. Save your decks, your match history, your faction reckonings.
             </p>
           </div>
@@ -301,17 +303,17 @@ export default function Login() {
           <div className="px-6 pb-5 pt-2">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-px flex-1 bg-white/5" />
-              <span className="text-[9px] text-white/15 tracking-widest uppercase" style={{ fontFamily: "var(--font-heading)" }}>or</span>
+              <span className="text-[12px] text-white/50 tracking-widest uppercase" style={{ fontFamily: "var(--font-heading)" }}>or</span>
               <div className="h-px flex-1 bg-white/5" />
             </div>
             <Link
               href="/"
-              className="block w-full text-center py-2.5 rounded-lg text-white/30 hover:text-white/50 text-xs tracking-wider uppercase transition-colors hover:bg-white/3"
+              className="block w-full text-center py-2.5 rounded-lg text-white/60 hover:text-white/85 text-xs tracking-wider uppercase transition-colors hover:bg-white/3"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Continue as Guest
             </Link>
-            <p className="text-center text-[10px] text-white/15 mt-2">
+            <p className="text-center text-[12px] text-white/50 mt-2">
               Guests can play but cannot save custom decks
             </p>
           </div>
@@ -327,7 +329,7 @@ export default function Login() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-[10px] text-white/15 hover:text-white/30 transition-colors tracking-wider uppercase"
+              className="text-[12px] text-white/50 hover:text-white/85 transition-colors tracking-wider uppercase"
             >
               {link.label}
             </Link>

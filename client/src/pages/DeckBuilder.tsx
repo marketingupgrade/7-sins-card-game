@@ -11,9 +11,10 @@
  * Decks are saved per account (tRPC) or, for guests, in localStorage.
  */
 
+import BackLink from "@/components/BackLink";
 import { API_BASE, siteOrigin } from "@/lib/platform";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { Link, useSearch } from "wouter";
+import { useSearch } from "wouter";
 import { motion } from "framer-motion";
 import { ChevronLeft, Search, SlidersHorizontal } from "@/components/icons";
 import { ALL_CARDS } from "@shared/cardData";
@@ -446,6 +447,7 @@ export default function DeckBuilder() {
   if (!selectedFaction) {
     return (
       <div className="min-h-screen bg-background relative overflow-hidden">
+        <BackLink />
         {/* Noise overlay */}
         <div className="fixed inset-0 opacity-[0.03] pointer-events-none z-0"
           style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")" }}
@@ -454,7 +456,7 @@ export default function DeckBuilder() {
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 sm:py-24">
           {/* Header */}
           <div className="text-center mb-12">
-            <p className="text-amber-200/40 text-sm tracking-[0.4em] uppercase mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-amber-200/75 text-sm tracking-[0.4em] uppercase mb-3" style={{ fontFamily: "var(--font-heading)" }}>
               Forge Your Arsenal
             </p>
             <h1 className="text-4xl sm:text-5xl font-bold text-amber-100/90 tracking-wide" style={{ fontFamily: "var(--font-heading)" }}>
@@ -468,7 +470,7 @@ export default function DeckBuilder() {
           {/* Guest deck limit banner */}
           {isGuest && (
             <div className="mb-6 mx-auto max-w-lg p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 text-center">
-              <p className="text-amber-200/60 text-sm" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-amber-200/75 text-sm" style={{ fontFamily: "var(--font-body)" }}>
                 {savedDecks.length >= GUEST_MAX_DECKS
                   ? <>You've used your free deck slot. <a href="/login" className="text-amber-400 underline hover:text-amber-300">Sign in</a> to save unlimited decks.</>
                   : <>Guests can save {GUEST_MAX_DECKS} deck. <a href="/login" className="text-amber-400 underline hover:text-amber-300">Sign in</a> for unlimited decks.</>
@@ -510,11 +512,11 @@ export default function DeckBuilder() {
                     {SIN_LABELS[sin]}
                   </h3>
 
-                  <p className="text-xs text-white/50 mt-1 text-center leading-tight italic">
+                  <p className="text-xs text-white/60 mt-1 text-center leading-tight italic">
                     {SIN_TAGLINES[sin]}
                   </p>
 
-                  <p className="text-xs text-white/45 mt-2">{factionCount} cards</p>
+                  <p className="text-xs text-white/60 mt-2">{factionCount} cards</p>
 
                   {factionDecks.length > 0 && (
                     <div className="mt-2 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `${color}15`, color: `${color}cc` }}>
@@ -531,7 +533,7 @@ export default function DeckBuilder() {
             <div className="mt-8">
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
-                <h2 className="text-sm tracking-[0.3em] text-amber-200/40 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                <h2 className="text-sm tracking-[0.3em] text-amber-200/75 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                   Saved Decks
                 </h2>
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
@@ -553,7 +555,7 @@ export default function DeckBuilder() {
                         <p className="text-sm font-semibold truncate" style={{ color, fontFamily: "var(--font-heading)" }}>
                           {deck.name}
                         </p>
-                        <p className="text-xs text-white/25">
+                        <p className="text-xs text-white/55">
                           {SIN_LABELS[deck.faction]} · {deck.cardIds.length}/{MAX_DECK_SIZE} cards
                         </p>
                       </div>
@@ -567,7 +569,7 @@ export default function DeckBuilder() {
                         </button>
                         <button
                           onClick={() => deleteDeck(deck.id)}
-                          className="h-10 px-3 rounded text-xs font-medium bg-red-500/10 text-red-400/50 hover:bg-red-500/20 hover:text-red-400 transition-all"
+                          className="h-10 px-3 rounded text-xs font-medium bg-red-500/10 text-red-400/75 hover:bg-red-500/20 hover:text-red-400 transition-all"
                         >
                           Delete
                         </button>
@@ -579,12 +581,6 @@ export default function DeckBuilder() {
             </div>
           )}
 
-          {/* Back to home */}
-          <div className="text-center mt-12">
-            <Link href="/" className="text-sm text-white/20 hover:text-amber-200/40 transition-colors tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)" }}>
-              Return to Cathedral
-            </Link>
-          </div>
         </div>
       </div>
     );
@@ -667,7 +663,7 @@ export default function DeckBuilder() {
 
           <div className="flex items-center gap-2 mb-3">
             <div className="relative min-w-0 flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/60" />
               <input
                 type="search"
                 value={searchQuery}
@@ -709,7 +705,7 @@ export default function DeckBuilder() {
           </div>
 
           {filteredCards.length === 0 ? (
-            <p className="py-12 text-center text-base text-foreground/55">No cards match. Clear the filters to see them all.</p>
+            <p className="py-12 text-center text-base text-foreground/60">No cards match. Clear the filters to see them all.</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
               {filteredCards.map((card) => (

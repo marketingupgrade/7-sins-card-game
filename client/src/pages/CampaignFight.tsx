@@ -21,9 +21,10 @@
  * `getActiveCampaignMission()` to render the campaign-specific outro.
  */
 
+import BackLink from "@/components/BackLink";
 import { AnimatePresence, motion } from "framer-motion";
 import "@/lib/reducedMotion";
-import { ChevronRight, FastForward, Loader2, Swords } from "@/components/icons";
+import { FastForward, Loader2, Swords } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 
@@ -55,7 +56,7 @@ const SIN_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_LABELS: Record<SinType, string> = {
@@ -268,17 +269,7 @@ export default function CampaignFight() {
       />
       <EmberField count={28} />
 
-      <motion.button
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        onClick={() => setLocation("/campaign")}
-        disabled={isLaunching}
-        className="fixed top-4 left-4 z-50 flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 transition-colors disabled:opacity-30"
-        style={{ fontFamily: "var(--font-heading)" }}
-      >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        BACK TO CAMPAIGN
-      </motion.button>
+      {!isLaunching && <BackLink to="/campaign" label="Campaign" />}
 
       {/* "Skip intro" appears while the cinematic is still building (or typing). */}
       {!alreadyCleared && stage < 4 && (
@@ -315,14 +306,14 @@ export default function CampaignFight() {
                 <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <span
-                      className="text-[10px] tracking-[0.4em] text-zinc-500"
+                      className="text-[12px] tracking-[0.22em] text-zinc-400"
                       style={{ fontFamily: "var(--font-heading)" }}
                     >
                       ACT {numeral}
                     </span>
-                    <span className="text-zinc-700">·</span>
+                    <span className="text-zinc-400">·</span>
                     <span
-                      className="text-[10px] tracking-[0.4em]"
+                      className="text-[12px] tracking-[0.22em]"
                       style={{ fontFamily: "var(--font-heading)", color: sinColor }}
                     >
                       {SIN_LABELS[mission.sin].toUpperCase()}
@@ -345,7 +336,7 @@ export default function CampaignFight() {
               ))}
                     </span>
                     <span
-                      className="text-[10px] tracking-[0.25em]"
+                      className="text-[12px] tracking-[0.25em]"
                       style={{ fontFamily: "var(--font-heading)", color: diff.accent }}
                     >
                       {diff.label.toUpperCase()}
@@ -400,7 +391,7 @@ export default function CampaignFight() {
                     className="mt-3 text-center"
                   >
                     <p
-                      className="text-[10px] tracking-[0.3em] text-zinc-500 mb-1"
+                      className="text-[12px] tracking-[0.22em] text-zinc-400 mb-1"
                       style={{ fontFamily: "var(--font-heading)" }}
                     >
                       OPPONENT
@@ -411,12 +402,12 @@ export default function CampaignFight() {
                     >
                       {mission.boss.name}
                     </p>
-                    <p className="text-[11px] text-zinc-500 italic">
+                    <p className="text-[11px] text-zinc-400 italic">
                       {mission.boss.epithet}
                     </p>
                     {mission.boss.hpBoost && mission.boss.hpBoost > 0 && (
                       <p
-                        className="mt-2 inline-block px-2 py-0.5 rounded-full text-[9px] tracking-[0.2em] border border-red-400/30 bg-red-400/10 text-red-300"
+                        className="mt-2 inline-block px-2 py-0.5 rounded-full text-[12px] tracking-[0.2em] border border-red-400/30 bg-red-400/10 text-red-300"
                         style={{ fontFamily: "var(--font-heading)" }}
                       >
                         +{mission.boss.hpBoost} HP
@@ -438,7 +429,7 @@ export default function CampaignFight() {
                   <div className="flex items-center gap-2 mb-3">
                     <SinCrest sin={mission.sin} className="w-4 h-4" />
                     <span
-                      className="text-[10px] tracking-[0.3em] text-zinc-500"
+                      className="text-[12px] tracking-[0.22em] text-zinc-400"
                       style={{ fontFamily: "var(--font-heading)" }}
                     >
                       YOU PLAY {SIN_LABELS[mission.sin].toUpperCase()}
@@ -503,7 +494,7 @@ export default function CampaignFight() {
           </div>
         </motion.div>
 
-        <p className="mt-6 text-center text-[11px] text-zinc-500 italic max-w-md mx-auto leading-relaxed">
+        <p className="mt-6 text-center text-[11px] text-zinc-400 italic max-w-md mx-auto leading-relaxed">
           The narrator may improvise mid-fight reactions. The boss carries one
           card you've never seen.
         </p>
@@ -527,7 +518,7 @@ export default function CampaignFight() {
               className="text-center"
             >
               <div
-                className="text-[10px] tracking-[0.6em] mb-3"
+                className="text-[12px] tracking-[0.6em] mb-3"
                 style={{ fontFamily: "var(--font-heading)", color: sinColor }}
               >
                 ENTER THE ARENA

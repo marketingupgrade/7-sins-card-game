@@ -19,6 +19,7 @@
  * UX: Follows Saffer's microinteraction model (Trigger → Rules → Feedback → Loops)
  * Behavioral: Octalysis CD5 (Social Influence) + CD2 (Accomplishment via likes/win rates)
  */
+import BackLink from "@/components/BackLink";
 import { API_BASE } from "@/lib/platform";
 import { useState, useCallback, useEffect, useRef, memo } from "react";
 import { createPortal } from "react-dom";
@@ -36,7 +37,7 @@ import Icon from "@/components/Icon";
 const SINS: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
 const SIN_COLORS: Record<SinType, string> = {
   wrath: "#ef4444", sloth: "#a855f7", greed: "#eab308",
-  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#b45309",
+  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#cf6f24",
 };
 const SIN_LABELS: Record<SinType, string> = {
   wrath: "Wrath", sloth: "Sloth", greed: "Greed",
@@ -148,7 +149,7 @@ function WinRateBadge({ data }: { data: WinRateData }) {
 
   return (
     <div
-      className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+      className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold"
       style={{ backgroundColor: `${color}15`, color, border: `1px solid ${color}30` }}
       title={`${data.wins}W / ${data.losses}L (${data.total} matches)`}
     >
@@ -220,10 +221,10 @@ function LogMatchModal({
               <button
                 key={sin}
                 onClick={() => setOpponentFaction(sin)}
-                className={`flex flex-col items-center gap-1 py-2 rounded-lg border text-[10px] transition-all
+                className={`flex flex-col items-center gap-1 py-2 rounded-lg border text-[12px] transition-all
                   ${opponentFaction === sin
                     ? "bg-opacity-15"
-                    : "border-zinc-700/50 text-zinc-500 hover:border-zinc-500"
+                    : "border-zinc-700/50 text-zinc-400 hover:border-zinc-500"
                   }`}
                 style={
                   opponentFaction === sin
@@ -442,9 +443,9 @@ function PublishModal({
         <div className="mb-4">
           <label className="text-zinc-400 text-xs font-medium mb-2 block">Select a Saved Deck</label>
           {loading ? (
-            <div className="text-zinc-500 text-sm py-4 text-center">Summoning your decks...</div>
+            <div className="text-zinc-400 text-sm py-4 text-center">Summoning your decks...</div>
           ) : savedDecks.length === 0 ? (
-            <div className="text-zinc-500 text-sm py-4 text-center">
+            <div className="text-zinc-400 text-sm py-4 text-center">
               No complete decks found. Build a 30-card deck in the{" "}
               <Link href="/deck-builder" className="text-amber-400 hover:underline">Deck Builder</Link> first.
             </div>
@@ -463,7 +464,7 @@ function PublishModal({
                   <SinCrest sin={deck.faction} className="w-5 h-5" />
                   <div className="flex-1 min-w-0">
                     <div className="text-white text-sm font-medium truncate">{deck.name}</div>
-                    <div className="text-zinc-500 text-xs capitalize">{deck.faction}</div>
+                    <div className="text-zinc-400 text-xs capitalize">{deck.faction}</div>
                   </div>
                 </button>
               ))}
@@ -490,7 +491,7 @@ function PublishModal({
             {/* Strategy description */}
             <div className="mb-4">
               <label className="text-zinc-400 text-xs font-medium mb-1.5 block">
-                Strategy Notes <span className="text-zinc-600">(optional)</span>
+                Strategy Notes <span className="text-zinc-400">(optional)</span>
               </label>
               <textarea
                 value={strategy}
@@ -502,7 +503,7 @@ function PublishModal({
               />
               {strategy.length > 0 && (
                 <div className="text-right mt-1">
-                  <span className={`text-[10px] ${strategy.length > 250 ? "text-amber-400" : "text-zinc-600"}`}>
+                  <span className={`text-[12px] ${strategy.length > 250 ? "text-amber-400" : "text-zinc-400"}`}>
                     {strategy.length}/300
                   </span>
                 </div>
@@ -559,7 +560,7 @@ function CommentRow({
       <div className={`flex items-start gap-2 ${isReply ? "ml-8" : ""}`}>
         {/* Avatar */}
         <div
-          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0 mt-0.5"
           style={{
             backgroundColor: `${SIN_COLORS[SINS[comment.gamertag.charCodeAt(0) % 7]]}25`,
             color: SIN_COLORS[SINS[comment.gamertag.charCodeAt(0) % 7]],
@@ -572,7 +573,7 @@ function CommentRow({
             <a href={`/player/${encodeURIComponent(comment.gamertag)}`} className="text-amber-400/80 font-mono text-[11px] font-medium hover:text-amber-300 hover:underline transition-colors">
               {comment.gamertag}
             </a>
-            <span className="text-zinc-600 text-[10px]">
+            <span className="text-zinc-400 text-[12px]">
               {new Date(comment.createdAt).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
@@ -582,8 +583,8 @@ function CommentRow({
             {!isReply && currentUserId && (
               <button
                 onClick={() => onReply(comment.id, comment.gamertag)}
-                className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-amber-400
-                           transition-all text-[10px] flex items-center gap-0.5"
+                className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-amber-400
+                           transition-all text-[12px] flex items-center gap-0.5"
                 title="Reply to this comment"
               >
                 <ReplyIcon size={10} />
@@ -593,8 +594,8 @@ function CommentRow({
             {currentUserId === comment.playerId && (
               <button
                 onClick={() => onDelete(comment.id)}
-                className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-red-400
-                           transition-all text-[10px] ml-auto"
+                className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-400
+                           transition-all text-[12px] ml-auto"
                 title="Delete comment"
               >
                 Delete
@@ -744,7 +745,7 @@ function CommentSection({
             </span>
             <button
               onClick={handleCancelReply}
-              className="text-zinc-500 hover:text-zinc-300 transition-colors ml-1"
+              className="text-zinc-400 hover:text-zinc-300 transition-colors ml-1"
             >
               Cancel
             </button>
@@ -786,7 +787,7 @@ function CommentSection({
       {/* Character count */}
       {newComment.length > 0 && (
         <div className="text-right -mt-2 mb-2">
-          <span className={`text-[10px] ${newComment.length > 450 ? "text-amber-400" : "text-zinc-600"}`}>
+          <span className={`text-[12px] ${newComment.length > 450 ? "text-amber-400" : "text-zinc-400"}`}>
             {newComment.length}/500
           </span>
         </div>
@@ -794,9 +795,9 @@ function CommentSection({
 
       {/* Threaded comments list */}
       {loading ? (
-        <div className="text-zinc-500 text-xs py-2">Gathering confessions...</div>
+        <div className="text-zinc-400 text-xs py-2">Gathering confessions...</div>
       ) : comments.length === 0 ? (
-        <div className="text-zinc-600 text-xs py-1 text-center italic">
+        <div className="text-zinc-400 text-xs py-1 text-center italic">
           No comments yet — be the first to share your thoughts
         </div>
       ) : (
@@ -927,7 +928,7 @@ const DeckCard = memo(function DeckCard({
             <h3 className="text-white font-semibold text-sm truncate">{deck.deckName}</h3>
             <p className="text-zinc-400 text-xs mt-0.5">
               by <a href={`/player/${encodeURIComponent(deck.gamertag)}`} className="text-amber-400/80 font-mono hover:text-amber-300 hover:underline transition-colors" onClick={(e) => e.stopPropagation()}>{deck.gamertag}</a>
-              <span className="mx-1.5 text-zinc-600">&middot;</span>
+              <span className="mx-1.5 text-zinc-400">&middot;</span>
               {createdDate}
             </p>
           </div>
@@ -942,7 +943,7 @@ const DeckCard = memo(function DeckCard({
           {/* Like toggle button */}
           <button
             onClick={() => onToggleLike(deck.id)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all text-xs
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-lg border transition-all text-xs
               ${isLiked
                 ? "border-red-500/40 bg-red-500/10 text-red-400"
                 : "border-zinc-700 text-zinc-300 hover:border-red-500/40 hover:text-red-400"
@@ -957,7 +958,7 @@ const DeckCard = memo(function DeckCard({
           {/* Comment toggle button */}
           <button
             onClick={() => setShowComments(!showComments)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all text-xs
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-lg border transition-all text-xs
               ${showComments
                 ? "border-amber-500/40 bg-amber-500/10 text-amber-400"
                 : "border-zinc-700 text-zinc-300 hover:border-amber-500/40 hover:text-amber-400"
@@ -973,7 +974,7 @@ const DeckCard = memo(function DeckCard({
           {currentUserId && (
             <button
               onClick={() => onLogMatch(deck)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-700
+              className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-lg border border-zinc-700
                          text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-400 transition-all text-xs"
               title="Log a match result with this deck"
             >
@@ -985,7 +986,7 @@ const DeckCard = memo(function DeckCard({
           {/* Import button */}
           <button
             onClick={() => onImport(deck)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-600/20 border border-amber-600/30
+            className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-lg bg-amber-600/20 border border-amber-600/30
                        text-amber-400 hover:bg-amber-600/30 transition-colors text-xs font-medium"
             title="Import into Deck Builder"
           >
@@ -996,8 +997,8 @@ const DeckCard = memo(function DeckCard({
           {isOwner && (
             <button
               onClick={() => onUnpublish(deck.id)}
-              className="ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-700
-                         text-zinc-500 hover:border-red-500/40 hover:text-red-400 transition-colors text-xs"
+              className="ml-auto flex items-center gap-1 px-2.5 py-1.5 min-h-10 rounded-lg border border-zinc-700
+                         text-zinc-400 hover:border-red-500/40 hover:text-red-400 transition-colors text-xs"
               title="Remove your published deck"
             >
               <Icon name="close" size={14} />
@@ -1277,14 +1278,10 @@ export default function CommunityDecks() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white">
+      <BackLink />
       {/* Header */}
       <header className="relative border-b border-zinc-800/60">
-        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
-          <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-sm mb-4 inline-flex items-center gap-1 transition-colors">
-            <Icon name="back" size={16} />
-            Back to Home
-          </Link>
-
+        <div className="max-w-6xl mx-auto px-4 pt-16 pb-8 sm:pb-12">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mt-3">
             <div>
               <h1 className="font-[Cinzel] text-3xl sm:text-4xl text-amber-400 tracking-wide">
@@ -1315,7 +1312,7 @@ export default function CommunityDecks() {
           <div className="flex flex-wrap gap-1.5">
             <button
               onClick={() => setFactionFilter("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border
+              className={`px-3 py-1.5 min-h-10 rounded-full text-xs font-medium transition-colors border
                 ${factionFilter === "all"
                   ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
                   : "border-zinc-700 text-zinc-400 hover:border-zinc-500"
@@ -1327,7 +1324,7 @@ export default function CommunityDecks() {
               <button
                 key={sin}
                 onClick={() => setFactionFilter(sin)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border flex items-center gap-1.5
+                className={`px-3 py-1.5 min-h-10 rounded-full text-xs font-medium transition-colors border flex items-center gap-1.5
                   ${factionFilter === sin
                     ? `bg-opacity-15 text-opacity-90`
                     : "border-zinc-700 text-zinc-400 hover:border-zinc-500"
@@ -1346,10 +1343,10 @@ export default function CommunityDecks() {
 
           {/* Sort */}
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-zinc-500 text-xs">Sort:</span>
+            <span className="text-zinc-400 text-xs">Sort:</span>
             <button
               onClick={() => setSortBy("newest")}
-              className={`px-3 py-1.5 rounded-lg text-xs transition-colors border
+              className={`px-3 py-1.5 min-h-10 rounded-lg text-xs transition-colors border
                 ${sortBy === "newest"
                   ? "border-zinc-500 bg-zinc-800 text-white"
                   : "border-zinc-700/50 text-zinc-400 hover:text-zinc-300"
@@ -1359,7 +1356,7 @@ export default function CommunityDecks() {
             </button>
             <button
               onClick={() => setSortBy("likes")}
-              className={`px-3 py-1.5 rounded-lg text-xs transition-colors border
+              className={`px-3 py-1.5 min-h-10 rounded-lg text-xs transition-colors border
                 ${sortBy === "likes"
                   ? "border-zinc-500 bg-zinc-800 text-white"
                   : "border-zinc-700/50 text-zinc-400 hover:text-zinc-300"
@@ -1382,10 +1379,10 @@ export default function CommunityDecks() {
         ) : decks.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-4xl mb-4 opacity-30">
-              <Icon name="community" size={64} className="mx-auto text-zinc-600" />
+              <Icon name="community" size={64} className="mx-auto text-zinc-400" />
             </div>
             <h3 className="text-zinc-400 text-lg mb-2">No decks published yet</h3>
-            <p className="text-zinc-500 text-sm mb-6">
+            <p className="text-zinc-400 text-sm mb-6">
               Be the first to share your deck with the community!
             </p>
             <button
@@ -1397,7 +1394,7 @@ export default function CommunityDecks() {
           </div>
         ) : (
           <>
-            <div className="text-zinc-500 text-sm mb-4">
+            <div className="text-zinc-400 text-sm mb-4">
               {total} deck{total !== 1 ? "s" : ""} published
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1426,7 +1423,7 @@ export default function CommunityDecks() {
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
-                  className="px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 text-sm
+                  className="px-3 py-1.5 min-h-10 rounded-lg border border-zinc-700 text-zinc-300 text-sm
                              hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Previous
@@ -1437,7 +1434,7 @@ export default function CommunityDecks() {
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages}
-                  className="px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 text-sm
+                  className="px-3 py-1.5 min-h-10 rounded-lg border border-zinc-700 text-zinc-300 text-sm
                              hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Next

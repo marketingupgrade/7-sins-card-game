@@ -103,6 +103,12 @@ export const EFFECT_UNIT: Record<EffectType, string> = {
   draw_reduction: "discarded",
 };
 
+/** The effect's number alone, to stand next to its icon where there is no room for words. */
+export function effectMark(effect: CardEffect, pattern: CompoundPattern): string {
+  if (effect.type.endsWith("_block") || effect.type === "affliction_transfer" || effect.type === "affliction_amplify") return "";
+  return `${effectTotal(effect, pattern)}`;
+}
+
 /** The effect as a label: what it does and how much, in two or three words. */
 export function effectRune(effect: CardEffect, pattern: CompoundPattern): string {
   const n = effectTotal(effect, pattern);

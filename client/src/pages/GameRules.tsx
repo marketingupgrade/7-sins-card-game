@@ -13,6 +13,7 @@
  * Dark gothic cathedral branding with mobile responsiveness.
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -60,7 +61,7 @@ const FACTION_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 // Counted from the card data so the page cannot drift from the cards.
@@ -103,7 +104,7 @@ function RuleSection({
       >
         <div className="flex items-center gap-3 mb-5">
           <span
-            className="text-xs font-bold tracking-[0.3em] text-amber-500/65 uppercase"
+            className="text-xs font-bold tracking-[0.3em] text-amber-500/75 uppercase"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             {number}
@@ -149,7 +150,7 @@ function StatCard({
       <div className="text-[11px] sm:text-xs text-white/65 uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
         {label}
       </div>
-      {sublabel && <div className="text-[11px] text-white/50 mt-0.5">{sublabel}</div>}
+      {sublabel && <div className="text-[11px] text-white/60 mt-0.5">{sublabel}</div>}
     </div>
   );
 }
@@ -198,13 +199,13 @@ const PatternVisualizer = memo(function PatternVisualizer({
                 minHeight: "3px",
               }}
             />
-            <span className="text-[11px] text-white/50 font-mono">{tick}</span>
+            <span className="text-[11px] text-white/60 font-mono">{tick}</span>
           </div>
         ))}
       </div>
       <div className="flex justify-between mt-1">
-        <span className="text-[11px] text-white/45">Tick 1</span>
-        <span className="text-[11px] text-white/45">Tick 7</span>
+        <span className="text-[11px] text-white/60">Tick 1</span>
+        <span className="text-[11px] text-white/60">Tick 7</span>
       </div>
     </div>
   );
@@ -283,7 +284,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
             </span>
             <span className="text-xs text-white/55">—</span>
             <span
-              className="text-xs font-semibold text-amber-200/60 uppercase tracking-wider"
+              className="text-xs font-semibold text-amber-200/75 uppercase tracking-wider"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               {passive.name}
@@ -293,7 +294,7 @@ function PassiveCard({ sin }: { sin: SinType }) {
             {passive.description}
           </p>
         </div>
-        <Icon name="forward" size={18} turn={expanded ? -90 : 90} className="text-white/50" />
+        <Icon name="forward" size={18} turn={expanded ? -90 : 90} className="text-white/60" />
       </button>
 
       <AnimatePresence>
@@ -374,6 +375,7 @@ export default function GameRules() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white relative overflow-hidden">
+      <BackLink />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <EmberField count={12} />
@@ -396,7 +398,7 @@ export default function GameRules() {
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
               <span
-                className="text-[11px] tracking-[0.4em] text-amber-200/65 uppercase"
+                className="text-[11px] tracking-[0.4em] text-amber-200/75 uppercase"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Codex of Sin
@@ -535,7 +537,7 @@ export default function GameRules() {
                       <span className="text-sm font-bold text-white/80" style={{ fontFamily: "var(--font-heading)" }}>
                         {step.phase}
                       </span>
-                      <span className="text-[11px] text-amber-200/65 font-mono">{step.time}</span>
+                      <span className="text-[11px] text-amber-200/75 font-mono">{step.time}</span>
                     </div>
                     <p className="text-xs text-white/70 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                       {step.description}
@@ -601,7 +603,7 @@ export default function GameRules() {
             <div className="prose-gothic text-sm text-white/75 mb-6" style={{ fontFamily: "var(--font-body)" }}>
               <p>
                 <strong>All cards are compound.</strong> Each card has a compound pattern that determines how its
-                effects scale over their duration. Each tick, the effect value = <code className="text-amber-200/50 bg-white/5 px-1 rounded text-xs">baseValue × pattern[tickIndex]</code>.
+                effects scale over their duration. Each tick, the effect value = <code className="text-amber-200/75 bg-white/5 px-1 rounded text-xs">baseValue × pattern[tickIndex]</code>.
                 Duration is how many ticks the effect has.
               </p>
               <p className="mt-3">
@@ -658,9 +660,9 @@ export default function GameRules() {
               <table className="w-full text-sm border-collapse sm:min-w-[500px]">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="text-left py-2 px-3 text-amber-200/60 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Effect</th>
-                    <th className="text-left py-2 px-3 text-amber-200/60 text-xs uppercase tracking-wider hidden sm:table-cell" style={{ fontFamily: "var(--font-heading)" }}>Category</th>
-                    <th className="text-left py-2 px-3 text-amber-200/60 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Description</th>
+                    <th className="text-left py-2 px-3 text-amber-200/75 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Effect</th>
+                    <th className="text-left py-2 px-3 text-amber-200/75 text-xs uppercase tracking-wider hidden sm:table-cell" style={{ fontFamily: "var(--font-heading)" }}>Category</th>
+                    <th className="text-left py-2 px-3 text-amber-200/75 text-xs uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>Description</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -733,7 +735,7 @@ export default function GameRules() {
                       {t.tier}
                     </span>
                   </div>
-                  <div className="text-xs text-amber-200/65 font-mono mb-1">{t.count} cards</div>
+                  <div className="text-xs text-amber-200/75 font-mono mb-1">{t.count} cards</div>
                   <p className="text-[11px] sm:text-xs text-white/62 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                     {t.description}
                   </p>
@@ -870,12 +872,12 @@ export default function GameRules() {
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-center gap-2 mb-3">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/20" />
-            <svg width="8" height="8" viewBox="0 0 12 12" className="text-amber-500/20">
+            <svg width="8" height="8" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/20" />
           </div>
-          <p className="text-center text-[11px] text-white/45" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-center text-[11px] text-white/60" style={{ fontFamily: "var(--font-heading)" }}>
             7 Deadly Sins — Codex of Sin — v5 Rules Reference
           </p>
         </div>

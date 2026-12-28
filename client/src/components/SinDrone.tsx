@@ -312,7 +312,8 @@ const SinDrone: React.FC<SinDroneProps> = ({ sin, volume, isActive }) => {
     const audioContext = audioContextRef.current;
     
     if (audioContext.state === 'suspended') {
-      audioContext.resume();
+      // Rejects when the screen is left before the first tap: nothing to play then.
+      audioContext.resume().catch(() => {});
     }
     
     cleanupNodes();
@@ -369,7 +370,7 @@ const SinDrone: React.FC<SinDroneProps> = ({ sin, volume, isActive }) => {
     return () => {
       cleanupNodes();
       if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        audioContextRef.current.close();
+        audioContextRef.current.close().catch(() => {});
       }
     };
   }, []);

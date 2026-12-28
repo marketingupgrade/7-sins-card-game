@@ -17,11 +17,13 @@ interface SeatMarksProps {
   players: readonly PlayerState[];
   round: number;
   className?: string;
+  /** Little room: icons and numbers only, so the name stays readable. Vows are left to the tap on the face. */
+  tight?: boolean;
 }
 
 const TAG = "inline-flex items-center gap-0.5 text-[10px] font-black uppercase leading-none px-1 py-[3px] rounded shrink-0 whitespace-nowrap";
 
-const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, className = "" }: SeatMarksProps) {
+const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, className = "", tight = false }: SeatMarksProps) {
   const seat = extrasOf(player);
   if (!player.isAlive) return null;
   const partner = seat.pact ? players.find((p) => p.gamePlayerId === seat.pact!.partnerId) : undefined;
@@ -34,7 +36,7 @@ const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, clas
 
   return (
     <span className={`inline-flex items-center gap-1 min-w-0 ${className}`} data-seat-marks={player.id} style={{ fontFamily: "var(--font-heading)" }}>
-      {seat.vows.length > 0 && (
+      {seat.vows.length > 0 && !tight && (
         <span
           className={TAG}
           style={{ color: runeOf(player.chosenSin).core, textShadow: `0 0 6px ${runeOf(player.chosenSin).glow}`, letterSpacing: "0.12em" }}
@@ -52,7 +54,7 @@ const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, clas
           data-mark="debt"
         >
           <Icon name="coins" size={11} />
-          Owes {seat.debt.points}
+          <span className={tight ? "sr-only" : ""}>Owes</span> {seat.debt.points}
         </span>
       )}
       {partner && seat.pact && viewer?.id !== player.id && (
@@ -63,7 +65,7 @@ const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, clas
           data-mark="pact"
         >
           <Icon name="pact" size={13} />
-          {viewer && partner.id === viewer.id ? "Ally" : partner.username.slice(0, 10)}
+          <span className={tight && partner.id !== viewer?.id ? "sr-only" : ""}>{viewer && partner.id === viewer.id ? "Ally" : partner.username.slice(0, 10)}</span>
         </span>
       )}
       {allysAim && (
@@ -86,7 +88,7 @@ const SeatMarks = memo(function SeatMarks({ player, viewer, players, round, clas
           data-mark="oathbreaker"
         >
           <Icon name="betrayal" size={12} />
-          {vengeance ? `Vengeance +${vengeance}%` : "Traitor"}
+          {vengeance ? (tight ? `+${vengeance}%` : `Vengeance +${vengeance}%`) : <span className={tight ? "sr-only" : ""}>Traitor</span>}
         </span>
       )}
     </span>

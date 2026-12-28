@@ -29,7 +29,7 @@ const SIN_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const ACT_NUMERAL = ["I", "II", "III"] as const;
@@ -142,7 +142,7 @@ export default function CampaignRoundOneOverlay({ gameId, currentRound, status }
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.5 }}
               transition={{ delay: 1.5, duration: 0.5 }}
-              className="mt-8 text-[9px] tracking-[0.4em] text-zinc-500"
+              className="mt-8 text-[9px] tracking-[0.4em] text-zinc-400"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               CLICK TO BEGIN

@@ -41,6 +41,7 @@ import {
   PASSIVE_INFO,
   LockedPlay,
   SERVER_TURN_TIMER_SECONDS,
+  withHubris,
 } from "@shared/gameTypes";
 import { trpc } from "@/lib/trpc";
 import EmberField from "@/components/EmberField";
@@ -79,7 +80,7 @@ import MobileCardThumbnail from "@/components/MobileCardThumbnail";
 import MobileCardZoom from "@/components/MobileCardZoom";
 import RiteTray, { type TraySheet } from "@/components/RiteTray";
 import { allyOf, backstabLine, debtLine, extrasLine, extrasOf, notesForRite, offeringOptions, pactStanding, pendingRules, riteNotes, spendView, type RiteNote } from "@/lib/riteView";
-import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
+import { effectMark, effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
 import type { OfferingChoice } from "@shared/offering";
 import { selectionSeconds, type VowId } from "@shared/riteRules";
 import { aimsDamageAt, openVowChoices } from "@shared/riteEngine";
@@ -107,6 +108,8 @@ const PHONE_DOCK: Record<BarSize, { height: number; card: number }> = {
   s: { height: 322, card: 126 },
   m: { height: 350, card: 146 },
   l: { height: 372, card: 166 },
+  xl: { height: 372, card: 166 },
+  xxl: { height: 372, card: 166 },
 };
 
 export default function GameBoard() {
@@ -917,13 +920,13 @@ export default function GameBoard() {
     },
     [isShowingResolution, frozen, preResolutionPlayers]
   );
-  /** The phone board has three sizes. The largest that fits is used, so
+  /** The phone board has five sizes. The largest that fits is used, so
    *  every fighter and your whole hand are always in view. */
   const phoneSize = useMemo<BarSize>(() => {
     const room = viewport.h - safeAreaHeight();
     const seats = gameState?.players.length ?? 4;
-    const fits = (size: BarSize) => 44 + seats * (BAR_HEIGHT[size] + 6) + 14 + PHONE_DOCK[size].height <= room;
-    return viewport.h < 540 ? "s" : fits("l") ? "l" : fits("m") ? "m" : "s";
+    const fits = (size: BarSize) => 44 + seats * (BAR_HEIGHT[size] + 6) + 14 + (size === "xl" || size === "xxl" ? 44 : 0) + PHONE_DOCK[size].height <= room;
+    return viewport.h < 540 ? "s" : seats === 2 && fits("xxl") ? "xxl" : fits("xl") ? "xl" : fits("l") ? "l" : fits("m") ? "m" : "s";
   }, [viewport.h, gameState?.players.length]);
   const dock = PHONE_DOCK[phoneSize];
   /** Five cards side by side; more than that scrolls. */
@@ -940,8 +943,10 @@ export default function GameBoard() {
     onSortChange: setCardSortMode,
     sortMode: cardSortMode,
   };
-  const spotLead = spotlight ? orderedEffects(spotlight.card)[0] : undefined;
-  const spotRune = spotlight && spotLead ? { sin: spotlight.card.sin, text: effectRune(spotLead, spotlight.card.compoundPattern) } : undefined;
+  const spotBase = spotlight ? orderedEffects(spotlight.card)[0] : undefined;
+  // The same number as on the revealed card.
+  const spotLead = spotBase && spotlight?.amplified ? { ...spotBase, baseValue: withHubris(spotBase.baseValue, spotBase.type) } : spotBase;
+  const spotRune = spotlight && spotLead ? { sin: spotlight.card.sin, text: effectRune(spotLead, spotlight.card.compoundPattern), icon: spotLead.type, mark: effectMark(spotLead, spotlight.card.compoundPattern) } : undefined;
   const spotFor = (p: PlayerState): "caster" | "target" | undefined =>
     !spotlight ? undefined : spotlight.caster?.id === p.id ? "caster" : spotlight.targets.some((t) => t.id === p.id) ? "target" : undefined;
 
@@ -1276,7 +1281,7 @@ export default function GameBoard() {
       <header className="board:hidden relative z-20 shrink-0 h-11 flex items-center gap-2 pl-3 pr-3 bg-background/70">
         <span className="sr-only">Rite {displayRound} of {MAX_ROUNDS}</span>
         <span aria-hidden className="shrink-0 text-[15px] font-black tabular-nums text-candle" style={{ fontFamily: "var(--font-heading)" }}>
-          {displayRound}<span className="text-foreground/45">/{MAX_ROUNDS}</span>
+          {displayRound}<span className="text-foreground/60">/{MAX_ROUNDS}</span>
           {displayRound >= 16 && <span className="ml-1 text-[12px]" style={{ color: "oklch(0.78 0.18 30)" }}>×2</span>}
         </span>
         <PhaseRail phase={phase} variant="slim" className="flex-1 justify-center min-w-0" />
@@ -1314,7 +1319,7 @@ export default function GameBoard() {
         <div className="flex-1 min-w-0 flex flex-col items-center gap-0.5">
           <PhaseRail phase={phase} className="hidden board:flex" />
           {feedLine && (
-            <p key={feedLine.id} className="hidden board:block max-w-full truncate px-2 text-xs text-foreground/55">
+            <p key={feedLine.id} className="hidden board:block max-w-full truncate px-2 text-xs text-foreground/60">
               {feedLine.text}
             </p>
           )}

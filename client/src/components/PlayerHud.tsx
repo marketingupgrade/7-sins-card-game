@@ -158,7 +158,7 @@ const PlayerHud = memo(function PlayerHud({
             title={player.username}
           >
             {player.username}
-            {isBot(player.id) && <span className="ml-1.5 text-[10px] font-bold text-foreground/35 align-middle">BOT</span>}
+            {isBot(player.id) && <span className="ml-1.5 text-[10px] font-bold text-foreground/60 align-middle">BOT</span>}
           </div>
           <div className="flex items-center justify-between gap-2 mt-0.5">
             <Tooltip>
@@ -168,7 +168,7 @@ const PlayerHud = memo(function PlayerHud({
                   style={{ fontFamily: "var(--font-heading)", color: sinColor }}
                 >
                   {sin}
-                  {passive && <span className="text-foreground/40"> · {passive.name.toLowerCase()}</span>}
+                  {passive && <span className="text-foreground/60"> · {passive.name.toLowerCase()}</span>}
                 </span>
               </TooltipTrigger>
               {passive && (
@@ -223,7 +223,7 @@ const PlayerHud = memo(function PlayerHud({
           <TooltipTrigger asChild>
             <div className="mt-2 flex items-end gap-3" data-forecast>
               <div className="w-[84px] shrink-0 pb-[15px]" style={{ fontFamily: "var(--font-heading)" }}>
-                <div className="text-[9px] font-black uppercase tracking-[0.1em] text-foreground/40 leading-tight">
+                <div className="text-[9px] font-black uppercase tracking-[0.1em] text-foreground/60 leading-tight">
                   {hasForecast ? "Compounding" : "Nothing compounding"}
                 </div>
               </div>
@@ -241,7 +241,7 @@ const PlayerHud = memo(function PlayerHud({
           </TooltipTrigger>
           {hpEffects.length > 0 && (
             <TooltipContent side="bottom" className="p-3 border border-white/10 max-w-[300px]" style={{ background: "oklch(0.12 0.02 280 / 0.97)" }}>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-foreground/50 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-foreground/60 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>
                 Still ticking on {player.username}
               </p>
               <div className="space-y-1">
@@ -254,7 +254,7 @@ const PlayerHud = memo(function PlayerHud({
                     <div key={e.id} className="flex items-baseline justify-between gap-4 text-xs">
                       <span className="text-foreground/75 truncate">
                         {CARD_MAP[e.cardId]?.name ?? "Passive"}
-                        <span className="text-foreground/40"> · {EFFECT_META[e.effectType].name}</span>
+                        <span className="text-foreground/60"> · {EFFECT_META[e.effectType].name}</span>
                       </span>
                       <span className="font-bold tabular-nums text-foreground/90 shrink-0">{left.join(" · ")}</span>
                     </div>
@@ -275,7 +275,7 @@ const PlayerHud = memo(function PlayerHud({
               className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-foreground/65"
               style={{ fontFamily: "var(--font-heading)", background: "oklch(1 0 0 / 0.06)" }}
             >
-              {s.name} <span className="text-foreground/40 tabular-nums">{s.left}</span>
+              {s.name} <span className="text-foreground/60 tabular-nums">{s.left}</span>
             </span>
           ))}
         </div>

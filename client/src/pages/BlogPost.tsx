@@ -6,10 +6,11 @@
  * Renders markdown content with proper heading hierarchy.
  */
 
+import BackLink from "@/components/BackLink";
 import { useEffect, useMemo } from "react";
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { ChevronLeft, Clock, Calendar, Tag } from "@/components/icons";
+import { Clock, Calendar, Tag } from "@/components/icons";
 import DOMPurify from "dompurify";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -54,15 +55,15 @@ function renderContent(content: string): string {
       .replace(/<h1([^>]*)>/gi, '<h1$1 class="text-3xl font-[Cinzel] text-amber-200 mt-10 mb-4 tracking-wide">')
       .replace(/<h2([^>]*)>/gi, '<h2$1 class="text-2xl font-[Cinzel] text-amber-200 mt-10 mb-4 tracking-wide">')
       .replace(/<h3([^>]*)>/gi, '<h3$1 class="text-xl font-[Cinzel] text-amber-200 mt-8 mb-3 tracking-wide">')
-      .replace(/<p([^>]*)>/gi, '<p$1 class="text-amber-200/55 leading-relaxed mb-4">')
+      .replace(/<p([^>]*)>/gi, '<p$1 class="text-amber-200/75 leading-relaxed mb-4">')
       .replace(/<strong([^>]*)>/gi, '<strong$1 class="text-amber-200 font-semibold">')
       .replace(/<em([^>]*)>/gi, '<em$1 class="text-amber-300/70">')
       .replace(/<a ([^>]*href="\/[^"]*")/gi, '<a class="text-amber-400 hover:text-amber-300 underline underline-offset-2" $1')
       .replace(/<a ([^>]*href="https?:\/\/[^"]*")/gi, '<a class="text-amber-400 hover:text-amber-300 underline underline-offset-2" target="_blank" rel="noopener noreferrer" $1')
-      .replace(/<ul([^>]*)>/gi, '<ul$1 class="mb-4 space-y-1 list-disc list-inside text-amber-200/60">')
-      .replace(/<ol([^>]*)>/gi, '<ol$1 class="mb-4 space-y-1 list-decimal list-inside text-amber-200/60">')
-      .replace(/<li([^>]*)>/gi, '<li$1 class="ml-4 pl-2 text-amber-200/60">')
-      .replace(/<blockquote([^>]*)>/gi, '<blockquote$1 class="border-l-2 border-amber-700/50 pl-4 italic text-amber-200/40 my-4">')
+      .replace(/<ul([^>]*)>/gi, '<ul$1 class="mb-4 space-y-1 list-disc list-inside text-amber-200/75">')
+      .replace(/<ol([^>]*)>/gi, '<ol$1 class="mb-4 space-y-1 list-decimal list-inside text-amber-200/75">')
+      .replace(/<li([^>]*)>/gi, '<li$1 class="ml-4 pl-2 text-amber-200/75">')
+      .replace(/<blockquote([^>]*)>/gi, '<blockquote$1 class="border-l-2 border-amber-700/50 pl-4 italic text-amber-200/75 my-4">')
       .replace(/<hr\s*\/?>/gi, '<hr class="border-amber-900/30 my-8">')
       .replace(/<section([^>]*)>/gi, '<section$1 class="mb-8">');
   }
@@ -81,9 +82,9 @@ function renderContent(content: string): string {
     // Links (external)
     .replace(/\[(.+?)\]\((https?:\/\/.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 underline underline-offset-2">$1</a>')
     // Unordered lists
-    .replace(/^- (.+)$/gm, '<li class="ml-4 pl-2 text-amber-200/60 before:content-[\'•\'] before:text-amber-500/50 before:mr-2">$1</li>')
+    .replace(/^- (.+)$/gm, '<li class="ml-4 pl-2 text-amber-200/75 before:content-[\'•\'] before:text-amber-500/75 before:mr-2">$1</li>')
     // Paragraphs (lines not already tagged)
-    .replace(/^(?!<[hlu]|<li)(.+)$/gm, '<p class="text-amber-200/55 leading-relaxed mb-4">$1</p>');
+    .replace(/^(?!<[hlu]|<li)(.+)$/gm, '<p class="text-amber-200/75 leading-relaxed mb-4">$1</p>');
 
   // Wrap consecutive <li> in <ul>
   html = html.replace(/((?:<li[^>]*>.*?<\/li>\s*)+)/g, '<ul class="mb-4 space-y-1">$1</ul>');
@@ -293,7 +294,7 @@ export default function BlogPost() {
       <div className="min-h-screen bg-[var(--color-page-bg)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
-          <p className="text-amber-200/60 text-sm font-[Cinzel] tracking-wider">
+          <p className="text-amber-200/75 text-sm font-[Cinzel] tracking-wider">
             LOADING...
           </p>
         </div>
@@ -306,7 +307,7 @@ export default function BlogPost() {
       <div className="min-h-screen bg-[var(--color-page-bg)] flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-3xl font-[Cinzel] text-amber-200 mb-4">Article Not Found</h1>
-          <p className="text-amber-200/40 mb-6">This scroll has been lost to the ages.</p>
+          <p className="text-amber-200/75 mb-6">This scroll has been lost to the ages.</p>
           <Link
             href="/blog"
             className="text-amber-400 hover:text-amber-300 font-[Cinzel] tracking-wider"
@@ -323,13 +324,7 @@ export default function BlogPost() {
       {/* Navigation */}
       <nav className="border-b border-amber-900/20 px-4 py-4">
         <div className="max-w-4xl mx-auto">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-amber-200/50 hover:text-amber-200 transition-colors text-sm font-[Cinzel] tracking-wider"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            BACK TO CHRONICLES
-          </Link>
+          <BackLink inline to="/blog" label="All articles" />
         </div>
       </nav>
 
@@ -348,7 +343,7 @@ export default function BlogPost() {
           <h1 className="text-3xl md:text-4xl font-[Cinzel] text-amber-200 tracking-wide leading-tight mb-4">
             {post.title}
           </h1>
-          <div className="flex items-center gap-4 text-sm text-amber-200/35">
+          <div className="flex items-center gap-4 text-sm text-amber-200/75">
             <span className="flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5" />
               {new Date(post.publishedAt).toLocaleDateString("en-US", {
@@ -387,7 +382,7 @@ export default function BlogPost() {
           <h3 className="text-xl font-[Cinzel] text-amber-200 tracking-wider mb-3">
             READY TO PLAY?
           </h3>
-          <p className="text-amber-200/40 mb-5">
+          <p className="text-amber-200/75 mb-5">
             Jump into a free multiplayer match — no download required.
           </p>
           <Link
@@ -411,13 +406,13 @@ export default function BlogPost() {
                   href={`/blog/${related.slug}`}
                   className="group block bg-amber-950/10 border border-amber-900/20 rounded-lg p-5 hover:border-amber-700/40 hover:bg-amber-950/20 transition-all"
                 >
-                  <span className="text-[10px] font-[Cinzel] tracking-wider text-amber-500/50 uppercase">
+                  <span className="text-[12px] font-[Cinzel] tracking-wider text-amber-500/75 uppercase">
                     {CATEGORY_LABELS[related.category] || related.category}
                   </span>
                   <h3 className="text-base font-[Cinzel] text-amber-200/80 group-hover:text-amber-200 transition-colors mt-1 line-clamp-2">
                     {related.title}
                   </h3>
-                  <p className="text-xs text-amber-200/30 mt-2 line-clamp-2">
+                  <p className="text-xs text-amber-200/75 mt-2 line-clamp-2">
                     {related.metaDescription}
                   </p>
                 </Link>

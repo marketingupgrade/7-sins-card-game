@@ -122,7 +122,7 @@ export const MobileCardZoom = memo(function MobileCardZoom({
               </h3>
               <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ fontFamily: "var(--font-heading)" }}>
                 <span style={{ color: sinColor }}>{card.sin}</span>
-                <span className="text-foreground/40"> · {card.tier}</span>
+                <span className="text-foreground/60"> · {card.tier}</span>
                 {card.skipQueue && <span className="text-amber-300"> · lands first</span>}
               </p>
               <p className="mt-1 text-sm text-foreground/75">
@@ -135,7 +135,7 @@ export const MobileCardZoom = memo(function MobileCardZoom({
           <div className="mt-3">
             <CardEffects card={card} />
           </div>
-          {card.description && <p className="mt-2 text-xs italic leading-snug text-foreground/35">{card.description}</p>}
+          {card.description && <p className="mt-2 text-xs italic leading-snug text-foreground/60">{card.description}</p>}
         </div>
 
         {/* What you can do with it */}

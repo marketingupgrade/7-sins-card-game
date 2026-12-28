@@ -134,7 +134,7 @@ const PromptBar = memo(function PromptBar({
           {onHideTips && (
             <button
               onClick={onHideTips}
-              className="shrink-0 -mr-1 p-1.5 rounded text-amber-100/45 hover:text-amber-100/90"
+              className="shrink-0 -mr-1 p-1.5 rounded text-amber-100/75 hover:text-amber-100/90"
               title="Hide tips"
               aria-label="Hide tips"
             >

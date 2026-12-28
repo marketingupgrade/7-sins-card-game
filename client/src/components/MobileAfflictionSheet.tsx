@@ -148,7 +148,7 @@ export const MobileAfflictionSheet = memo(function MobileAfflictionSheet({
                         </div>
                         <div className="flex flex-wrap gap-1 mt-0.5">
                           {effects.map((eff, i) => (
-                            <span key={i} className="text-xs text-foreground/50">
+                            <span key={i} className="text-xs text-foreground/60">
                               {CARD_MAP[eff.cardId]?.name || "Unknown"} (tick {(eff.currentTick || 0) + 1}/{eff.durationRounds})
                               {i < effects.length - 1 ? "," : ""}
                             </span>

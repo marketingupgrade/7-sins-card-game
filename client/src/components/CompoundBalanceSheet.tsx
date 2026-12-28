@@ -175,7 +175,7 @@ export default function CompoundBalanceSheet({
               </button>
             </div>
             <p
-              className="text-[10px] text-muted-foreground/70 italic"
+              className="text-[10px] text-muted-foreground/90 italic"
               style={{ fontFamily: "var(--font-body)" }}
             >
               All effects compound over 3 ticks. STD (Fibonacci): 1×, 1×, 2× — AGG (Powers): 1×, 2×, 4× — SLO (Ramp): 0.5×, 1×, 2.5×
@@ -186,7 +186,7 @@ export default function CompoundBalanceSheet({
           {playerSummary.size > 0 && (
             <div className="px-4 py-3 border-b border-border/10">
               <p
-                className="text-[9px] text-muted-foreground/70 uppercase tracking-[0.15em] mb-2"
+                className="text-[9px] text-muted-foreground/90 uppercase tracking-[0.15em] mb-2"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Total Projected Impact
@@ -238,13 +238,13 @@ export default function CompoundBalanceSheet({
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
                 <Icon name="energy_gain" className="w-8 h-8 mb-3" />
                 <p
-                  className="text-xs text-muted-foreground/70"
+                  className="text-xs text-muted-foreground/90"
                   style={{ fontFamily: "var(--font-body)" }}
                 >
                   No active effects. How peaceful.
                 </p>
                 <p
-                  className="text-[10px] text-muted-foreground/60 mt-1 italic"
+                  className="text-[10px] text-muted-foreground/90 mt-1 italic"
                   style={{ fontFamily: "var(--font-body)" }}
                 >
                   Don't worry, someone will ruin it soon.
@@ -269,7 +269,7 @@ export default function CompoundBalanceSheet({
                           className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider ${
                             isCurrentRound
                               ? "bg-greed-glow/15 text-greed-glow border border-greed-glow/20"
-                              : "bg-muted/30 text-muted-foreground/60 border border-border/10"
+                              : "bg-muted/30 text-muted-foreground/90 border border-border/10"
                           }`}
                           style={{ fontFamily: "var(--font-heading)" }}
                         >
@@ -314,7 +314,7 @@ export default function CompoundBalanceSheet({
                                     Tick {pt.tickIndex + 1}/{pt.totalTicks}
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-1 text-[8px] text-muted-foreground/70">
+                                <div className="flex items-center gap-1 text-[8px] text-muted-foreground/90">
                                   <span>from {pt.sourceName}</span>
                                   <span>&middot;</span>
                                   <span className="italic">{pt.cardName}</span>
@@ -329,7 +329,7 @@ export default function CompoundBalanceSheet({
                                 >
                                   {isNegative ? "-" : "+"}{pt.tickValue}
                                 </span>
-                                <div className="text-[7px] text-muted-foreground/70 font-medium" style={{ fontFamily: "var(--font-heading)" }}>
+                                <div className="text-[7px] text-muted-foreground/90 font-medium" style={{ fontFamily: "var(--font-heading)" }}>
                                   base:{pt.baseValue} tick:{pt.tickIndex + 1}/{pt.totalTicks}
                                 </div>
                                 {pt.tickIndex < pt.totalTicks - 1 && (
@@ -338,7 +338,7 @@ export default function CompoundBalanceSheet({
                                   </div>
                                 )}
                                 {pt.tickIndex === pt.totalTicks - 1 && (
-                                  <div className="text-[7px] text-red-400/50" style={{ fontFamily: "var(--font-heading)" }}>
+                                  <div className="text-[7px] text-red-400/75" style={{ fontFamily: "var(--font-heading)" }}>
                                     FINAL TICK
                                   </div>
                                 )}
@@ -364,7 +364,7 @@ export default function CompoundBalanceSheet({
                 COMPOUNDING: base &times;1 &rarr; base &times;1 &rarr; base &times;2
               </p>
               <p
-                className="text-[8px] text-muted-foreground/60 text-center italic"
+                className="text-[8px] text-muted-foreground/90 text-center italic"
                 style={{ fontFamily: "var(--font-body)" }}
               >
                 Shields absorb damage before HP. Catch-up bonuses trigger when behind.

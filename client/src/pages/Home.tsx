@@ -288,7 +288,7 @@ export default function Home() {
           className="pt-6 md:pt-10 text-center shrink-0"
         >
           <p
-            className="text-[11px] md:text-xs tracking-[0.5em] text-white/30 uppercase mb-2"
+            className="text-[12px] tracking-[0.22em] md:tracking-[0.5em] text-white/60 uppercase mb-2"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Enter the Cathedral
@@ -306,7 +306,7 @@ export default function Home() {
           <div className="w-full max-w-6xl flex flex-col md:flex-row items-center gap-6 md:gap-12">
 
             {/* Portrait side */}
-            <div className="relative w-full md:w-1/2 max-w-md aspect-[3/4] shrink-0">
+            <div className="relative w-full md:w-1/2 max-w-md aspect-square md:aspect-[3/4] shrink-0 mb-7">
               {/* Navigation arrows */}
               <button
                 onClick={goPrev}
@@ -342,7 +342,7 @@ export default function Home() {
                     <img
                       src={currentSin.heroImg}
                       alt={currentSin.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-[50%_18%]"
                       width={693}
                       height={928}
                       fetchPriority="high"
@@ -354,10 +354,10 @@ export default function Home() {
                     {/* Latin name overlay on portrait */}
                     <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6">
                       <p
-                        className="text-xs md:text-sm tracking-[0.4em] uppercase mb-1 opacity-60"
+                        className="text-xs md:text-sm tracking-[0.4em] uppercase mb-1 opacity-90"
                         style={{
                           fontFamily: "var(--font-heading)",
-                          color: `var(--color-${currentSin.color})`,
+                          color: `color-mix(in oklch, var(--color-${currentSin.color}) 62%, white)`,
                         }}
                       >
                         {currentSin.latin}
@@ -366,7 +366,7 @@ export default function Home() {
                         className="text-3xl md:text-4xl lg:text-5xl font-black tracking-wider"
                         style={{
                           fontFamily: "var(--font-heading)",
-                          color: `var(--color-${currentSin.color})`,
+                          color: `color-mix(in oklch, var(--color-${currentSin.color}) 62%, white)`,
                           textShadow: `0 0 30px var(--color-${currentSin.color})`,
                         }}
                       >
@@ -396,8 +396,8 @@ export default function Home() {
                   className="mb-6 md:mb-8"
                 >
                   <p
-                    className="text-xs md:text-sm tracking-[0.3em] uppercase mb-2 opacity-50"
-                    style={{ fontFamily: "var(--font-heading)", color: `var(--color-${currentSin.color})` }}
+                    className="text-xs md:text-sm tracking-[0.3em] uppercase mb-2 opacity-90"
+                    style={{ fontFamily: "var(--font-heading)", color: `color-mix(in oklch, var(--color-${currentSin.color}) 62%, white)` }}
                   >
                     {currentSin.subtitle}
                   </p>
@@ -411,7 +411,7 @@ export default function Home() {
                     className="inline-block rounded-lg px-3 py-1.5 text-xs md:text-sm tracking-wider border"
                     style={{
                       fontFamily: "var(--font-heading)",
-                      color: `var(--color-${currentSin.color})`,
+                      color: `color-mix(in oklch, var(--color-${currentSin.color}) 62%, white)`,
                       borderColor: `color-mix(in oklch, var(--color-${currentSin.color}) 25%, transparent)`,
                       background: `color-mix(in oklch, var(--color-${currentSin.color}) 6%, transparent)`,
                     }}
@@ -426,7 +426,7 @@ export default function Home() {
                 {/* Username */}
                 <div className="mb-5">
                   <label
-                    className="block text-xs tracking-[0.2em] text-white/40 uppercase mb-2"
+                    className="block text-xs tracking-[0.2em] text-white/60 uppercase mb-2"
                     style={{ fontFamily: "var(--font-heading)" }}
                   >
                     Your Sinful Name
@@ -482,7 +482,7 @@ export default function Home() {
                         <motion.div
                           whileHover={{ scale: 1.02, y: -1 }}
                           whileTap={{ scale: 0.98 }}
-                          className="w-full rounded-xl py-3 px-4 text-sm font-bold tracking-wider border border-amber-500/20 text-amber-200/60 hover:bg-amber-500/5 hover:border-amber-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          className="w-full rounded-xl py-3 px-4 text-sm font-bold tracking-wider border border-amber-500/20 text-amber-200/75 hover:bg-amber-500/5 hover:border-amber-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                           style={{ fontFamily: "var(--font-heading)" }}
                         >
                           <BookOpen className="w-4 h-4" />
@@ -513,7 +513,7 @@ export default function Home() {
                         data-tutorial="how-to-play"
                         whileHover={{ scale: 1.02, y: -1 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full rounded-xl py-2 px-3 text-xs border border-white/8 text-white/40 hover:bg-white/5 hover:border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full rounded-xl py-2 px-3 text-xs border border-white/8 text-white/60 hover:bg-white/5 hover:border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
                         style={{ fontFamily: "var(--font-heading)" }}
                       >
                         <GraduationCap className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export default function Home() {
                       <motion.div
                         whileHover={{ scale: 1.02, y: -1 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full rounded-xl py-2 px-3 text-xs border border-amber-500/15 text-amber-300/50 hover:bg-amber-500/5 hover:border-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full rounded-xl py-2 px-3 text-xs border border-amber-500/15 text-amber-300/75 hover:bg-amber-500/5 hover:border-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
                         style={{ fontFamily: "var(--font-heading)" }}
                       >
                         <Bot className="w-3.5 h-3.5" />
@@ -546,7 +546,7 @@ export default function Home() {
 
                   <div className="flex items-center gap-3 my-1">
                     <div className="flex-1 h-px bg-white/8" />
-                    <span className="text-xs tracking-[0.15em] text-white/25 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                    <span className="text-xs tracking-[0.15em] text-white/55 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                       or join another's penance
                     </span>
                     <div className="flex-1 h-px bg-white/8" />
@@ -598,7 +598,7 @@ export default function Home() {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => setShowJoinPanel(false)}
-                            className="px-4 py-3 rounded-xl border border-white/8 text-white/30 text-sm hover:border-white/15 transition-colors"
+                            className="px-4 py-3 rounded-xl border border-white/8 text-white/60 text-sm hover:border-white/15 transition-colors"
                             style={{ fontFamily: "var(--font-heading)" }}
                           >
                             NAH
@@ -627,7 +627,7 @@ export default function Home() {
               </div>
 
               {/* Bottom info */}
-              <div className="flex items-center justify-center gap-4 mt-4 text-xs tracking-[0.1em] text-white/30 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+              <div className="flex items-center justify-center gap-4 mt-4 text-xs tracking-[0.1em] text-white/60 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                 <span className="flex items-center gap-1"><Users className="w-3 h-3" /> 2-4</span>
                 <span className="text-white/10">&middot;</span>
                 <span className="flex items-center gap-1"><Icon name="energy_gain" className="w-3 h-3" /> Real-time</span>
@@ -680,7 +680,7 @@ export default function Home() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-[11px] tracking-[0.15em] uppercase text-white/50 hover:text-white/80 transition-colors"
+                  className="text-[11px] tracking-[0.15em] uppercase text-white/60 hover:text-white/85 transition-colors"
                   style={{ fontFamily: "var(--font-heading)" }}
                 >
                   {link.label}
@@ -692,7 +692,7 @@ export default function Home() {
                 href="https://github.com/marketingupgrade/7-sins-card-game"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-white/50 hover:text-white/80 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-white/60 hover:text-white/85 transition-colors"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 <Github className="w-3 h-3" />
@@ -706,7 +706,7 @@ export default function Home() {
               <img
                 src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
                 alt="7S"
-                className="w-10 h-10 opacity-40"
+                className="logo-fade w-10 h-10 opacity-40"
               />
               <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/20" />
             </div>
@@ -716,7 +716,7 @@ export default function Home() {
               {[
                 "424 Cards", "7 Factions", "20 Rounds", "333 HP", "3 Compound Patterns", "Final Reckoning"
               ].map((stat, i) => (
-                <span key={i} className="text-[10px] tracking-[0.1em] uppercase text-white/40" style={{ fontFamily: "var(--font-heading)" }}>
+                <span key={i} className="text-[12px] tracking-[0.1em] uppercase text-white/60" style={{ fontFamily: "var(--font-heading)" }}>
                   {stat}
                 </span>
               ))}
@@ -725,26 +725,26 @@ export default function Home() {
             {/* Credits — organized in a clean grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-center">
               <div>
-                <p className="text-[9px] tracking-[0.2em] uppercase text-white/45 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Music</p>
-                <div className="text-[9px] text-white/30 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-[12px] tracking-[0.2em] uppercase text-white/60 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Music</p>
+                <div className="text-[12px] text-white/60 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
                   <p>"Dark City" by Muncheybobo</p>
                   <p>"Dark Ambient" by Alexandr Zhelanov</p>
                   <p>"Dark Ambient Loop 13" by MundoSound</p>
                 </div>
               </div>
               <div>
-                <p className="text-[9px] tracking-[0.2em] uppercase text-white/45 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Sound &amp; Icons</p>
-                <div className="text-[9px] text-white/30 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-[12px] tracking-[0.2em] uppercase text-white/60 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Sound &amp; Icons</p>
+                <div className="text-[12px] text-white/60 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
                   <p>Card Game Sounds (CC0)</p>
                   <p>JC Sounds Fantasy SFX (CC-BY 4.0)</p>
                   <p>Painterly Spell Icons by J.W. Bjerk (CC-BY 3.0)</p>
                 </div>
               </div>
               <div>
-                <p className="text-[9px] tracking-[0.2em] uppercase text-white/45 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Assets</p>
-                <div className="text-[9px] text-white/30 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-[12px] tracking-[0.2em] uppercase text-white/60 mb-1.5" style={{ fontFamily: "var(--font-heading)" }}>Assets</p>
+                <div className="text-[12px] text-white/60 space-y-0.5" style={{ fontFamily: "var(--font-body)" }}>
                   <p>All assets sourced from</p>
-                  <a href="https://opengameart.org" target="_blank" rel="noopener noreferrer" className="text-white/45 hover:text-white/60 underline transition-colors">OpenGameArt.org</a>
+                  <a href="https://opengameart.org" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white/85 underline transition-colors">OpenGameArt.org</a>
                   <p className="mt-1">Card art generated with AI</p>
                 </div>
               </div>
@@ -754,7 +754,7 @@ export default function Home() {
             <div className="flex flex-col items-center mb-8">
               <div className="flex items-center gap-2 mb-3">
                 <div className="h-px w-8 bg-gradient-to-r from-transparent to-amber-500/20" />
-                <p className="text-[9px] tracking-[0.2em] uppercase text-amber-200/55" style={{ fontFamily: "var(--font-heading)" }}>
+                <p className="text-[12px] tracking-[0.2em] uppercase text-amber-200/75" style={{ fontFamily: "var(--font-heading)" }}>
                   Fuel the Inferno
                 </p>
                 <div className="h-px w-8 bg-gradient-to-l from-transparent to-amber-500/20" />
@@ -779,7 +779,7 @@ export default function Home() {
                   <p className="text-xs text-amber-200/80 group-hover:text-amber-200 transition-colors mb-1" style={{ fontFamily: "var(--font-heading)" }}>
                     Buy Me a Coffee
                   </p>
-                  <p className="text-[10px] text-white/40 group-hover:text-white/55 transition-colors leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-[12px] text-white/60 group-hover:text-white/85 transition-colors leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                     If you enjoy the game, consider offering<br className="hidden sm:block" />
                     a sinful tribute to keep the fires burning.
                   </p>
@@ -797,7 +797,7 @@ export default function Home() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-[9px] tracking-[0.1em] uppercase text-white/35 hover:text-white/55 transition-colors"
+                  className="text-[12px] tracking-[0.1em] uppercase text-white/60 hover:text-white/85 transition-colors"
                   style={{ fontFamily: "var(--font-heading)" }}
                 >
                   {link.label}
@@ -806,7 +806,7 @@ export default function Home() {
             </div>
 
             {/* Copyright */}
-            <p className="text-[8px] text-white/30 text-center" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[12px] text-white/60 text-center" style={{ fontFamily: "var(--font-body)" }}>
               &copy; {new Date().getFullYear()} 7 Deadly Sins Card Game. Made with unholy devotion.
             </p>
           </div>

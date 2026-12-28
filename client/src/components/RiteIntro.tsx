@@ -61,7 +61,7 @@ function HpBar({ name, hp, tone = "them" }: { name: string; hp: number; tone?: "
         <span className="font-bold text-foreground/80">{name}</span>
         <span className="font-black tabular-nums text-foreground">
           {hp}
-          <span className="text-foreground/45"> / {START_HP}</span>
+          <span className="text-foreground/60"> / {START_HP}</span>
         </span>
       </div>
       <div className="h-4 rounded-full overflow-hidden" style={{ background: "oklch(1 0 0 / 0.08)" }}>
@@ -139,7 +139,7 @@ function StepCompound() {
           <div className="text-base font-black leading-tight text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
             {DEMO_CARD?.name}
           </div>
-          <div className="text-[10px] font-black uppercase tracking-[0.12em] text-foreground/55 mt-0.5" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="text-[10px] font-black uppercase tracking-[0.12em] text-foreground/60 mt-0.5" style={{ fontFamily: "var(--font-heading)" }}>
             {lead ? EFFECT_META[lead.type].name : ""} · costs {DEMO_CARD?.cost} corruption
           </div>
           <CompoundBars
@@ -176,7 +176,7 @@ function StepCompound() {
         {done ? "Again" : landed === 0 ? "Play the card" : "Next rite"}
       </button>
 
-      <p className="text-xs leading-snug text-foreground/50">
+      <p className="text-xs leading-snug text-foreground/60">
         Every card works like this: the bars on it are what it does, rite by rite. Play early and it has more rites to grow.
       </p>
     </div>
@@ -266,7 +266,7 @@ function StepForecast() {
             <div className="text-[10px] font-black uppercase tracking-[0.1em] leading-tight" style={{ color: picked ? "oklch(0.92 0.12 85)" : "oklch(1 0 0 / 0.5)" }}>
               {picked ? "With your pick" : "Compounding"}
             </div>
-            <div className="text-[10px] leading-tight text-foreground/40">HP per rite</div>
+            <div className="text-[10px] leading-tight text-foreground/60">HP per rite</div>
           </div>
           <CompoundBars
             className="flex-1"
@@ -349,7 +349,7 @@ function StepAlly() {
               {act(() => setEnd("knife"), `Stab ${stack}`, "betrayal")}
             </>}
       </div>
-      <p className="text-xs leading-snug text-foreground/50">
+      <p className="text-xs leading-snug text-foreground/60">
         Ask a rival from the Alliance button. It starts when you both ask. An alliance needs a third sinner alive.
       </p>
     </div>
@@ -445,7 +445,7 @@ export default function RiteIntro({ open, onDone, doneLabel = "Enter the cathedr
               <button
                 onClick={onDone}
                 title="I know my sins"
-                className="shrink-0 flex items-center gap-1 h-9 pl-3 pr-2 -mr-1 rounded-full text-xs font-bold uppercase tracking-[0.1em] text-foreground/55 hover:text-foreground"
+                className="shrink-0 flex items-center gap-1 h-9 pl-3 pr-2 -mr-1 rounded-full text-xs font-bold uppercase tracking-[0.1em] text-foreground/60 hover:text-foreground"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Skip
@@ -464,13 +464,13 @@ export default function RiteIntro({ open, onDone, doneLabel = "Enter the cathedr
                   exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.16 }}
                 >
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground/45" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-foreground/60" style={{ fontFamily: "var(--font-heading)" }}>
                     {step + 1} of {STEPS.length}
                   </p>
                   <h2 className="mt-1 text-2xl sm:text-[28px] font-black leading-tight text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                     {current.title}
                   </h2>
-                  <p className="mt-1.5 mb-4 text-[15px] leading-snug italic text-amber-100/60" style={{ fontFamily: "var(--font-narrator)" }} data-narrator>
+                  <p className="mt-1.5 mb-4 text-[15px] leading-snug italic text-amber-100/75" style={{ fontFamily: "var(--font-narrator)" }} data-narrator>
                     “{current.narrator}”
                   </p>
                   <Body />

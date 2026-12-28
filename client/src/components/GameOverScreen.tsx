@@ -42,7 +42,7 @@ const SIN_COLORS: Record<string, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_GLOW: Record<string, string> = {
@@ -312,10 +312,10 @@ function StatCard({ icon, value, label, color, delay }: {
       initial={{ opacity: 0, y: 30, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay, duration: 0.5, type: "spring", stiffness: 120 }}
-      className="relative group"
+      className="relative group h-full"
     >
       <div
-        className="rounded-xl p-4 text-center backdrop-blur-md border transition-all duration-300"
+        className="h-full rounded-xl px-2 py-4 text-center backdrop-blur-md border transition-all duration-300"
         style={{
           background: 'linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))',
           borderColor: `${color}30`,
@@ -326,7 +326,7 @@ function StatCard({ icon, value, label, color, delay }: {
         <p className="text-3xl font-black tracking-tight" style={{ fontFamily: "var(--font-heading)", color }}>
           {value}
         </p>
-        <p className="text-[10px] text-white/40 uppercase tracking-widest mt-1" style={{ fontFamily: "var(--font-heading)" }}>
+        <p className="text-[12px] leading-tight text-white/65 uppercase tracking-wider mt-1" style={{ fontFamily: "var(--font-heading)" }}>
           {label}
         </p>
       </div>
@@ -376,7 +376,7 @@ function ChronicleSection({ gameId, sinColor, showContent }: { gameId: string; s
               animate={{ rotate: 360 }}
               transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
             >
-              <Loader2 className="w-6 h-6 text-white/30" />
+              <Loader2 className="w-6 h-6 text-white/60" />
             </motion.div>
             <div>
               <p
@@ -385,7 +385,7 @@ function ChronicleSection({ gameId, sinColor, showContent }: { gameId: string; s
               >
                 The Chronicler is writing...
               </p>
-              <p className="text-xs text-white/30 italic" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-xs text-white/60 italic" style={{ fontFamily: "var(--font-body)" }}>
                 Your battle is being woven into an alternate history of civilization
               </p>
             </div>
@@ -431,13 +431,13 @@ function ChronicleSection({ gameId, sinColor, showContent }: { gameId: string; s
                 {chronicle.title || "Your Chronicle Awaits"}
               </p>
               {chronicle.excerpt && (
-                <p className="text-xs text-white/40 italic leading-relaxed max-w-sm mx-auto" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-xs text-white/60 italic leading-relaxed max-w-sm mx-auto" style={{ fontFamily: "var(--font-body)" }}>
                   "{chronicle.excerpt}"
                 </p>
               )}
               {chronicle.rarity_tier && chronicle.rarity_tier !== 'common' && (
                 <span
-                  className="inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
+                  className="inline-block mt-2 px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-widest"
                   style={{
                     background: chronicle.rarity_tier === 'legendary' ? 'linear-gradient(135deg, #fbbf24, #f59e0b)'
                       : chronicle.rarity_tier === 'epic' ? 'linear-gradient(135deg, #a855f7, #7c3aed)'
@@ -730,12 +730,12 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
               </h1>
               <motion.p
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
+                animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
-                className="text-sm md:text-base uppercase tracking-[0.3em] text-white/50 mt-2"
+                className="text-sm md:text-base uppercase tracking-[0.3em] text-white/60 mt-2"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
-                {currentRound >= 20 ? "Round 20 \u2014 Time's Up" : "Last One Standing"}
+                {currentRound >= 20 ? "Rite 20 \u2014 Time's Up" : "Last One Standing"}
               </motion.p>
             </motion.div>
 
@@ -757,7 +757,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                     <span className="text-sm font-bold tracking-wider" style={{ fontFamily: "var(--font-heading)", color: sinColor }}>
                       {winStreak} WIN STREAK
                     </span>
-                    <p className="text-[10px] text-white/40 italic" style={{ fontFamily: "var(--font-body)" }}>
+                    <p className="text-[12px] text-white/60 italic" style={{ fontFamily: "var(--font-body)" }}>
                       {getStreakComment(winStreak)}
                     </p>
                   </div>
@@ -786,14 +786,14 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                   />
                 </motion.div>
                 <div>
-                  <p className="text-white/30 text-xs uppercase tracking-widest mb-1" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-white/60 text-xs uppercase tracking-widest mb-1" style={{ fontFamily: "var(--font-heading)" }}>
                     {isPlayerWinner ? "Your Sin Prevails" : "Victor"}
                   </p>
                   <p className="text-2xl md:text-3xl font-black" style={{ fontFamily: "var(--font-heading)", color: SIN_COLORS[winner.chosenSin || 'wrath'] }}>
                     {winner.username}
                   </p>
-                  <p className="text-sm text-white/40">
-                    {winner.currentHp}/{winner.maxHp} HP \u2022 {(winner.chosenSin || 'wrath').toUpperCase()}
+                  <p className="text-sm text-white/60">
+                    {winner.currentHp}/{winner.maxHp} HP • {(winner.chosenSin || 'wrath').toUpperCase()}
                   </p>
                 </div>
               </motion.div>
@@ -805,9 +805,9 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                 <motion.div className="w-full max-w-xl mb-6">
                   <motion.p
                     initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.4 }}
+                    animate={{ opacity: 1 }}
                     transition={{ delay: 2 }}
-                    className="text-xs uppercase tracking-[0.3em] text-white/40 text-center mb-4"
+                    className="text-xs uppercase tracking-[0.3em] text-white/60 text-center mb-4"
                     style={{ fontFamily: "var(--font-heading)" }}
                   >
                     Your Performance
@@ -822,7 +822,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 2.7 }}
-                      className="flex items-center justify-center gap-6 mt-3 text-xs text-white/30"
+                      className="flex items-center justify-center gap-6 mt-3 text-xs text-white/60"
                     >
                       {stats.totalShieldApplied > 0 && (
                         <span className="flex items-center gap-1.5">
@@ -858,7 +858,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                       borderColor: `${sinColor}20`,
                     }}
                   >
-                    <p className="text-[10px] text-white/30 uppercase tracking-widest mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="text-[12px] text-white/60 uppercase tracking-widest mb-2" style={{ fontFamily: "var(--font-heading)" }}>
                       Highlight Reel
                     </p>
                     <p className="text-sm text-white/70 italic leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
@@ -889,7 +889,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                     <div className="absolute inset-0 opacity-[0.02]" style={{
                       backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 3px)',
                     }} />
-                    <p className="relative text-[10px] text-white/30 uppercase tracking-widest mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+                    <p className="relative text-[12px] text-white/60 uppercase tracking-widest mb-3" style={{ fontFamily: "var(--font-heading)" }}>
                       Battle Chronicle
                     </p>
                     <p className="relative text-sm text-white/60 leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
@@ -922,7 +922,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                       }}
                     >
                       <Icon name={moment.icon} className="w-5 h-5 mt-0.5" style={{ color: moment.color }} />
-                      <p className="text-xs text-white/50 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                      <p className="text-xs text-white/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                         {moment.text}
                       </p>
                     </motion.div>
@@ -943,7 +943,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
               transition={{ delay: showContent ? 3.8 : 1.5 }}
               className="w-full max-w-xl mb-6"
             >
-              <p className="text-xs text-white/30 uppercase tracking-[0.3em] text-center mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+              <p className="text-xs text-white/60 uppercase tracking-[0.3em] text-center mb-4" style={{ fontFamily: "var(--font-heading)" }}>
                 Final Standings
               </p>
               <div className="space-y-2">
@@ -964,7 +964,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                     }}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-white/30 text-sm font-mono w-6 text-center" style={{ fontFamily: "var(--font-heading)" }}>
+                      <span className="text-white/60 text-sm font-mono w-6 text-center" style={{ fontFamily: "var(--font-heading)" }}>
                         {i === 0 ? "\u{1F451}" : `#${i + 1}`}
                       </span>
                       <SinCrest sin={(p.chosenSin) || 'wrath'} className="w-7 h-7" />
@@ -979,7 +979,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                           {p.username}
                         </span>
                         {p.id === currentPlayerId && (
-                          <span className="text-white/20 text-xs ml-1.5">(you)</span>
+                          <span className="text-white/55 text-xs ml-1.5">(you)</span>
                         )}
                       </div>
                     </div>
@@ -989,7 +989,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                           {p.currentHp}/{p.maxHp}
                         </span>
                       ) : (
-                        <span className="text-red-400/40 text-xs font-bold uppercase tracking-wider">
+                        <span className="text-red-400/75 text-xs font-bold uppercase tracking-wider">
                           Eliminated
                         </span>
                       )}
@@ -1085,7 +1085,7 @@ export function GameOverScreen({ players, winnerId, currentPlayerId, currentRoun
                 style={{ boxShadow: `0 0 0 1px ${sinColor}33` }}
               >
                 <p
-                  className="text-[10px] tracking-[0.3em] mb-2"
+                  className="text-[12px] tracking-[0.3em] mb-2"
                   style={{ fontFamily: 'var(--font-heading)', color: sinColor }}
                 >
                   {isPlayerWinner ? 'CAMPAIGN — CLEARED' : 'CAMPAIGN — DEFEATED'} · {campaignContext.title}

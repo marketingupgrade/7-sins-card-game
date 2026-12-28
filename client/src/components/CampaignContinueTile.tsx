@@ -30,7 +30,7 @@ const SIN_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const ACT_NUMERAL = ["I", "II", "III"] as const;
@@ -85,7 +85,7 @@ export default function CampaignContinueTile() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-0.5">
               <span
-                className="text-[9px] tracking-[0.3em] text-zinc-500"
+                className="text-[9px] tracking-[0.3em] text-zinc-400"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 ACT {numeral}
@@ -104,7 +104,7 @@ export default function CampaignContinueTile() {
             >
               {mission.title}
             </div>
-            <div className="text-[10px] text-zinc-500 italic truncate">
+            <div className="text-[10px] text-zinc-400 italic truncate">
               vs. {mission.boss.name}
             </div>
           </div>

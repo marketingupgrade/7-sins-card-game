@@ -68,7 +68,7 @@ const SIN_PALETTE: Record<
   envy:     { color: "#10b981", label: "ENVY",     archetype: "Poison Emerald",       pitch: "Pick this if their deck looks better than yours. Steal what they build. Wear it." },
   pride:    { color: "#f0f0f0", label: "PRIDE",    archetype: "Divine Silver-White",  pitch: "Pick this if you've ever bet the house on one card. Multiply your strongest play — or lose it." },
   lust:     { color: "#ec4899", label: "LUST",     archetype: "Forbidden Rose",       pitch: "Pick this if you eat what you kill. Deal damage. Drink the blood. Repeat." },
-  gluttony: { color: "#b45309", label: "GLUTTONY", archetype: "Amber Decay",          pitch: "Pick this if more is the strategy. Burn cards for power. Overwhelm with volume." },
+  gluttony: { color: "#cf6f24", label: "GLUTTONY", archetype: "Amber Decay",          pitch: "Pick this if more is the strategy. Burn cards for power. Overwhelm with volume." },
 };
 
 const SIN_ORDER: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -370,7 +370,7 @@ function ChapterHook() {
         <ChapterNumeral numeral="I" side="right" />
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center w-full">
           <CathedralArch className="w-48 sm:w-56 h-12 mx-auto mb-4 opacity-70" />
-          <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-6" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-6" style={{ fontFamily: "var(--font-heading)" }}>
             01 · THE PITCH
           </p>
           {/* Fixed-height title slot — h2 and h3 stack and cross-fade in place
@@ -410,7 +410,7 @@ function ChapterHook() {
           <motion.div
             aria-hidden="true"
             style={{ opacity: arrowOp }}
-            className="mt-10 inline-flex items-center gap-2 text-[10px] tracking-[0.4em] text-zinc-500"
+            className="mt-10 inline-flex items-center gap-2 text-[12px] tracking-[0.22em] text-zinc-400"
           >
             <ArrowDown className="w-3 h-3" />
             KEEP SCROLLING
@@ -489,7 +489,7 @@ function FactionStage({
           <div className="flex items-center gap-2 mb-3">
             <SinCrest sin={sin} className="w-5 h-5" />
             <span
-              className="text-[10px] tracking-[0.4em]"
+              className="text-[12px] tracking-[0.22em]"
               style={{ fontFamily: "var(--font-heading)", color: data.color }}
             >
               0{index + 1} · {data.archetype.toUpperCase()}
@@ -574,12 +574,12 @@ function ChapterSeven() {
         <div className="absolute top-12 left-0 right-0 z-20 text-center">
           <CathedralArch className="w-48 sm:w-56 h-12 mx-auto mb-2 opacity-60" />
           <p
-            className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-1"
+            className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-1"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             05 · PICK YOUR SIN
           </p>
-          <p className="text-[10px] tracking-[0.3em] text-zinc-600 italic">
+          <p className="text-[12px] tracking-[0.22em] text-zinc-400 italic">
             scroll to complete the wheel
           </p>
         </div>
@@ -596,7 +596,7 @@ function ChapterSeven() {
           ))}
         </div>
         <motion.div
-          className="absolute bottom-10 left-0 right-0 z-20 text-center text-[10px] tracking-[0.4em] text-zinc-500"
+          className="absolute bottom-10 left-0 right-0 z-20 text-center text-[12px] tracking-[0.22em] text-zinc-400"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           <motion.span>{counter}</motion.span>
@@ -678,7 +678,7 @@ function PillarReveal({
           <Icon className="w-4 h-4" style={{ color: pillar.accent }} />
         </div>
         <span
-          className="text-[10px] tracking-[0.3em]"
+          className="text-[12px] tracking-[0.22em]"
           style={{ fontFamily: "var(--font-heading)", color: pillar.accent, opacity: 0.7 }}
         >
           {pillar.kicker}
@@ -715,7 +715,7 @@ function ChapterPillars() {
         <div className="relative max-w-5xl mx-auto px-6 w-full">
           <motion.div style={{ opacity: titleOpacity }} className="text-center mb-10 sm:mb-12">
             <CathedralArch color="#a855f7" className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
-            <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
               07 · WHY IT WORKS
             </p>
             <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100">
@@ -786,7 +786,7 @@ function ChapterCampaign() {
           {CAMPAIGN_BOSS_QUOTES.map((q, i) => (
             <p
               key={i}
-              className="text-sm sm:text-base italic text-zinc-500/40 whitespace-nowrap"
+              className="text-sm sm:text-base italic text-zinc-400 whitespace-nowrap"
               style={{ fontFamily: "var(--font-narrator)" }}
             >
               {q}
@@ -796,7 +796,7 @@ function ChapterCampaign() {
         <ChapterNumeral numeral="IX" side="left" color="#8b1a1a" />
         <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
           <CathedralArch color="#8b1a1a" className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
-          <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
             09 · THE CAMPAIGN
           </p>
           <motion.h2
@@ -869,11 +869,11 @@ function ChapterThreshold() {
         <ChapterNumeral numeral="XII" side="left" color="#8b1a1a" />
         <div className="relative z-10 max-w-2xl mx-auto px-6 text-center w-full">
           <motion.div style={{ scale: skullScale, opacity: skullOpacity }} className="inline-block mb-8">
-            <Skull className="w-12 h-12 text-amber-400/60" />
+            <Skull className="w-12 h-12 text-amber-400/75" />
           </motion.div>
           <motion.div
             style={{ opacity: headlineOpacity, fontFamily: "var(--font-heading)" }}
-            className="text-[10px] tracking-[0.6em] text-amber-400/70 mb-4"
+            className="text-[12px] tracking-[0.6em] text-amber-400/70 mb-4"
           >
             12 · NOW
           </motion.div>
@@ -1020,7 +1020,7 @@ function VersusRowReveal({
         >
           {row.game}
         </div>
-        <div className="text-[10px] tracking-wider text-zinc-500/70 truncate">
+        <div className="text-[12px] tracking-wider text-zinc-400 truncate">
           {row.meta}
         </div>
       </div>
@@ -1048,7 +1048,7 @@ function ChapterVersus() {
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 w-full">
           <motion.div style={{ opacity: titleOpacity }} className="text-center mb-8 sm:mb-10">
             <CathedralArch color="#ef4444" className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
-            <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
               03 · vs THEM
             </p>
             <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100">
@@ -1068,7 +1068,7 @@ function ChapterVersus() {
             {VERSUS_COLS.map((col) => (
               <div
                 key={col.key}
-                className="text-[8px] sm:text-[9px] tracking-[0.18em] text-zinc-500 text-center leading-tight"
+                className="text-[12px] sm:text-[12px] tracking-[0.18em] text-zinc-400 text-center leading-tight"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 {col.label}
@@ -1088,7 +1088,7 @@ function ChapterVersus() {
 
           <motion.p
             style={{ opacity: titleOpacity, fontFamily: "var(--font-body)" }}
-            className="mt-6 text-center text-xs italic text-zinc-500 max-w-xl mx-auto"
+            className="mt-6 text-center text-xs italic text-zinc-400 max-w-xl mx-auto"
           >
             Honest comparison. We linked the deep-dives — see the
             {" "}
@@ -1139,7 +1139,7 @@ function CompoundTickRow({
   return (
     <motion.div style={{ opacity, x }} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 sm:gap-4">
       <div
-        className="text-[10px] tracking-[0.3em] text-zinc-500 text-right"
+        className="text-[12px] tracking-[0.22em] text-zinc-400 text-right"
         style={{ fontFamily: "var(--font-heading)" }}
       >
         R{index + 1}
@@ -1205,7 +1205,7 @@ function ChapterMechanic() {
         <div className="relative max-w-4xl mx-auto px-6 w-full">
           <motion.div style={{ opacity: titleOpacity }} className="text-center mb-8 sm:mb-10">
             <CathedralArch className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
-            <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
               04 · THE MECHANIC
             </p>
             <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100 mb-3">
@@ -1241,7 +1241,7 @@ function ChapterMechanic() {
               <div className="relative h-full p-5 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className="text-[9px] tracking-[0.3em] text-amber-400/80"
+                    className="text-[12px] tracking-[0.22em] text-amber-400/80"
                     style={{ fontFamily: "var(--font-heading)" }}
                   >
                     WRATH
@@ -1269,7 +1269,7 @@ function ChapterMechanic() {
                   Compound damage over 5 rounds. Fibonacci pattern.
                 </p>
                 <div
-                  className="mt-2 text-[9px] tracking-[0.25em] text-zinc-500"
+                  className="mt-2 text-[12px] tracking-[0.25em] text-zinc-400"
                   style={{ fontFamily: "var(--font-heading)" }}
                 >
                   TIER · COMMON
@@ -1293,7 +1293,7 @@ function ChapterMechanic() {
                 className="mt-3 pt-4 border-t border-white/10 flex items-center justify-between"
               >
                 <div
-                  className="text-[10px] tracking-[0.3em] text-zinc-400"
+                  className="text-[12px] tracking-[0.22em] text-zinc-400"
                   style={{ fontFamily: "var(--font-heading)" }}
                 >
                   TOTAL · ONE PLAY
@@ -1310,7 +1310,7 @@ function ChapterMechanic() {
 
           <motion.p
             style={{ opacity: titleOpacity, fontFamily: "var(--font-body)" }}
-            className="mt-10 text-center text-xs sm:text-sm italic text-zinc-500 max-w-2xl mx-auto leading-relaxed"
+            className="mt-10 text-center text-xs sm:text-sm italic text-zinc-400 max-w-2xl mx-auto leading-relaxed"
           >
             One cheap card in round one. Five rounds of escalating damage. The
             same Fibonacci pattern that governs the spacing of this page
@@ -1352,7 +1352,7 @@ function ChapterTrust() {
   return (
     <section className="relative" data-chapter="trust">
       <div className="relative max-w-4xl mx-auto px-6 py-12 sm:py-16 text-center">
-        <p className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
+        <p className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3" style={{ fontFamily: "var(--font-heading)" }}>
           ALLIANCE AND BACKSTAB
         </p>
         <h2 className="font-[Cinzel] text-3xl sm:text-5xl tracking-wide text-zinc-100">Trust compounds.</h2>
@@ -1455,7 +1455,7 @@ function ChapterBalance() {
           <motion.div style={{ opacity: titleOpacity }} className="text-center mb-10">
             <CathedralArch color="#fbbf24" className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
             <p
-              className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3"
+              className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               08 · THE BALANCE
@@ -1572,7 +1572,7 @@ function ChapterPromise() {
           <motion.div style={{ opacity: titleOpacity }} className="mb-10">
             <CathedralArch color="#10b981" className="w-48 sm:w-56 h-12 mx-auto mb-3 opacity-70" />
             <p
-              className="text-[10px] tracking-[0.6em] text-amber-400/60 mb-3"
+              className="text-[12px] tracking-[0.6em] text-amber-400/75 mb-3"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               11 · THE PROMISE

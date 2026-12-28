@@ -5,9 +5,15 @@
  * Filter by faction, tier, effect type, compound pattern, and search by name.
  * Click a card to see its full details in a modal.
  */
+import BackLink from "@/components/BackLink";
 import { EFFECT_META } from "@/lib/effectMeta";
+import CompoundBars from "@/components/CompoundBars";
+import EffectRune from "@/components/EffectRune";
+import { effectTicks } from "@/lib/compound";
+import { effectRune, effectSentence, orderedEffects } from "@/lib/cardText";
+import { FACTION_PORTRAITS } from "@/lib/factionPortraits";
+import { getSinCssVar } from "@/lib/sinColors";
 import { useState, useMemo, useCallback, memo } from "react";
-import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ALL_CARDS } from "@shared/cardData";
 import { CARD_ART_URLS } from "@/lib/cardArtUrls";
@@ -18,11 +24,10 @@ import {
   CardTier,
   CompoundPattern,
   PASSIVE_INFO,
-  getCompoundTickValue,
 } from "@shared/gameTypes";
 import { getCardTargetMode } from "@/lib/targetModeUtils";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { SinCrest, EffectGlyph } from "@/components/SinCrest";
+import { SinCrest } from "@/components/SinCrest";
 import Icon from "@/components/Icon";
 
 // ─── Constants ──────────────────────────────────────────────
@@ -35,7 +40,7 @@ const SIN_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_BG: Record<SinType, string> = {
@@ -71,6 +76,7 @@ const PATTERN_COLORS: Record<CompoundPattern, string> = {
 };
 
 // ─── Mini Card Component (Gallery Grid) ─────────────────────
+/** The card as it looks in your hand: cost, name, and what it does as a glowing label. */
 const MiniCard = memo(function MiniCard({
   card,
   onClick,
@@ -84,116 +90,56 @@ const MiniCard = memo(function MiniCard({
   isCompared?: boolean;
   onToggleCompare?: () => void;
 }) {
-  const sinColor = SIN_COLORS[card.sin];
-  const artUrl = CARD_ART_URLS[card.id];
-  const tierColor = TIER_COLORS[card.tier];
+  const sin = getSinCssVar(card.sin);
+  const [artFailed, setArtFailed] = useState(false);
+  const art = (artFailed ? undefined : CARD_ART_URLS[card.id]) ?? FACTION_PORTRAITS[card.sin];
+  const effects = orderedEffects(card);
 
   return (
-    <motion.button
-      layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.2 }}
+    <button
+      type="button"
       onClick={compareMode ? (onToggleCompare || onClick) : onClick}
-      className={`group relative flex flex-col rounded-lg overflow-hidden cursor-pointer
-                 border transition-all duration-200
-                 bg-black/40 hover:bg-black/60 hover:shadow-lg hover:shadow-black/40
-                 hover:-translate-y-1 active:scale-95
-                 ${isCompared ? 'ring-2 ring-amber-400/60 border-amber-400/40' : 'border-white/10 hover:border-white/30'}`}
-      style={{ borderColor: isCompared ? undefined : `${sinColor}30` }}
+      data-collection-card={card.id}
+      className="group relative flex flex-col text-left rounded-xl overflow-hidden transition-transform duration-200 hover:-translate-y-1 active:scale-95"
+      style={{
+        background: "oklch(0.10 0.015 40)",
+        border: `1.5px solid ${isCompared ? "oklch(0.82 0.14 85)" : `color-mix(in oklch, ${sin} ${card.tier === "common" ? 28 : 65}%, transparent)`}`,
+        boxShadow: isCompared ? "0 0 14px oklch(0.82 0.14 85 / 0.5)" : undefined,
+        // 424 painted cards: the browser skips the ones off screen.
+        contentVisibility: "auto",
+        containIntrinsicSize: "auto 220px",
+      }}
     >
-      {/* Art */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-black">
-        {artUrl ? (
-          <>
-            <img
-              src={artUrl}
-              alt={card.name}
-              className="w-full h-full object-cover transition-transform duration-300 scale-[1.12] group-hover:scale-[1.22]"
-              loading="lazy"
-            />
-            {/* Inset shadow to feather any remaining white edges from source art */}
-            <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 12px 6px rgba(0,0,0,0.85)' }} />
-          </>
-        ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{ background: `${sinColor}15` }}
-          >
-            <SinCrest sin={card.sin} className="w-10 h-10" />
-          </div>
-        )}
-        {/* Cost badge */}
-        <div
-          className="absolute top-1.5 left-1.5 w-6 h-6 rounded-full flex items-center justify-center
-                      text-xs font-bold text-black shadow-md"
-          style={{ background: sinColor }}
+      <div className="relative w-full aspect-[4/5] overflow-hidden">
+        <img src={art} alt="" loading="lazy" onError={() => setArtFailed(true)} className="absolute inset-0 w-full h-full object-cover scale-[1.12] transition-transform duration-300 group-hover:scale-[1.2]" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 55%, oklch(0.10 0.015 40) 100%)" }} />
+        <span
+          className="absolute top-1.5 left-1.5 w-7 h-7 rounded-full flex items-center justify-center text-[15px] font-black"
+          style={{ fontFamily: "var(--font-heading)", background: "oklch(0.08 0.01 30 / 0.88)", border: `2px solid ${sin}`, color: "oklch(0.95 0.02 80)" }}
+          title={`Costs ${card.cost} corruption`}
         >
           {card.cost}
-        </div>
-        {/* Tier badge */}
-        <div
-          className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider"
-          style={{ background: `${tierColor}30`, color: tierColor }}
-        >
-          {card.tier}
-        </div>
-        {/* Skip-queue badge */}
+        </span>
         {card.skipQueue && (
-          <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase
-                          bg-yellow-500/30 text-yellow-300 border border-yellow-500/40">
-            Priority
-          </div>
+          <span className="absolute top-2 right-1.5 px-1.5 py-0.5 rounded text-[11px] font-black uppercase leading-none" style={{ fontFamily: "var(--font-heading)", background: "oklch(0.8 0.16 80)", color: "oklch(0.15 0.02 80)" }} title="Resolves before other cards">
+            First
+          </span>
         )}
-        {/* Target mode badge */}
-        {(() => {
-          const tm = getCardTargetMode(card);
-          return tm ? (
-            <div
-              className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide"
-              style={{ color: tm.color, background: tm.bgColor, border: `1px solid ${tm.color}30` }}
-            >
-              {tm.shortLabel}
-            </div>
-          ) : null;
-        })()}
-        {/* Compare checkbox overlay */}
         {compareMode && (
-          <div className={`absolute inset-0 flex items-center justify-center transition-all duration-150
-                          ${isCompared ? 'bg-amber-500/10' : 'bg-black/20'}`}>
-            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all
-                            ${isCompared ? 'bg-amber-500 border-amber-400 scale-110' : 'bg-black/60 border-white/30'}`}>
-              {isCompared && (
-                <Icon name="check" className="w-3.5 h-3.5 text-black" />
-              )}
-            </div>
-          </div>
+          <span className={`absolute inset-0 flex items-center justify-center ${isCompared ? "" : "bg-black/30"}`}>
+            <span className="w-8 h-8 rounded-full border-2 flex items-center justify-center" style={{ borderColor: isCompared ? "oklch(0.82 0.14 85)" : "oklch(1 0 0 / 0.5)", background: isCompared ? "oklch(0.82 0.14 85)" : "oklch(0 0 0 / 0.6)", color: "oklch(0.15 0.02 80)" }}>
+              {isCompared && <Icon name="check" size={18} />}
+            </span>
+          </span>
         )}
       </div>
-      {/* Info */}
-      <div className="p-2 flex flex-col gap-0.5">
-        <p
-          className="text-xs font-semibold truncate"
-          style={{ color: sinColor }}
-        >
-          {card.name}
-        </p>
-        <div className="flex items-center gap-1 flex-wrap">
-          {card.effects.slice(0, 3).map((eff, i) => (
-            <span
-              key={i}
-              className="text-[9px] px-1 py-0.5 rounded bg-white/5 text-white/50"
-            >
-              {EFFECT_LABELS[eff.type] || eff.type}
-            </span>
-          ))}
-          {card.effects.length > 3 && (
-            <span className="text-[9px] text-white/30">+{card.effects.length - 3}</span>
-          )}
-        </div>
+      <div className="w-full px-1.5 pt-1 pb-2 flex flex-col items-center text-center gap-1">
+        <span className="h-[34px] flex items-center text-[13px] font-bold leading-[17px] text-foreground/90 line-clamp-2" style={{ fontFamily: "var(--font-heading)" }}>{card.name}</span>
+        {effects.slice(0, 2).map((e, i) => (
+          <EffectRune key={i} sin={card.sin} size={i === 0 ? "sm" : "xs"} className={i === 0 ? "" : "opacity-80"}>{effectRune(e, card.compoundPattern)}</EffectRune>
+        ))}
       </div>
-    </motion.button>
+    </button>
   );
 });
 
@@ -250,15 +196,23 @@ function CardDetailModal({
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/20
+            aria-label="Close"
+            className="absolute top-3 right-3 w-11 h-11 rounded-full bg-black/60 border border-white/20
                        flex items-center justify-center text-white/60 hover:text-white hover:bg-black/80 transition-colors"
           >
-            x
+            <Icon name="close" size={18} />
           </button>
 
           {/* Card name overlay */}
           <div className="absolute bottom-3 left-4 right-4">
             <div className="flex items-center gap-2 mb-1">
+              <span
+                className="w-9 h-9 rounded-full flex items-center justify-center text-lg font-black"
+                style={{ fontFamily: "var(--font-heading)", background: "oklch(0.08 0.01 30 / 0.9)", border: `2px solid ${sinColor}`, color: "oklch(0.95 0.02 80)" }}
+                title={`Costs ${card.cost} corruption`}
+              >
+                {card.cost}
+              </span>
               <span
                 className="px-2 py-0.5 rounded text-xs font-bold uppercase"
                 style={{ background: sinColor, color: "#000" }}
@@ -296,124 +250,37 @@ function CardDetailModal({
 
         {/* Body */}
         <div className="p-5 space-y-4">
-          {/* Stats row */}
-          <div className="flex items-center gap-4 text-sm">
-            <div className="flex items-center gap-1.5">
-              <span className="text-white/40">Cost:</span>
-              <span className="font-bold text-white" style={{ color: sinColor }}>
-                {card.cost}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-white/40">Pattern:</span>
-              <span
-                className="font-semibold"
-                style={{ color: PATTERN_COLORS[card.compoundPattern] }}
-              >
-                {PATTERN_LABELS[card.compoundPattern]}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-white/40">ID:</span>
-              <span className="font-mono text-white/50 text-xs">{card.id}</span>
-            </div>
-          </div>
-
           {/* Description */}
-          {card.description && (
+          {card.description && !/^A (common|rare|epic) \w+ card$/.test(card.description) && (
             <p className="text-sm text-white/60 italic leading-relaxed">
               "{card.description}"
             </p>
           )}
 
-          {/* Effects */}
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">
-              Effects
-            </h3>
-            <div className="space-y-1.5">
-              {card.effects.map((eff, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5"
-                >
-                  <div className="flex items-center gap-2">
-                    <EffectGlyph type={eff.type} sin={card.sin} className="w-5 h-5" />
-                    <span className="text-sm font-medium text-white/80">
-                      {EFFECT_LABELS[eff.type] || eff.type}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-white/50">
-                    <span>
-                      Base: <span className="text-white/80 font-semibold">{eff.baseValue}</span>
-                    </span>
-                    <span>
-                      Duration: <span className="text-white/80 font-semibold">{eff.duration}t</span>
-                    </span>
-                    <span className="capitalize px-1.5 py-0.5 rounded bg-white/5">
-                      {eff.targetMode}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Compound tick preview */}
-          {card.effects[0] && (() => {
-            const eff = card.effects[0];
-            const ticks = Array.from({ length: eff.duration }, (_, i) => ({
-              round: i + 1,
-              value: getCompoundTickValue(eff.baseValue, card.compoundPattern, i),
-            }));
-            const total = ticks.reduce((s, t) => s + t.value, 0);
-            const effectLabel = EFFECT_LABELS[eff.type] || eff.type;
-            return (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">
-                  Damage Over Time — {effectLabel}
-                </h3>
-                {/* Timeline */}
-                <div className="flex items-stretch gap-0.5">
-                  {ticks.map((t, i) => {
-                    const maxVal = ticks[ticks.length - 1].value;
-                    const height = maxVal > 0 ? (t.value / maxVal) * 100 : 0;
-                    return (
-                      <div key={i} className="flex-1 flex flex-col items-center">
-                        <span className="text-[10px] font-semibold mb-0.5" style={{ color: PATTERN_COLORS[card.compoundPattern] }}>
-                          {t.value}
-                        </span>
-                        <div className="w-full flex-1 flex items-end" style={{ minHeight: "24px" }}>
-                          <div
-                            className="w-full rounded-t"
-                            style={{
-                              height: `${Math.max(height, 12)}%`,
-                              background: `${PATTERN_COLORS[card.compoundPattern]}60`,
-                              border: `1px solid ${PATTERN_COLORS[card.compoundPattern]}40`,
-                              minHeight: "4px",
-                            }}
-                          />
-                        </div>
-                        <span className="text-[9px] text-white/30 mt-0.5">R{t.round}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                {/* Summary */}
-                <div className="flex items-center justify-between text-[10px] px-1 pt-1 border-t border-white/5">
-                  <span className="text-white/35">
-                    {ticks.map(t => t.value).join(" → ")} per round
-                  </span>
-                  <span className="font-semibold" style={{ color: PATTERN_COLORS[card.compoundPattern] }}>
-                    Total: {total}
-                  </span>
-                </div>
-                <p className="text-[10px] text-white/30 leading-relaxed">
-                  This card ticks once per round for {eff.duration} rounds. Each round applies {effectLabel.toLowerCase()} equal to base value ({eff.baseValue}) × the <span style={{ color: PATTERN_COLORS[card.compoundPattern] }}>{PATTERN_LABELS[card.compoundPattern]}</span> multiplier for that round.
-                </p>
+          {/* What it does: the lead effect as bars, then every effect in a sentence */}
+          <div className="space-y-3">
+            {orderedEffects(card).map((eff, i) => (
+              <div key={i}>
+                <EffectRune sin={card.sin} size={i === 0 ? "lg" : "md"} live={i === 0} icon={eff.type}>{effectRune(eff, card.compoundPattern)}</EffectRune>
+                {i === 0 && !eff.type.endsWith("_block") && (
+                  <CompoundBars
+                    className="my-2"
+                    values={effectTicks(eff, card.compoundPattern)}
+                    labels={effectTicks(eff, card.compoundPattern).map((_, k) => (k === 0 ? "now" : k === 1 ? "end" : `+${k - 1}`))}
+                    tone={EFFECT_META[eff.type].tone}
+                    sin={card.sin}
+                    size="lg"
+                    live
+                    height={64}
+                    fit={280}
+                    colWidth={44}
+                    barWidth={34}
+                  />
+                )}
+                <p className="mt-1 text-[15px] leading-snug text-foreground/80">{effectSentence(eff, card.compoundPattern)}</p>
               </div>
-            );
-          })()}
+            ))}
+          </div>
 
           {/* Faction passive */}
           <div
@@ -426,7 +293,7 @@ function CardDetailModal({
                 {passive.name}
               </span>
             </div>
-            <p className="text-xs text-white/50">{passive.description}</p>
+            <p className="text-xs text-white/60">{passive.description}</p>
           </div>
         </div>
       </motion.div>
@@ -451,16 +318,16 @@ function FilterPill({
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 border
+      className={`px-3 py-1.5 min-h-10 rounded-full text-xs font-semibold transition-all duration-200 border
         ${active
           ? "bg-white/15 border-white/30 text-white shadow-sm"
-          : "bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/70"
+          : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white/85"
         }`}
       style={active && color ? { borderColor: `${color}60`, background: `${color}20`, color } : undefined}
     >
       {label}
       {count !== undefined && (
-        <span className="ml-1.5 text-[10px] opacity-60">({count})</span>
+        <span className="ml-1.5 text-[12px] opacity-60">({count})</span>
       )}
     </button>
   );
@@ -583,11 +450,7 @@ export default function Collection() {
       <header className="sticky top-0 z-30 bg-black/80 backdrop-blur-md border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 md:pr-28 2xl:pr-4">
           <div className="flex items-center gap-4">
-            <Link href="/">
-              <span className="text-white/50 hover:text-white/80 transition-colors text-sm cursor-pointer">
-                &larr; Home
-              </span>
-            </Link>
+            <BackLink inline />
             <div>
               <h1
                 className="text-lg font-bold tracking-wide"
@@ -595,7 +458,7 @@ export default function Collection() {
               >
                 Card Collection
               </h1>
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-white/60">
                 {filteredCards.length} of {stats.total} cards
                 {hasActiveFilters && " (filtered)"}
               </p>
@@ -606,10 +469,10 @@ export default function Collection() {
             {/* Compare toggle */}
             <button
               onClick={() => compareMode ? exitCompareMode() : setCompareMode(true)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-all duration-200 flex items-center gap-1.5
+              className={`px-3 py-1.5 min-h-10 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-all duration-200 flex items-center gap-1.5
                 ${compareMode
                   ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.15)]'
-                  : 'bg-white/5 border-white/10 text-white/40 hover:bg-white/10 hover:text-white/60'}`}
+                  : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white/85'}`}
             >
               <Icon name="scales" className="w-4 h-4" />
               {compareMode ? `Compare (${compareIds.length}/${MAX_COMPARE})` : 'Compare'}
@@ -621,14 +484,14 @@ export default function Collection() {
                 placeholder="Search cards..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full md:w-64 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10
+                className="w-full md:w-64 px-3 py-1.5 min-h-10 rounded-lg bg-white/5 border border-white/10
                            text-sm text-white placeholder-white/30 outline-none
                            focus:border-white/30 focus:bg-white/10 transition-all"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 text-xs"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/60 hover:text-white/85 text-xs"
                 >
                   x
                 </button>
@@ -655,7 +518,7 @@ export default function Collection() {
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="sm:hidden text-xs text-white/40 hover:text-white/70 transition-colors"
+              className="sm:hidden text-xs text-white/60 hover:text-white/85 transition-colors"
             >
               Clear all
             </button>
@@ -667,11 +530,11 @@ export default function Collection() {
           {/* Faction filter */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Faction</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Faction</h3>
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="hidden sm:inline text-xs text-white/40 hover:text-white/70 transition-colors"
+                  className="hidden sm:inline text-xs text-white/60 hover:text-white/85 transition-colors"
                 >
                   Clear all filters
                 </button>
@@ -701,7 +564,7 @@ export default function Collection() {
           <div className="flex flex-wrap gap-4 sm:gap-6">
             {/* Tier */}
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Tier</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Tier</h3>
               <div className="flex flex-wrap gap-1.5">
                 <FilterPill
                   label="All"
@@ -723,7 +586,7 @@ export default function Collection() {
 
             {/* Pattern */}
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Pattern</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Pattern</h3>
               <div className="flex flex-wrap gap-1.5">
                 <FilterPill
                   label="All"
@@ -744,7 +607,7 @@ export default function Collection() {
 
             {/* Target Mode */}
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Target</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Target</h3>
               <div className="flex flex-wrap gap-1.5">
                 <FilterPill
                   label="All"
@@ -774,7 +637,7 @@ export default function Collection() {
 
             {/* Priority */}
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Special</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Special</h3>
               <div className="flex gap-1.5">
                 <FilterPill
                   label="Priority Only"
@@ -789,7 +652,7 @@ export default function Collection() {
 
           {/* Effect type filter */}
           <div className="space-y-1.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/40">Effect Type</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/60">Effect Type</h3>
             <div className="flex flex-wrap gap-1.5">
               <FilterPill
                 label="All"
@@ -830,10 +693,10 @@ export default function Collection() {
                         {sin}
                       </span>
                     </div>
-                    <p className="text-[10px] text-white/40 leading-tight">
+                    <p className="text-[12px] text-white/60 leading-tight">
                       {passive.name}
                     </p>
-                    <p className="text-[10px] text-white/25 mt-0.5">
+                    <p className="text-[12px] text-white/55 mt-0.5">
                       {stats.sinCounts[sin]} cards
                     </p>
                   </button>
@@ -845,7 +708,7 @@ export default function Collection() {
 
         {/* Card Grid */}
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-2 sm:gap-3">
-          <AnimatePresence mode="popLayout">
+          
             {filteredCards.map((card) => (
               <MiniCard
                 key={card.id}
@@ -856,16 +719,16 @@ export default function Collection() {
                 onToggleCompare={() => toggleCompare(card.id)}
               />
             ))}
-          </AnimatePresence>
+          
         </div>
 
         {/* Empty state */}
         {filteredCards.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-white/30 text-lg mb-2">No cards match your filters</p>
+            <p className="text-white/60 text-lg mb-2">No cards match your filters</p>
             <button
               onClick={clearFilters}
-              className="text-sm text-white/50 hover:text-white/80 underline transition-colors"
+              className="text-sm text-white/60 hover:text-white/85 underline transition-colors"
             >
               Clear all filters
             </button>
@@ -874,7 +737,7 @@ export default function Collection() {
 
         {/* Footer stats */}
         <div className="mt-8 pt-6 border-t border-white/5 text-center">
-          <p className="text-xs text-white/20">
+          <p className="text-xs text-white/55">
             {stats.total} cards across {SINS.length} factions | {stats.priorityCount} priority cards |{" "}
             {stats.tierCounts.common} common, {stats.tierCounts.rare} rare, {stats.tierCounts.epic} epic
           </p>
@@ -898,7 +761,7 @@ export default function Collection() {
                 </h3>
                 <button
                   onClick={exitCompareMode}
-                  className="text-xs text-white/40 hover:text-white/70 transition-colors px-2 py-1 rounded border border-white/10 hover:border-white/20"
+                  className="text-xs text-white/60 hover:text-white/85 transition-colors px-2 py-1 rounded border border-white/10 hover:border-white/20"
                 >
                   Close
                 </button>
@@ -908,7 +771,6 @@ export default function Collection() {
               <div className={`grid gap-3 ${compareCards.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'} max-h-[60vh] sm:max-h-none overflow-y-auto sm:overflow-visible`}>
                 {compareCards.map((card) => {
                   const sinColor = SIN_COLORS[card.sin];
-                  const tm = getCardTargetMode(card);
                   const artUrl = CARD_ART_URLS[card.id];
                   return (
                     <div
@@ -932,77 +794,34 @@ export default function Collection() {
                             {card.name}
                           </p>
                           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase" style={{ background: sinColor, color: '#000' }}>
+                            <span className="text-[12px] px-1.5 py-0.5 rounded font-bold uppercase" style={{ background: sinColor, color: '#000' }}>
                               {card.sin}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase" style={{ background: `${TIER_COLORS[card.tier]}30`, color: TIER_COLORS[card.tier] }}>
+                            <span className="text-[12px] px-1.5 py-0.5 rounded font-semibold uppercase" style={{ background: `${TIER_COLORS[card.tier]}30`, color: TIER_COLORS[card.tier] }}>
                               {card.tier}
                             </span>
-                            {tm && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase" style={{ color: tm.color, background: tm.bgColor }}>
-                                {tm.shortLabel}
-                              </span>
-                            )}
+                            <span className="text-[13px] font-bold text-foreground/75">Costs {card.cost}</span>
                           </div>
                         </div>
                         <button
                           onClick={() => toggleCompare(card.id)}
-                          className="shrink-0 w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/30 hover:text-red-400 hover:border-red-400/30 transition-colors"
+                          className="shrink-0 w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-red-400 hover:border-red-400/30 transition-colors"
                         >
                           <Icon name="close" className="w-3 h-3" />
                         </button>
                       </div>
 
-                      {/* Stats grid */}
-                      <div className="grid grid-cols-3 gap-px bg-white/5">
-                        <div className="bg-black/80 p-2 text-center">
-                          <p className="text-[9px] text-white/30 uppercase">Cost</p>
-                          <p className="text-sm font-bold" style={{ color: sinColor }}>{card.cost}</p>
-                        </div>
-                        <div className="bg-black/80 p-2 text-center">
-                          <p className="text-[9px] text-white/30 uppercase">Pattern</p>
-                          <p className="text-[11px] font-semibold" style={{ color: PATTERN_COLORS[card.compoundPattern] }}>
-                            {PATTERN_LABELS[card.compoundPattern]}
-                          </p>
-                        </div>
-                        <div className="bg-black/80 p-2 text-center">
-                          <p className="text-[9px] text-white/30 uppercase">Effects</p>
-                          <p className="text-sm font-bold text-white/70">{card.effects.length}</p>
-                        </div>
-                      </div>
-
-                      {/* Effects list */}
-                      <div className="p-2 space-y-1">
-                        {card.effects.map((eff, i) => {
-                          const totalDmg = Array.from({ length: eff.duration }, (_, t) =>
-                            getCompoundTickValue(eff.baseValue, card.compoundPattern, t)
-                          ).reduce((a, b) => a + b, 0);
-                          return (
-                            <div key={i} className="flex items-center justify-between text-[10px] px-2 py-1.5 rounded bg-white/[0.03]">
-                              <div className="flex items-center gap-1.5">
-                                <EffectGlyph type={eff.type} sin={card.sin} className="w-3.5 h-3.5" />
-                                <span className="text-white/60 font-medium">{EFFECT_LABELS[eff.type] || eff.type}</span>
-                              </div>
-                              <div className="flex items-center gap-2 text-white/40">
-                                <span>B:{eff.baseValue}</span>
-                                <span>{eff.duration}t</span>
-                                <span className="font-bold text-white/60">={totalDmg}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Total output */}
-                      <div className="px-3 py-2 border-t border-white/5 flex items-center justify-between">
-                        <span className="text-[9px] text-white/30 uppercase">Total Output</span>
-                        <span className="text-sm font-bold" style={{ color: sinColor }}>
-                          {card.effects.reduce((sum, eff) => {
-                            return sum + Array.from({ length: eff.duration }, (_, t) =>
-                              getCompoundTickValue(eff.baseValue, card.compoundPattern, t)
-                            ).reduce((a, b) => a + b, 0);
-                          }, 0)}
-                        </span>
+                      {/* What it does, in the words and bars of the game */}
+                      <div className="px-3 pb-3">
+                        {orderedEffects(card).map((eff, i) => (
+                          <div key={i} className={i ? "mt-2" : ""}>
+                            <EffectRune sin={card.sin} size={i === 0 ? "md" : "sm"} icon={eff.type}>{effectRune(eff, card.compoundPattern)}</EffectRune>
+                            {i === 0 && !eff.type.endsWith("_block") && (
+                              <CompoundBars className="my-1" values={effectTicks(eff, card.compoundPattern)} tone={EFFECT_META[eff.type].tone} sin={card.sin} size="md" height={40} fit={240} colWidth={34} barWidth={26} />
+                            )}
+                            <p className="text-[14px] leading-snug text-foreground/75">{effectSentence(eff, card.compoundPattern)}</p>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   );
@@ -1010,7 +829,7 @@ export default function Collection() {
               </div>
 
               {compareCards.length < MAX_COMPARE && (
-                <p className="text-[10px] text-white/20 text-center mt-2">
+                <p className="text-[12px] text-white/55 text-center mt-2">
                   Select {MAX_COMPARE - compareCards.length} more card{MAX_COMPARE - compareCards.length > 1 ? 's' : ''} to compare
                 </p>
               )}
@@ -1039,7 +858,7 @@ export default function Collection() {
               </div>
               <button
                 onClick={exitCompareMode}
-                className="text-xs text-white/40 hover:text-white/70 px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/20 transition-all"
+                className="text-xs text-white/60 hover:text-white/85 px-3 py-1.5 min-h-10 rounded-lg border border-white/10 hover:border-white/20 transition-all"
               >
                 Cancel
               </button>

@@ -40,7 +40,7 @@ export default function AuthCallback() {
         <div className="relative w-16 h-16">
           <div className="absolute inset-0 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
           <div className="absolute inset-2 border border-amber-500/20 border-b-amber-500/60 rounded-full animate-spin" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
-          <svg className="absolute inset-0 w-full h-full p-4 text-amber-400/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <svg className="absolute inset-0 w-full h-full p-4 text-amber-400/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M12 2L14 8L20 10L14 12L12 18L10 12L4 10L10 8Z" />
           </svg>
         </div>
@@ -52,7 +52,7 @@ export default function AuthCallback() {
           >
             Completing the Ritual...
           </p>
-          <p className="text-white/30 text-xs mt-2" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-white/60 text-xs mt-2" style={{ fontFamily: "var(--font-body)" }}>
             Verifying your identity with the cathedral
           </p>
         </div>

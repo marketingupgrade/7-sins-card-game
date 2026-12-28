@@ -6,6 +6,7 @@
  * Wikipedia-style internal linking between posts for maximum SEO value.
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -148,6 +149,7 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-amber-100">
+      <BackLink />
       {/* Hero Header */}
       <header className="relative py-16 px-4 text-center border-b border-amber-900/20">
         <div className="absolute inset-0 bg-gradient-to-b from-amber-900/5 to-transparent" />
@@ -155,10 +157,10 @@ export default function Blog() {
           <h1 className="font-[Cinzel] text-4xl md:text-5xl text-amber-200 tracking-wider mb-4">
             THE CATHEDRAL CHRONICLES
           </h1>
-          <p className="text-amber-200/50 text-lg font-[Cinzel] tracking-widest uppercase">
+          <p className="text-amber-200/75 text-lg font-[Cinzel] tracking-widest uppercase">
             Guides, Strategy, Lore & More
           </p>
-          <p className="text-amber-200/30 text-base mt-2 max-w-2xl mx-auto">
+          <p className="text-amber-200/75 text-base mt-2 max-w-2xl mx-auto">
             {data?.total ? `${data.total} articles` : ""} exploring the world of 7 Deadly Sins and competitive card gaming
           </p>
         </div>
@@ -168,7 +170,7 @@ export default function Blog() {
         {/* Search & Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-500/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-500/75" />
             <Input
               placeholder="Search articles..."
               value={searchQuery}
@@ -185,7 +187,7 @@ export default function Blog() {
             className={`px-4 py-2 rounded-full text-sm font-[Cinzel] tracking-wider transition-all ${
               !category
                 ? "bg-amber-700/40 text-amber-200 border border-amber-600/50"
-                : "bg-amber-950/20 text-amber-200/50 border border-amber-900/20 hover:border-amber-700/40 hover:text-amber-200/70"
+                : "bg-amber-950/20 text-amber-200/75 border border-amber-900/20 hover:border-amber-700/40 hover:text-amber-200/90"
             }`}
           >
             ALL
@@ -197,7 +199,7 @@ export default function Blog() {
               className={`px-4 py-2 rounded-full text-sm font-[Cinzel] tracking-wider transition-all ${
                 category === cat.category
                   ? "bg-amber-700/40 text-amber-200 border border-amber-600/50"
-                  : "bg-amber-950/20 text-amber-200/50 border border-amber-900/20 hover:border-amber-700/40 hover:text-amber-200/70"
+                  : "bg-amber-950/20 text-amber-200/75 border border-amber-900/20 hover:border-amber-700/40 hover:text-amber-200/90"
               }`}
             >
               {CATEGORY_LABELS[cat.category] || cat.category} ({cat.count})
@@ -219,9 +221,9 @@ export default function Blog() {
           </div>
         ) : data?.posts.length === 0 ? (
           <div className="text-center py-20">
-            <BookOpen className="w-12 h-12 text-amber-500/30 mx-auto mb-4" />
-            <p className="text-amber-200/50 text-lg">No articles found</p>
-            <p className="text-amber-200/30 text-sm mt-2">Try a different search or category</p>
+            <BookOpen className="w-12 h-12 text-amber-500/75 mx-auto mb-4" />
+            <p className="text-amber-200/75 text-lg">No articles found</p>
+            <p className="text-amber-200/75 text-sm mt-2">Try a different search or category</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -244,28 +246,28 @@ export default function Blog() {
                 )}
                 <div className="p-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-[11px] font-[Cinzel] tracking-wider text-amber-500/60 uppercase bg-amber-900/20 px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-[Cinzel] tracking-wider text-amber-500/75 uppercase bg-amber-900/20 px-2 py-0.5 rounded">
                     {CATEGORY_LABELS[post.category] || post.category}
                   </span>
-                  <span className="text-[11px] text-amber-200/30">
+                  <span className="text-[11px] text-amber-200/75">
                     {post.readingTime} min read
                   </span>
                 </div>
                 <h2 className="text-lg font-[Cinzel] text-amber-200 group-hover:text-amber-100 transition-colors mb-2 line-clamp-2">
                   {post.title}
                 </h2>
-                <p className="text-sm text-amber-200/40 line-clamp-3">
+                <p className="text-sm text-amber-200/75 line-clamp-3">
                   {post.metaDescription}
                 </p>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-[11px] text-amber-200/25">
+                  <span className="text-[11px] text-amber-200/75">
                     {new Date(post.publishedAt).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "short",
                       day: "numeric",
                     })}
                   </span>
-                  <span className="text-xs text-amber-500/50 group-hover:text-amber-400/70 transition-colors font-[Cinzel] tracking-wider">
+                  <span className="text-xs text-amber-500/75 group-hover:text-amber-400/90 transition-colors font-[Cinzel] tracking-wider">
                     READ MORE →
                   </span>
                 </div>
@@ -283,7 +285,7 @@ export default function Blog() {
               size="sm"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
-              className="border-amber-900/30 text-amber-200/60 hover:text-amber-200 hover:border-amber-700/50"
+              className="border-amber-900/30 text-amber-200/75 hover:text-amber-200 hover:border-amber-700/50"
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               Previous
@@ -307,7 +309,7 @@ export default function Blog() {
                     className={`w-8 h-8 rounded text-sm ${
                       pageNum === page
                         ? "bg-amber-700/40 text-amber-200 border border-amber-600/50"
-                        : "text-amber-200/40 hover:text-amber-200/70"
+                        : "text-amber-200/75 hover:text-amber-200/90"
                     }`}
                   >
                     {pageNum}
@@ -320,7 +322,7 @@ export default function Blog() {
               size="sm"
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
-              className="border-amber-900/30 text-amber-200/60 hover:text-amber-200 hover:border-amber-700/50"
+              className="border-amber-900/30 text-amber-200/75 hover:text-amber-200 hover:border-amber-700/50"
             >
               Next
               <ChevronRight className="w-4 h-4 ml-1" />
@@ -331,7 +333,7 @@ export default function Blog() {
 
       {/* Footer CTA */}
       <div className="border-t border-amber-900/20 py-12 text-center">
-        <p className="text-amber-200/30 text-sm font-[Cinzel] tracking-wider mb-4">
+        <p className="text-amber-200/75 text-sm font-[Cinzel] tracking-wider mb-4">
           READY TO PLAY?
         </p>
         <Link

@@ -67,7 +67,7 @@ export default function NotFound() {
         </h2>
 
         <p
-          className="text-sm text-muted-foreground/60 mb-2 leading-relaxed"
+          className="text-sm text-foreground/75 mb-2 leading-relaxed"
           style={{ fontFamily: "var(--font-body)" }}
         >
           You wandered somewhere that doesn't exist.

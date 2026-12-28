@@ -46,7 +46,7 @@ class ErrorBoundary extends Component<Props, State> {
             </h2>
 
             <p
-              className="text-sm text-muted-foreground/60 mb-4"
+              className="text-sm text-muted-foreground/90 mb-4"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
             >
               The game crashed. Even the code has its limits. Unlike your poor decisions.
@@ -64,7 +64,7 @@ class ErrorBoundary extends Component<Props, State> {
             </p>
 
             <div className="p-4 w-full rounded-xl bg-background/60 border border-border/30 overflow-auto mb-6 text-left">
-              <pre className="text-xs text-muted-foreground/60 whitespace-break-spaces" style={{ fontFamily: "monospace" }}>
+              <pre className="text-xs text-muted-foreground/90 whitespace-break-spaces" style={{ fontFamily: "monospace" }}>
                 {this.state.error?.stack}
               </pre>
             </div>

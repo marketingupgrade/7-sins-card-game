@@ -9,6 +9,7 @@
  * - Consistent dark gothic cathedral branding
  */
 
+import BackLink from "@/components/BackLink";
 import { type ReactNode, memo, useCallback, lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -20,7 +21,6 @@ import { BALANCE_DATE, BALANCE_GAMES, BALANCE_SIZES, BALANCE_TABLES } from "@sha
 import { startingHp } from "@shared/scales";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import Icon from "@/components/Icon";
 
 /* Lazy-load the discussion thread to keep initial bundle lean */
 const DiscussionThread = lazy(() => import("@/components/DiscussionThread"));
@@ -33,7 +33,7 @@ const FACTION_COLORS: Record<string, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_ORDER: SinType[] = ["wrath", "sloth", "greed", "envy", "pride", "lust", "gluttony"];
@@ -63,7 +63,7 @@ const Section = memo(function Section({
     >
       <div className="flex items-center gap-3 mb-6">
         <span
-          className="text-amber-500/40 text-sm tracking-widest"
+          className="text-amber-500/75 text-sm tracking-widest"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           {number}
@@ -128,7 +128,7 @@ function DataTable({
             {headers.map((h, i) => (
               <th
                 key={i}
-                className="px-4 py-3 text-left text-amber-200/60 font-semibold tracking-wider text-xs uppercase"
+                className="px-4 py-3 text-left text-amber-200/75 font-semibold tracking-wider text-xs uppercase"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 {h}
@@ -146,7 +146,7 @@ function DataTable({
                 <td
                   key={ci}
                   className={`px-4 py-2.5 ${
-                    ci === highlightCol ? "text-amber-200/80 font-semibold" : "text-white/50"
+                    ci === highlightCol ? "text-amber-200/80 font-semibold" : "text-white/60"
                   }`}
                 >
                   {cell}
@@ -175,7 +175,7 @@ function StatCard({ value, label, accent }: { value: string; label: string; acce
       >
         {value}
       </div>
-      <div className="text-xs text-white/30 mt-1 tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+      <div className="text-xs text-white/60 mt-1 tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)" }}>
         {label}
       </div>
     </div>
@@ -227,7 +227,7 @@ function TableOfContents() {
         }}
       >
         <p
-          className="text-[8px] tracking-[0.4em] text-amber-200/25 uppercase mb-3 px-2"
+          className="text-[12px] tracking-[0.22em] text-amber-200/75 uppercase mb-3 px-2"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           Contents
@@ -237,7 +237,7 @@ function TableOfContents() {
             <li key={item.id}>
               <button
                 onClick={() => scrollTo(item.id)}
-                className="w-full text-left px-2 py-1 text-[11px] text-white/30 hover:text-amber-200/70 rounded transition-colors duration-200 tracking-wide"
+                className="w-full text-left px-2 py-1 text-[11px] text-white/60 hover:text-amber-200/90 rounded transition-colors duration-200 tracking-wide"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 {item.label}
@@ -263,6 +263,7 @@ export default function BalanceAnalysis() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg-deep)] relative">
+      <BackLink />
       {/* Atmospheric background */}
       <EmberField count={12} />
       <div className="absolute inset-0 noise-overlay pointer-events-none" style={{ zIndex: 1 }} />
@@ -273,27 +274,17 @@ export default function BalanceAnalysis() {
       {/* ═══ HERO SECTION ═══ */}
       <header className="relative z-10 pt-20 pb-16 md:pt-28 md:pb-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          {/* Back link */}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-white/30 hover:text-amber-200/60 text-xs tracking-widest uppercase mb-8 transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
-            <Icon name="back" size={16} />
-            Back to Cathedral
-          </Link>
-
           {/* Ornament */}
           <div className="flex items-center justify-center gap-2 mb-6">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
-            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/30">
+            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/30" />
           </div>
 
           <p
-            className="text-[9px] md:text-[10px] tracking-[0.5em] text-amber-200/30 uppercase mb-4"
+            className="text-[12px] md:text-[12px] tracking-[0.22em] text-amber-200/75 uppercase mb-4"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Technical Deep-Dive
@@ -306,7 +297,7 @@ export default function BalanceAnalysis() {
             Balance Analysis
           </h1>
 
-          <p className="text-white/40 text-base md:text-lg max-w-2xl mx-auto leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-white/60 text-base md:text-lg max-w-2xl mx-auto leading-relaxed italic" style={{ fontFamily: "var(--font-body)" }}>
             Whoever you play and whoever you meet, every sin at the table should win equally often. We are not there yet for every way to play. This is how close it is, and what is still uneven.
           </p>
 
@@ -396,7 +387,7 @@ export default function BalanceAnalysis() {
                   <span className="text-sm text-white/60" style={{ fontFamily: "var(--font-heading)" }}>{name}</span>
                 </div>
                 <p className="text-base text-white/85 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>{now}.</p>
-                <p className="text-sm text-white/50 mt-1" style={{ fontFamily: "var(--font-body)" }}>Before: {before.charAt(0).toLowerCase() + before.slice(1)}.</p>
+                <p className="text-sm text-white/60 mt-1" style={{ fontFamily: "var(--font-body)" }}>Before: {before.charAt(0).toLowerCase() + before.slice(1)}.</p>
               </li>
             ))}
           </ul>
@@ -484,13 +475,13 @@ export default function BalanceAnalysis() {
         <div className="mt-20 pt-8 border-t border-white/5">
           <div className="flex items-center justify-center gap-2 mb-4">
             <div className="h-px w-16 bg-gradient-to-r from-transparent to-amber-500/20" />
-            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/20">
+            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/20" />
           </div>
           <div className="text-center">
-            <p className="text-xs text-white/40 tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+            <p className="text-xs text-white/60 tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
               7 Deadly Sins Card Game. Balance Analysis, {BALANCE_DATE}
             </p>
           </div>

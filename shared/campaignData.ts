@@ -918,7 +918,7 @@ const DIFFICULTY_ACCENTS: Record<number, string> = {
   2: "#fbbf24", // amber — easy-medium
   3: "#fb923c", // orange — medium
   4: "#f87171", // red — hard
-  5: "#dc2626", // deep red — hardest
+  5: "#fb5b5b", // bright red — hardest
 };
 
 export function getMissionDifficulty(mission: CampaignMission): MissionDifficulty {

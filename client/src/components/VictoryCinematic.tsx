@@ -30,7 +30,7 @@ const SIN_HEX: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 type CinematicStep = "blackout" | "flood" | "title" | "winner" | "fade" | "done";
@@ -151,7 +151,7 @@ export default function VictoryCinematic({ show, isWinner, winnerName, winnerSin
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <p className="text-white/50 text-sm tracking-[0.4em] uppercase mb-2"
+            <p className="text-white/60 text-sm tracking-[0.4em] uppercase mb-2"
                style={{ fontFamily: "var(--font-heading)" }}>
               {isWinner ? "You are" : "Winner"}
             </p>

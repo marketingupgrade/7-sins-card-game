@@ -6,9 +6,10 @@
  */
 
 import { useEffect, useRef } from "react";
+import { MAX_ROUNDS } from "@shared/gameTypes";
 
 interface DynamicMusicProps {
-  /** Current round (1-10) */
+  /** Current rite (1 to MAX_ROUNDS) */
   round: number;
   /** Whether music is enabled */
   enabled: boolean;
@@ -26,7 +27,7 @@ export default function DynamicMusic({ round, enabled, volume = 0.15 }: DynamicM
       // Stop everything
       oscsRef.current.forEach(o => { try { o.stop(); } catch {} });
       oscsRef.current = [];
-      ctxRef.current?.close();
+      ctxRef.current?.close().catch(() => {});
       ctxRef.current = null;
       return;
     }
@@ -54,7 +55,7 @@ export default function DynamicMusic({ round, enabled, volume = 0.15 }: DynamicM
     oscsRef.current = [];
 
     // Intensity based on round (0 = calm, 1 = climactic)
-    const intensity = Math.min((round - 1) / 9, 1);
+    const intensity = Math.min((round - 1) / (MAX_ROUNDS - 1), 1);
 
     // Base drone frequency shifts lower and more dissonant as intensity increases
     const baseFreq = 55 - intensity * 15; // A1 → lower
@@ -118,7 +119,8 @@ export default function DynamicMusic({ round, enabled, volume = 0.15 }: DynamicM
   useEffect(() => {
     return () => {
       oscsRef.current.forEach(o => { try { o.stop(); } catch {} });
-      ctxRef.current?.close();
+      ctxRef.current?.close().catch(() => {});
+      ctxRef.current = null;
     };
   }, []);
 

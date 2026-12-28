@@ -72,7 +72,7 @@ export default function FactionUnlockCelebration({ show, onDismiss }: FactionUnl
                 GREED & ENVY
               </h2>
               <p
-                className="text-sm text-muted-foreground/80 mb-6"
+                className="text-sm text-muted-foreground/90 mb-6"
                 style={{ fontFamily: "var(--font-body)" }}
               >
                 Your corruption deepens. Two new factions await.
@@ -106,7 +106,7 @@ export default function FactionUnlockCelebration({ show, onDismiss }: FactionUnl
                 >
                   GREED
                 </p>
-                <p className="text-[9px] text-muted-foreground/70" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-[9px] text-muted-foreground/90" style={{ fontFamily: "var(--font-body)" }}>
                   Steal. Hoard. Profit.
                 </p>
               </motion.div>
@@ -136,7 +136,7 @@ export default function FactionUnlockCelebration({ show, onDismiss }: FactionUnl
                 >
                   ENVY
                 </p>
-                <p className="text-[9px] text-muted-foreground/70" style={{ fontFamily: "var(--font-body)" }}>
+                <p className="text-[9px] text-muted-foreground/90" style={{ fontFamily: "var(--font-body)" }}>
                   Copy. Covet. Conquer.
                 </p>
               </motion.div>

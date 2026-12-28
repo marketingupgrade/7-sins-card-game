@@ -6,10 +6,10 @@
  * Each answer is written in a conversational, featured-snippet-friendly style.
  */
 
+import BackLink from "@/components/BackLink";
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { ChevronLeft } from "@/components/icons";
 import PageTransition from "@/components/PageTransition";
 
 interface FAQItem {
@@ -146,18 +146,15 @@ export default function FAQ() {
   return (
     <PageTransition>
       <div className="min-h-screen bg-[var(--color-page-bg)] text-amber-100">
+        <BackLink />
         {/* Header */}
         <header className="relative py-16 px-4 text-center border-b border-amber-900/20">
           <div className="absolute inset-0 bg-gradient-to-b from-amber-900/5 to-transparent" />
           <div className="relative z-10 max-w-4xl mx-auto">
-            <Link href="/" className="inline-flex items-center gap-2 text-amber-200/50 hover:text-amber-200 transition-colors mb-6 text-sm">
-              <ChevronLeft className="w-4 h-4" />
-              Back to Cathedral
-            </Link>
             <h1 className="font-[Cinzel] text-4xl md:text-5xl text-amber-200 tracking-wider mb-4">
               FREQUENTLY ASKED QUESTIONS
             </h1>
-            <p className="text-amber-200/50 text-lg font-[Cinzel] tracking-widest uppercase">
+            <p className="text-amber-200/75 text-lg font-[Cinzel] tracking-widest uppercase">
               Everything You Need to Know
             </p>
           </div>
@@ -181,7 +178,7 @@ export default function FAQ() {
                     >
                       <summary className="flex items-center justify-between cursor-pointer px-6 py-4 text-amber-100 font-medium text-lg select-none">
                         <span className="pr-4">{faq.question}</span>
-                        <span className="text-amber-500/50 group-open:rotate-180 transition-transform duration-200 shrink-0">
+                        <span className="text-amber-500/75 group-open:rotate-180 transition-transform duration-200 shrink-0">
                           &#9660;
                         </span>
                       </summary>
@@ -197,7 +194,7 @@ export default function FAQ() {
 
           {/* CTA */}
           <div className="text-center mt-16 py-12 border-t border-amber-900/20">
-            <p className="text-amber-200/50 mb-4 font-[Cinzel] tracking-wider">Still have questions?</p>
+            <p className="text-amber-200/75 mb-4 font-[Cinzel] tracking-wider">Still have questions?</p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/how-to-play"
@@ -222,7 +219,7 @@ export default function FAQ() {
         </main>
 
         {/* Footer */}
-        <footer className="text-center py-8 border-t border-amber-900/20 text-amber-200/30 text-sm">
+        <footer className="text-center py-8 border-t border-amber-900/20 text-amber-200/75 text-sm">
           &copy; {new Date().getFullYear()} 7 Deadly Sins Card Game
         </footer>
       </div>

@@ -74,11 +74,15 @@ function CardArt({ story, size }: { story: PlayStory; size: "sm" | "lg" }) {
   const art = (failed ? undefined : CARD_ART_URLS[story.card.id]) ?? FACTION_PORTRAITS[story.card.sin];
   return (
     <div
-      className={`relative shrink-0 rounded-lg overflow-hidden ${size === "lg" ? "w-[120px] h-[160px]" : "w-[84px] h-[112px]"}`}
-      style={{ border: `2px solid ${sinVar}`, background: "oklch(0.10 0.015 40)" }}
+      className={`relative shrink-0 rounded-lg overflow-hidden ${size === "lg" ? "w-[120px] h-[160px]" : "w-[84px] h-[112px] [@media(min-height:740px)]:w-[136px] [@media(min-height:740px)]:h-[181px]"}`}
+      style={{ border: `2px solid ${sinVar}`, background: "oklch(0.10 0.015 40)", boxShadow: `0 0 26px color-mix(in oklch, ${sinVar} 38%, transparent)` }}
     >
       {art ? (
-        <img src={art} alt="" className="absolute inset-0 w-full h-full object-cover" onError={() => setFailed(true)} />
+        <>
+          {/* The sin's face holds the frame until the painting is in. */}
+          <img src={FACTION_PORTRAITS[story.card.sin]} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ filter: "blur(3px) brightness(0.5)" }} />
+          <img src={art} alt="" className="absolute inset-0 w-full h-full object-cover" onError={() => setFailed(true)} />
+        </>
       ) : (
         <div
           className="absolute inset-0"
@@ -128,6 +132,13 @@ const RiteStage = memo(function RiteStage({
   const stories = frozen.current.stories;
   const hubris = frozen.current.hubris;
   const perCard = cardMs(stories.length);
+  // The paintings are fetched before their turn.
+  useEffect(() => {
+    for (const { story } of frozen.current?.stories ?? []) {
+      const url = CARD_ART_URLS[story.card.id];
+      if (url) new Image().src = url;
+    }
+  }, [key]);
 
   const [index, setIndex] = useState(0);
   const [landed, setLanded] = useState(false);
@@ -166,7 +177,7 @@ const RiteStage = memo(function RiteStage({
       const { play, story } = list[i];
       setIndex(i);
       setLanded(false);
-      cb.current.onSpotlight?.(story);
+      cb.current.onSpotlight?.(frozen.current?.hubris.has(play.playerId) ? { ...story, amplified: true } : story);
       try { soundEngine.play("card_play"); } catch {}
       timers.current.push(
         setTimeout(() => {
@@ -217,10 +228,10 @@ const RiteStage = memo(function RiteStage({
             <span className={HEADING} style={{ fontFamily: "var(--font-heading)", color: "oklch(0.82 0.12 85)" }}>
               {settling ? (
                 <motion.span animate={{ opacity: [0.55, 1, 0.55] }} transition={{ duration: 1.2, repeat: Infinity }} data-rite-settling>
-                  Compounding<span className="text-foreground/45"> · curses and debts land</span>
+                  Compounding<span className="text-foreground/60"> · curses and debts land</span>
                 </motion.span>
               ) : (
-                <>Reveal{stories.length > 0 && <span className="text-foreground/45"> · {Math.min(index + 1, stories.length)} of {stories.length}</span>}</>
+                <>Reveal{stories.length > 0 && <span className="text-foreground/60"> · {Math.min(index + 1, stories.length)} of {stories.length}</span>}</>
               )}
             </span>
             <button
@@ -234,7 +245,8 @@ const RiteStage = memo(function RiteStage({
           </div>
 
           <div className="flex-1 min-h-0 flex items-center justify-center">
-            <AnimatePresence mode="wait">
+            {/* The next card comes in while the last one leaves: the stage is never empty. */}
+            <AnimatePresence mode="popLayout">
               {current ? (
                 <motion.div
                   key={index}
@@ -264,11 +276,11 @@ const RiteStage = memo(function RiteStage({
                         {current.play.skipQueue && <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider text-amber-300">first</span>}
                       </span>
                     </div>
-                    <h3 className="text-xl board:text-2xl font-black leading-tight truncate text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
+                    <h3 className="text-xl board:text-2xl font-black leading-tight line-clamp-2 text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                       {current.story.card.name}
                     </h3>
                     <p className="text-sm mt-0.5">
-                      <span className="text-foreground/55">on </span>
+                      <span className="text-foreground/60">on </span>
                       <b style={{ color: current.story.hitsViewer && current.story.caster?.id !== viewerId ? "oklch(0.72 0.2 25)" : "oklch(0.9 0.02 80)" }}>
                         {current.story.targetLabel}
                       </b>
@@ -276,15 +288,25 @@ const RiteStage = memo(function RiteStage({
                     <div className="mt-1 flex flex-wrap items-center gap-x-3" data-reveal-runes>
                       {orderedEffects(current.story.card).slice(0, 3).map((e, i) => (
                         <EffectRune key={i} sin={current.story.card.sin} size={i === 0 ? "lg" : "sm"} live={i === 0 && landed}>
-                          {effectRune(i === 0 && hubris.has(current.play.playerId) ? { ...e, baseValue: withHubris(e.baseValue, e.type) } : e, current.story.card.compoundPattern)}
+                          {effectRune(hubris.has(current.play.playerId) ? { ...e, baseValue: withHubris(e.baseValue, e.type) } : e, current.story.card.compoundPattern)}
                         </EffectRune>
                       ))}
+                      {hubris.has(current.play.playerId) && (
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap"
+                          style={{ fontFamily: "var(--font-heading)", color: "oklch(0.92 0.02 90)", border: "1px solid oklch(0.92 0.02 90 / 0.45)", background: "oklch(0.92 0.02 90 / 0.08)" }}
+                          title="Pride sealed the costliest card of the rite"
+                          data-hubris
+                        >
+                          Hubris ×{PRIDE_HUBRIS_MULT}
+                        </span>
+                      )}
                     </div>
                     <RevealBars story={current.story} round={round} landed={landed} amplified={hubris.has(current.play.playerId)} />
                   </div>
                 </motion.div>
               ) : (
-                <p key="none" className="text-sm text-foreground/55">No one played a card this rite.</p>
+                <p key="none" className="text-sm text-foreground/60">No one played a card this rite.</p>
               )}
             </AnimatePresence>
           </div>
@@ -302,7 +324,7 @@ const RiteStage = memo(function RiteStage({
       ) : (
         <>
           <span className={`${HEADING} shrink-0`} style={{ fontFamily: "var(--font-heading)", color: "oklch(0.82 0.12 85)" }}>
-            Compound<span className="text-foreground/45"> · what rite {round} cost</span>
+            Compound<span className="text-foreground/60"> · what rite {round} cost</span>
           </span>
           {/* What it cost never gives way: notes and tip take the room that is left. */}
           <div className={`shrink-0 flex flex-col gap-0.5 w-full max-w-[520px] mx-auto py-1.5 ${lines.length || tip ? "" : "my-auto"}`}>
@@ -319,7 +341,7 @@ const RiteStage = memo(function RiteStage({
                 <span className="flex-1 min-w-0 truncate text-sm font-bold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                   {row.id === viewerId ? "You" : row.username}
                 </span>
-                <span className="text-xs tabular-nums text-foreground/50">
+                <span className="text-xs tabular-nums text-foreground/60">
                   {row.before} → {row.after}
                 </span>
                 <span
@@ -386,18 +408,8 @@ function RevealBars({ story, round, landed, amplified }: { story: PlayStory; rou
   const meta = EFFECT_META[lead.type];
   const labels = ticks.map((_, i) => (i === 0 ? "now" : i === 1 ? "end" : `r${round + i - 1}`));
   return (
-    <div className="mt-2 flex items-end gap-3">
-      <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} live={landed} size="md" height={36} colWidth={36} barWidth={28} lit={landed ? 2 : 0} />
-      {amplified && (
-        <span
-          className="mb-[15px] px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.1em] whitespace-nowrap"
-          style={{ fontFamily: "var(--font-heading)", color: "oklch(0.92 0.02 90)", border: "1px solid oklch(0.92 0.02 90 / 0.45)", background: "oklch(0.92 0.02 90 / 0.08)" }}
-          title="Pride sealed the costliest card of the rite"
-          data-hubris
-        >
-          Hubris ×{PRIDE_HUBRIS_MULT}
-        </span>
-      )}
+    <div className="mt-2">
+      <CompoundBars values={ticks} labels={labels} tone={meta.tone} sin={story.card.sin} live={landed} size="md" height={36} colWidth={36} barWidth={28} fit={208} lit={landed ? 2 : 0} />
     </div>
   );
 }

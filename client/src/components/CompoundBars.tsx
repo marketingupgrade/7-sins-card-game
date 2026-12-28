@@ -187,7 +187,7 @@ const CompoundBars = memo(function CompoundBars({
                   fontSize: sz.label,
                   marginTop: 3,
                   letterSpacing: "0.08em",
-                  color: i === 0 ? "oklch(0.8 0.1 80 / 0.8)" : "oklch(0.7 0 0 / 0.4)",
+                  color: i === 0 ? "oklch(0.84 0.1 80 / 0.95)" : "oklch(0.82 0.01 80 / 0.66)",
                 }}
               >
                 {labels[i]}

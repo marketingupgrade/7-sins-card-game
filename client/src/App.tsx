@@ -64,7 +64,7 @@ function PageLoader() {
     <div className="flex items-center justify-center min-h-screen bg-background">
       <div className="flex flex-col items-center gap-4">
         <div className="w-10 h-10 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin" />
-        <p className="text-amber-200/60 text-sm font-[Cinzel] tracking-wider">
+        <p className="text-amber-200/75 text-sm font-[Cinzel] tracking-wider">
           ENTERING THE CATHEDRAL...
         </p>
       </div>

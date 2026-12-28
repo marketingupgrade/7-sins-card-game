@@ -11,9 +11,9 @@
  *
  * Route: /profile
  */
+import BackLink from "@/components/BackLink";
 import { motion } from "framer-motion";
 import { useMemo } from "react";
-import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import type { SinType } from "@shared/gameTypes";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -28,7 +28,7 @@ const SIN_HEX: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_LABEL: Record<SinType, string> = {
@@ -50,7 +50,7 @@ interface RankTier {
 
 const RANK_TIERS: RankTier[] = [
   { name: "Novice Sinner",       minWins: 0,  color: "#888888", description: "Your corruption has just begun." },
-  { name: "Corruption Initiate", minWins: 5,  color: "#b45309", description: "The darkness knows your name." },
+  { name: "Corruption Initiate", minWins: 5,  color: "#cf6f24", description: "The darkness knows your name." },
   { name: "Cardinal Sin",        minWins: 15, color: "#7c3aed", description: "You have mastered the art of transgression." },
   { name: "Archdevil",           minWins: 30, color: "#e8b80e", description: "Lesser sinners tremble at your approach." },
   { name: "The Mortal Sin",      minWins: 50, color: "#e8200e", description: "You are the sin incarnate. Eternal. Devastating." },
@@ -103,10 +103,10 @@ function WinRing({ sin, games, wins }: { sin: SinType; games: number; wins: numb
           {games > 0 ? `${Math.round(winRate * 100)}%` : "—"}
         </span>
       </div>
-      <span className="text-[9px] font-bold tracking-widest uppercase" style={{ color: hex, fontFamily: "var(--font-heading)" }}>
+      <span className="text-[12px] font-bold tracking-widest uppercase" style={{ color: hex, fontFamily: "var(--font-heading)" }}>
         {SIN_LABEL[sin]}
       </span>
-      <span className="text-[9px] text-white/40">
+      <span className="text-[12px] text-white/60">
         {wins}W / {games}G
       </span>
     </div>
@@ -152,7 +152,6 @@ export default function Profile() {
     noindex: true,
   });
 
-  const [, setLocation] = useLocation();
   const { user } = useAuth();
   const stats = useMemo(() => loadStats(), []);
   const rank = getRank(stats.totalWins);
@@ -175,13 +174,7 @@ export default function Profile() {
       {/* Header */}
       <div className="border-b border-white/5 bg-black/30">
         <div className="container max-w-4xl py-4 flex items-center justify-between">
-          <button
-            onClick={() => setLocation("/")}
-            className="text-sm text-white/50 hover:text-white/80 transition-colors"
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
-            ← Back
-          </button>
+          <BackLink inline />
           <h1
             className="text-lg font-black tracking-widest uppercase"
             style={{ fontFamily: "var(--font-heading)", color: rank.color }}
@@ -209,13 +202,13 @@ export default function Profile() {
               {stats.totalWins}
             </div>
             <div>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest mb-1">Current Rank</p>
+              <p className="text-[12px] text-white/60 uppercase tracking-widest mb-1">Current Rank</p>
               <h2 className="text-2xl font-black tracking-wider" style={{ fontFamily: "var(--font-heading)", color: rank.color }}>
                 {rank.name}
               </h2>
-              <p className="text-sm text-white/50 italic mt-1">{rank.description}</p>
+              <p className="text-sm text-white/60 italic mt-1">{rank.description}</p>
               {user && (
-                <p className="text-xs text-white/30 mt-2">{user.name}</p>
+                <p className="text-xs text-white/60 mt-2">{user.name}</p>
               )}
             </div>
           </div>
@@ -223,7 +216,7 @@ export default function Profile() {
           {/* Progress to next rank */}
           {nextRank && (
             <div className="mt-6">
-              <div className="flex justify-between text-[10px] text-white/40 mb-1">
+              <div className="flex justify-between text-[12px] text-white/60 mb-1">
                 <span>{rank.name}</span>
                 <span>{nextRank.name} ({nextRank.minWins - stats.totalWins} wins to go)</span>
               </div>
@@ -254,7 +247,7 @@ export default function Profile() {
             { label: "Win Streak", value: stats.longestWinStreak, color: "#e8200e" },
           ].map((stat, i) => (
             <div key={i} className="rounded-xl border border-white/5 bg-white/[0.02] p-4 text-center">
-              <p className="text-[9px] text-white/40 uppercase tracking-widest mb-2">{stat.label}</p>
+              <p className="text-[12px] text-white/60 uppercase tracking-widest mb-2">{stat.label}</p>
               <p className="text-2xl font-black" style={{ fontFamily: "var(--font-heading)", color: stat.color }}>
                 {stat.value}
               </p>
@@ -269,7 +262,7 @@ export default function Profile() {
           transition={{ delay: 0.15 }}
           className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
         >
-          <h3 className="text-xs font-bold tracking-widest uppercase text-white/40 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-xs font-bold tracking-widest uppercase text-white/60 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
             Lifetime Combat
           </h3>
           <div className="grid grid-cols-3 gap-4 text-center">
@@ -277,30 +270,30 @@ export default function Profile() {
               <p className="text-xl font-black text-red-400" style={{ fontFamily: "var(--font-heading)" }}>
                 {stats.totalDamageDealt}
               </p>
-              <p className="text-[9px] text-white/40 uppercase tracking-wider mt-1">Damage Dealt</p>
+              <p className="text-[12px] text-white/60 uppercase tracking-wider mt-1">Damage Dealt</p>
             </div>
             <div>
               <p className="text-xl font-black text-green-400" style={{ fontFamily: "var(--font-heading)" }}>
                 {stats.totalHealingDone}
               </p>
-              <p className="text-[9px] text-white/40 uppercase tracking-wider mt-1">Healing Done</p>
+              <p className="text-[12px] text-white/60 uppercase tracking-wider mt-1">Healing Done</p>
             </div>
             <div>
               <p className="text-xl font-black text-blue-400" style={{ fontFamily: "var(--font-heading)" }}>
                 {stats.totalShieldApplied}
               </p>
-              <p className="text-[9px] text-white/40 uppercase tracking-wider mt-1">Shield Applied</p>
+              <p className="text-[12px] text-white/60 uppercase tracking-wider mt-1">Shield Applied</p>
             </div>
           </div>
           {stats.totalGames > 0 && (
             <div className="mt-4 pt-4 border-t border-white/5 flex justify-center gap-8 text-center">
               <div>
                 <p className="text-sm font-bold" style={{ color: SIN_HEX[mostPlayed] }}>{SIN_LABEL[mostPlayed]}</p>
-                <p className="text-[9px] text-white/40 uppercase tracking-wider mt-0.5">Most Played</p>
+                <p className="text-[12px] text-white/60 uppercase tracking-wider mt-0.5">Most Played</p>
               </div>
               <div>
                 <p className="text-sm font-bold" style={{ color: SIN_HEX[bestSin] }}>{SIN_LABEL[bestSin]}</p>
-                <p className="text-[9px] text-white/40 uppercase tracking-wider mt-0.5">Best Win Rate</p>
+                <p className="text-[12px] text-white/60 uppercase tracking-wider mt-0.5">Best Win Rate</p>
               </div>
             </div>
           )}
@@ -313,7 +306,7 @@ export default function Profile() {
           transition={{ delay: 0.2 }}
           className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
         >
-          <h3 className="text-xs font-bold tracking-widest uppercase text-white/40 mb-6" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-xs font-bold tracking-widest uppercase text-white/60 mb-6" style={{ fontFamily: "var(--font-heading)" }}>
             Sin Mastery
           </h3>
           <div className="flex flex-wrap justify-center gap-6">
@@ -335,7 +328,7 @@ export default function Profile() {
           transition={{ delay: 0.25 }}
           className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
         >
-          <h3 className="text-xs font-bold tracking-widest uppercase text-white/40 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+          <h3 className="text-xs font-bold tracking-widest uppercase text-white/60 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
             Rank Tiers
           </h3>
           <div className="space-y-3">
@@ -345,7 +338,7 @@ export default function Profile() {
                 <span className="text-sm font-bold" style={{ color: tier.color, fontFamily: "var(--font-heading)" }}>
                   {tier.name}
                 </span>
-                <span className="text-xs text-white/30 ml-auto">{tier.minWins}+ wins</span>
+                <span className="text-xs text-white/60 ml-auto">{tier.minWins}+ wins</span>
               </div>
             ))}
           </div>

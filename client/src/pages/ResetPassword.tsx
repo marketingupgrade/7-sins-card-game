@@ -66,7 +66,7 @@ export default function ResetPassword() {
         <EmberField />
         <div className="relative z-20 text-center">
           <div className="animate-spin w-8 h-8 border-2 border-amber-500/30 border-t-amber-500 rounded-full mx-auto mb-4" />
-          <p className="text-amber-200/40 text-sm tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-amber-200/75 text-sm tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
             Verifying reset link...
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function ResetPassword() {
           >
             Link Expired
           </h1>
-          <p className="text-white/40 text-sm mb-6">
+          <p className="text-white/60 text-sm mb-6">
             This password reset link has expired or is invalid. Please request a new one.
           </p>
           <Link
@@ -118,7 +118,7 @@ export default function ResetPassword() {
             <img
               src="https://xqotfmrlhqiayiyjijpl.supabase.co/storage/v1/object/public/assets/7s-logo-v3-3chkwhz9LsB5kZ8AaXhdvw.webp"
               alt="7S"
-              className="w-16 h-16 mx-auto mb-4 opacity-80 hover:opacity-100 transition-opacity"
+              className="logo-fade w-16 h-16 mx-auto mb-4 opacity-80 hover:opacity-100 transition-opacity"
             />
             <h1
               className="text-3xl sm:text-4xl text-amber-100/90 tracking-[0.15em] hover:text-amber-200/100 transition-colors"
@@ -129,13 +129,13 @@ export default function ResetPassword() {
           </Link>
           <div className="flex items-center gap-3 justify-center mt-3">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
-            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/40">
+            <svg width="10" height="10" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/30" />
           </div>
           <p
-            className="text-[10px] tracking-[0.3em] text-amber-200/30 mt-3 uppercase"
+            className="text-[12px] tracking-[0.22em] text-amber-200/75 mt-3 uppercase"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Set New Password
@@ -163,7 +163,7 @@ export default function ResetPassword() {
                 >
                   Password Updated
                 </h2>
-                <p className="text-white/40 text-sm mb-6">
+                <p className="text-white/60 text-sm mb-6">
                   Your password has been changed. You can now sign in.
                 </p>
                 <Link
@@ -184,7 +184,7 @@ export default function ResetPassword() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] tracking-[0.2em] text-amber-200/40 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                    <label className="block text-[12px] tracking-[0.2em] text-amber-200/75 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
                       New Password
                     </label>
                     <input
@@ -198,7 +198,7 @@ export default function ResetPassword() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] tracking-[0.2em] text-amber-200/40 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+                    <label className="block text-[12px] tracking-[0.2em] text-amber-200/75 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
                       Confirm Password
                     </label>
                     <input

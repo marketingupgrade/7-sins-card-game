@@ -13,9 +13,9 @@
  * 4. Optional: add factions array to tag faction-specific changes
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { ArrowLeft } from "@/components/icons";
 import EmberField from "@/components/EmberField";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -84,6 +84,24 @@ const FACTION_COLORS: Record<string, string> = {
 // Add new entries at the TOP of this array (newest first)
 
 const CHANGELOG: PatchNote[] = [
+  {
+    version: "8.1.1",
+    date: "December 2026",
+    title: "Easier on the Eyes",
+    summary:
+      "The same game, easier to read. Bigger cards when they are revealed, brighter text on every page and one way back everywhere.",
+    changes: [
+      { category: "feature", text: "On phones, a revealed card is much larger and the next one follows straight away. The bars at each player are bigger in games with two or three players." },
+      { category: "feature", text: "A hit shows its icon and number next to the name, so you can always read who was hit." },
+      { category: "feature", text: "The alliance screen starts with the question that matters: who do you ask?" },
+      { category: "feature", text: "The card collection shows cards the way your hand does: cost, name and what the card does. Open or compare cards to see how they grow." },
+      { category: "feature", text: "Text that was too dark or too small is brighter and larger across the site. Every page has the same way back." },
+      { category: "fix", text: "Names in the lobby are no longer cut off by the HP and the role next to them." },
+      { category: "fix", text: "When Pride's Hubris makes a card stronger, every number shown for that card now includes it." },
+      { category: "fix", text: "The end screen no longer shows a stray code next to the winner's HP." },
+      { category: "fix", text: "The music builds up over all 20 rites. It used to peak halfway." },
+    ],
+  },
   {
     version: "8.1.0",
     date: "December 2026",
@@ -918,19 +936,14 @@ export default function Changelog() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg-deep)] relative overflow-hidden">
+      <BackLink />
       <EmberField count={15} />
       <div className="absolute inset-0 noise-overlay pointer-events-none" style={{ zIndex: 1 }} />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-12 md:py-20">
-        {/* Back link */}
-        <Link href="/" className="inline-flex items-center gap-2 text-white/30 hover:text-white/60 transition-colors mb-8 group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-[10px] tracking-[0.2em] uppercase" style={{ fontFamily: "var(--font-heading)" }}>Back to Cathedral</span>
-        </Link>
-
+      <div className="relative z-10 max-w-4xl mx-auto px-4 pt-20 pb-12 md:py-20">
         {/* Header */}
         <div className="mb-10">
-          <p className="text-[10px] tracking-[0.4em] text-white/30 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-[12px] tracking-[0.22em] text-white/60 uppercase mb-2" style={{ fontFamily: "var(--font-heading)" }}>
             Chronicle of Changes
           </p>
           <h1 className="text-3xl md:text-5xl font-black text-white/90 tracking-wider mb-3" style={{ fontFamily: "var(--font-heading)" }}>
@@ -938,12 +951,12 @@ export default function Changelog() {
           </h1>
           <div className="flex items-center gap-2 mb-4">
             <div className="h-px w-16 bg-gradient-to-r from-transparent to-amber-500/30" />
-            <svg width="12" height="12" viewBox="0 0 12 12" className="text-amber-500/40">
+            <svg width="12" height="12" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/30" />
           </div>
-          <p className="text-sm text-white/40 max-w-xl" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-white/60 max-w-xl" style={{ fontFamily: "var(--font-body)" }}>
             Every balance tweak, new feature, and bug fix documented. Because transparency is not a sin.
           </p>
         </div>
@@ -957,12 +970,12 @@ export default function Changelog() {
               <button
                 key={opt.value}
                 onClick={() => setFilter(opt.value)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] tracking-wider uppercase transition-all duration-200 border ${
+                className={`px-3 py-1.5 min-h-10 rounded-lg text-[11px] tracking-wider uppercase transition-all duration-200 border ${
                   isActive
                     ? catConfig
                       ? `${catConfig.bgColor} ${catConfig.color} ${catConfig.borderColor}`
                       : "bg-white/10 text-white/80 border-white/20"
-                    : "bg-transparent text-white/30 border-white/5 hover:text-white/50 hover:border-white/10"
+                    : "bg-transparent text-white/60 border-white/5 hover:text-white/85 hover:border-white/10"
                 }`}
                 style={{ fontFamily: "var(--font-heading)" }}
               >
@@ -995,13 +1008,13 @@ export default function Changelog() {
                       className={`px-2.5 py-0.5 rounded-md text-xs font-bold tracking-wider ${
                         patch.major
                           ? "bg-amber-500/15 text-amber-400 border border-amber-500/25"
-                          : "bg-white/5 text-white/50 border border-white/10"
+                          : "bg-white/5 text-white/60 border border-white/10"
                       }`}
                       style={{ fontFamily: "var(--font-heading)" }}
                     >
                       v{patch.version}
                     </span>
-                    <span className="text-[11px] text-white/25 tracking-wider" style={{ fontFamily: "var(--font-body)" }}>
+                    <span className="text-[11px] text-white/55 tracking-wider" style={{ fontFamily: "var(--font-body)" }}>
                       {patch.date}
                     </span>
                   </div>
@@ -1015,7 +1028,7 @@ export default function Changelog() {
                   </h2>
 
                   {/* Summary */}
-                  <p className="text-sm text-white/35 mb-4 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+                  <p className="text-sm text-white/60 mb-4 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
                     {patch.summary}
                   </p>
 
@@ -1037,7 +1050,7 @@ export default function Changelog() {
                         >
                           {/* Category badge */}
                           <span
-                            className={`shrink-0 mt-0.5 px-2 py-0.5 rounded text-[9px] font-bold tracking-wider border ${cat.bgColor} ${cat.color} ${cat.borderColor}`}
+                            className={`shrink-0 mt-0.5 px-2 py-0.5 rounded text-[12px] font-bold tracking-wider border ${cat.bgColor} ${cat.color} ${cat.borderColor}`}
                             style={{ fontFamily: "var(--font-heading)" }}
                           >
                             {cat.label}
@@ -1055,8 +1068,8 @@ export default function Changelog() {
                                 {change.factions.map((faction) => (
                                   <span
                                     key={faction}
-                                    className={`px-1.5 py-0.5 rounded text-[8px] tracking-wider uppercase border ${
-                                      FACTION_COLORS[faction] || "text-white/30 bg-white/5 border-white/10"
+                                    className={`px-1.5 py-0.5 rounded text-[12px] tracking-wider uppercase border ${
+                                      FACTION_COLORS[faction] || "text-white/60 bg-white/5 border-white/10"
                                     }`}
                                     style={{ fontFamily: "var(--font-heading)" }}
                                   >
@@ -1080,7 +1093,7 @@ export default function Changelog() {
         <div className="relative mt-12">
           <div className="absolute left-2.5 md:left-3.5 top-0 w-3 h-3 rounded-full bg-white/5 border border-white/10" />
           <div className="ml-12 md:ml-14">
-            <p className="text-[11px] text-white/15 tracking-wider italic" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-[11px] text-white/50 tracking-wider italic" style={{ fontFamily: "var(--font-body)" }}>
               The chronicle begins here. More entries will be added as the game evolves.
             </p>
           </div>
@@ -1088,19 +1101,19 @@ export default function Changelog() {
 
         {/* Footer nav */}
         <div className="mt-16 pt-8 border-t border-white/5 flex flex-wrap justify-center gap-4">
-          <Link href="/rules" className="text-[10px] tracking-[0.15em] uppercase text-white/20 hover:text-white/40 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link href="/rules" className="text-[12px] tracking-[0.15em] uppercase text-white/55 hover:text-white/85 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
             Game Rules
           </Link>
           <span className="text-white/10">&middot;</span>
-          <Link href="/balance" className="text-[10px] tracking-[0.15em] uppercase text-white/20 hover:text-white/40 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link href="/balance" className="text-[12px] tracking-[0.15em] uppercase text-white/55 hover:text-white/85 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
             Balance Analysis
           </Link>
           <span className="text-white/10">&middot;</span>
-          <Link href="/matchups" className="text-[10px] tracking-[0.15em] uppercase text-white/20 hover:text-white/40 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link href="/matchups" className="text-[12px] tracking-[0.15em] uppercase text-white/55 hover:text-white/85 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
             Matchup Matrix
           </Link>
           <span className="text-white/10">&middot;</span>
-          <Link href="/" className="text-[10px] tracking-[0.15em] uppercase text-white/20 hover:text-white/40 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
+          <Link href="/" className="text-[12px] tracking-[0.15em] uppercase text-white/55 hover:text-white/85 transition-colors" style={{ fontFamily: "var(--font-heading)" }}>
             Home
           </Link>
         </div>

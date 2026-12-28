@@ -13,6 +13,7 @@
  * - Dark gothic cathedral branding
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useMemo, memo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -34,7 +35,7 @@ const FACTION_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const FACTION_LABELS: Record<SinType, string> = {
@@ -111,7 +112,7 @@ const HeatmapCell = memo(function HeatmapCell({
         }`}
       >
         {isDiagonal ? (
-          <span className="text-white/15 text-xs">—</span>
+          <span className="text-white/50 text-xs">—</span>
         ) : (
           <span className="tabular-nums leading-tight">
             <span className="block text-sm sm:text-base font-semibold text-white/85">{duelHp(attacker, defender)}</span>
@@ -166,12 +167,12 @@ function MatchupDrillDown({
                 <span className="text-sm font-bold uppercase tracking-wider" style={{ color: FACTION_COLORS[attacker], fontFamily: "var(--font-heading)" }}>
                   {FACTION_LABELS[attacker]}
                 </span>
-                <p className="text-[9px] text-white/25">{PASSIVE_INFO[attacker].name}</p>
+                <p className="text-[12px] text-white/55">{PASSIVE_INFO[attacker].name}</p>
               </div>
             </div>
             <div className="flex flex-col items-center mx-2">
               <span className="text-lg font-bold tabular-nums text-white/90">{duelHp(attacker, defender)}</span>
-              <span className="text-xs text-white/50">HP</span>
+              <span className="text-xs text-white/60">HP</span>
               <span className="text-lg font-bold tabular-nums text-white/90">{duelHp(defender, attacker)}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -179,14 +180,14 @@ function MatchupDrillDown({
                 <span className="text-sm font-bold uppercase tracking-wider" style={{ color: FACTION_COLORS[defender], fontFamily: "var(--font-heading)" }}>
                   {FACTION_LABELS[defender]}
                 </span>
-                <p className="text-[9px] text-white/25">{PASSIVE_INFO[defender].name}</p>
+                <p className="text-[12px] text-white/55">{PASSIVE_INFO[defender].name}</p>
               </div>
               <SinCrest sin={defender} className="w-8 h-8" />
             </div>
             <button
               onClick={onClose}
               aria-label="Close"
-              className="ml-auto w-11 h-11 -mr-3 text-white/50 hover:text-white/80 transition-colors text-2xl leading-none"
+              className="ml-auto w-11 h-11 -mr-3 text-white/60 hover:text-white/85 transition-colors text-2xl leading-none"
             >
               ×
             </button>
@@ -256,6 +257,7 @@ export default function MatchupMatrix() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white relative overflow-hidden">
+      <BackLink />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <EmberField count={15} />
@@ -278,7 +280,7 @@ export default function MatchupMatrix() {
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
               <span
-                className="text-[10px] tracking-[0.4em] text-amber-200/40 uppercase"
+                className="text-[12px] tracking-[0.22em] text-amber-200/75 uppercase"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Faction Dynamics
@@ -292,7 +294,7 @@ export default function MatchupMatrix() {
               Matchup Matrix
             </h1>
             <p
-              className="text-sm sm:text-base text-white/40 max-w-xl mx-auto leading-relaxed"
+              className="text-sm sm:text-base text-white/60 max-w-xl mx-auto leading-relaxed"
               style={{ fontFamily: "var(--font-body)" }}
             >
               What the row sin starts with in a duel against the column sin, and how often it then wins.
@@ -326,7 +328,7 @@ export default function MatchupMatrix() {
                   <thead>
                     <tr>
                       <th
-                        className="p-2 sm:p-3 text-[9px] sm:text-[10px] text-white/20 uppercase tracking-wider text-right"
+                        className="p-2 sm:p-3 text-[12px] sm:text-[12px] text-white/55 uppercase tracking-wider text-right"
                         style={{ fontFamily: "var(--font-heading)", borderBottom: "1px solid rgba(255, 255, 255, 0.06)" }}
                       >
                         <span className="hidden sm:inline">Row vs Col</span>
@@ -341,7 +343,7 @@ export default function MatchupMatrix() {
                           <div className="flex flex-col items-center gap-1">
                             <SinCrest sin={faction} className="w-5 h-5 sm:w-6 sm:h-6" />
                             <span
-                              className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
+                              className="text-[12px] sm:text-[12px] font-bold uppercase tracking-wider"
                               style={{ color: FACTION_COLORS[faction], fontFamily: "var(--font-heading)" }}
                             >
                               {FACTION_LABELS[faction].slice(0, 3)}
@@ -360,7 +362,7 @@ export default function MatchupMatrix() {
                         <td className="p-1.5 sm:p-2 text-right" style={{ borderRight: "1px solid rgba(255, 255, 255, 0.06)" }}>
                           <div className="flex items-center justify-end gap-1.5">
                             <span
-                              className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider"
+                              className="text-[12px] sm:text-[12px] font-bold uppercase tracking-wider"
                               style={{ color: FACTION_COLORS[attacker], fontFamily: "var(--font-heading)" }}
                             >
                               {FACTION_LABELS[attacker].slice(0, 3)}
@@ -402,7 +404,7 @@ export default function MatchupMatrix() {
                 <div className="w-4 h-3 rounded" style={{ background: "rgba(34, 197, 94, 0.25)" }} />
                 <span>Starts higher: the weaker sin</span>
               </div>
-              <div className="flex items-center gap-1.5 text-amber-200/30">
+              <div className="flex items-center gap-1.5 text-amber-200/75">
                 <span>Tap any cell for details</span>
               </div>
             </div>
@@ -423,7 +425,7 @@ export default function MatchupMatrix() {
                   <span className="text-sm font-bold" style={{ color: FACTION_COLORS[tooltipInfo.attacker], fontFamily: "var(--font-heading)" }}>
                     {FACTION_LABELS[tooltipInfo.attacker]}
                   </span>
-                  <span className="text-white/30 text-xs">vs</span>
+                  <span className="text-white/60 text-xs">vs</span>
                   <SinCrest sin={tooltipInfo.defender} className="w-6 h-6" />
                   <span className="text-sm font-bold" style={{ color: FACTION_COLORS[tooltipInfo.defender], fontFamily: "var(--font-heading)" }}>
                     {FACTION_LABELS[tooltipInfo.defender]}
@@ -467,13 +469,13 @@ export default function MatchupMatrix() {
                   >
                     {FACTION_LABELS[faction]}
                   </span>
-                  <span className="ml-auto text-xs font-mono text-white/30">
+                  <span className="ml-auto text-xs font-mono text-white/60">
                     {Math.round(avg)} HP on average
                   </span>
                 </div>
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-white/40">Strongest against</span>
+                    <span className="text-white/60">Strongest against</span>
                     <span className="flex items-center gap-1">
                       <SinCrest sin={best.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(134, 239, 172, 0.8)" }} className="font-mono">
@@ -482,7 +484,7 @@ export default function MatchupMatrix() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-white/40">Weakest against</span>
+                    <span className="text-white/60">Weakest against</span>
                     <span className="flex items-center gap-1">
                       <SinCrest sin={worst.opponent} className="w-3.5 h-3.5" />
                       <span style={{ color: "rgba(252, 165, 165, 0.8)" }} className="font-mono">
@@ -491,7 +493,7 @@ export default function MatchupMatrix() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-2 text-[10px] text-white/25" style={{ fontFamily: "var(--font-body)" }}>
+                <div className="mt-2 text-[12px] text-white/55" style={{ fontFamily: "var(--font-body)" }}>
                   {PASSIVE_INFO[faction].name} — {PASSIVE_INFO[faction].description.split(".")[0]}.
                 </div>
               </motion.div>
@@ -512,12 +514,12 @@ export default function MatchupMatrix() {
             }}
           >
             <h3
-              className="text-sm font-semibold text-amber-200/60 mb-3 tracking-wider uppercase"
+              className="text-sm font-semibold text-amber-200/75 mb-3 tracking-wider uppercase"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Methodology Note
             </h3>
-            <p className="text-xs text-white/35 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
+            <p className="text-xs text-white/60 leading-relaxed" style={{ fontFamily: "var(--font-body)" }}>
               Computer players duelled with many kinds of decks and the full rules: vows, sacrifices and debt, in {BALANCE_DATE}. The
               win rates are with the HP the Scales gave each deck. The HP shown is about what a random deck gets; yours is weighed when
               the game starts. People play in ways a computer does not.
@@ -532,12 +534,12 @@ export default function MatchupMatrix() {
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center justify-center gap-2 mb-3">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/20" />
-            <svg width="8" height="8" viewBox="0 0 12 12" className="text-amber-500/20">
+            <svg width="8" height="8" viewBox="0 0 12 12" className="text-amber-500/75">
               <path d="M6 0L7.5 4.5L12 6L7.5 7.5L6 12L4.5 7.5L0 6L4.5 4.5Z" fill="currentColor" />
             </svg>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/20" />
           </div>
-          <p className="text-center text-[10px] text-white/15" style={{ fontFamily: "var(--font-heading)" }}>
+          <p className="text-center text-[12px] text-white/50" style={{ fontFamily: "var(--font-heading)" }}>
             7 Deadly Sins. Matchup Matrix, simulated games, {BALANCE_DATE}
           </p>
         </div>

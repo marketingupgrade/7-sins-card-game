@@ -15,6 +15,7 @@
  * VII. Whispers from the Damned — quick strategy advice
  */
 
+import BackLink from "@/components/BackLink";
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "wouter";
@@ -33,7 +34,7 @@ const RiteIntro = lazy(() => import("@/components/RiteIntro"));
 function NarratorQuote({ children }: { children: React.ReactNode }) {
   return (
     <p
-      className="text-center text-sm sm:text-base italic text-amber-200/55 leading-relaxed my-8 sm:my-12 max-w-lg mx-auto px-4"
+      className="text-center text-sm sm:text-base italic text-amber-200/75 leading-relaxed my-8 sm:my-12 max-w-lg mx-auto px-4"
       style={{ fontFamily: "var(--font-narrator)" }}
     >
       "{children}"
@@ -66,7 +67,7 @@ function SectionHeader({ number, title, subtitle }: { number: string; title: str
     <div className="mb-8">
       <div className="flex items-center gap-3 mb-2">
         <span
-          className="text-xs tracking-[0.3em] text-amber-200/60 uppercase"
+          className="text-xs tracking-[0.3em] text-amber-200/75 uppercase"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           {number}
@@ -127,14 +128,14 @@ function EnergyDemo() {
         <div className="flex gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-amber-500/30 text-amber-200/70 hover:bg-amber-500/10 transition-all"
+            className="px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border border-amber-500/30 text-amber-200/70 hover:bg-amber-500/10 transition-all"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             {isPlaying ? "PAUSE" : "PLAY"}
           </button>
           <button
             onClick={reset}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/10 text-white/62 hover:bg-white/5 transition-all"
+            className="px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border border-white/10 text-white/62 hover:bg-white/5 transition-all"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             RESET
@@ -179,7 +180,7 @@ function EnergyDemo() {
             className={`px-3 py-2 rounded-lg border text-xs transition-all ${
               card.playable
                 ? "border-green-500/30 bg-green-500/5 text-green-300/80"
-                : "border-red-500/20 bg-red-500/5 text-red-300/40"
+                : "border-red-500/20 bg-red-500/5 text-red-300/75"
             }`}
             style={{ fontFamily: "var(--font-body)" }}
           >
@@ -232,7 +233,7 @@ function CompoundDemo() {
           <button
             key={key}
             onClick={() => { setActivePattern(key); setAnimTick(0); setIsPlaying(false); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border transition-all ${
+            className={`px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border transition-all ${
               activePattern === key
                 ? "border-white/30 bg-white/10 text-white/90"
                 : "border-white/8 text-white/62 hover:border-white/15"
@@ -279,7 +280,7 @@ function CompoundDemo() {
         </p>
         <button
           onClick={() => { setAnimTick(0); setIsPlaying(true); }}
-          className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-amber-500/30 text-amber-200/70 hover:bg-amber-500/10 transition-all"
+          className="px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border border-amber-500/30 text-amber-200/70 hover:bg-amber-500/10 transition-all"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           <Play className="w-3 h-3 inline mr-1" />
@@ -353,7 +354,7 @@ function TurnPhaseDiagram() {
             key={i}
             onClick={() => setActivePhase(i)}
             className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold tracking-wider transition-all flex items-center justify-center gap-2 ${
-              activePhase === i ? "bg-white/10 border border-white/20" : "border border-transparent text-white/62 hover:text-white/78"
+              activePhase === i ? "bg-white/10 border border-white/20" : "border border-transparent text-white/62 hover:text-white/85"
             }`}
             style={{
               fontFamily: "var(--font-heading)",
@@ -412,11 +413,11 @@ function TurnPhaseDiagram() {
             >
               {phase.name}
             </span>
-            {i < phases.length - 1 && <ArrowRight className="w-3 h-3 text-white/20" />}
+            {i < phases.length - 1 && <ArrowRight className="w-3 h-3 text-white/55" />}
           </div>
         ))}
-        <ArrowRight className="w-3 h-3 text-white/20" />
-        <span className="text-xs text-white/20" style={{ fontFamily: "var(--font-heading)" }}>Next rite</span>
+        <ArrowRight className="w-3 h-3 text-white/55" />
+        <span className="text-xs text-white/55" style={{ fontFamily: "var(--font-heading)" }}>Next rite</span>
       </div>
     </div>
   );
@@ -443,7 +444,7 @@ function TargetingVisual() {
           <button
             key={key}
             onClick={() => setMode(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border transition-all ${
+            className={`px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border transition-all ${
               mode === key
                 ? "border-white/30 bg-white/10 text-white/90"
                 : "border-white/8 text-white/62 hover:border-white/15"
@@ -556,7 +557,7 @@ function FactionQuickGuide() {
             className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold tracking-wider whitespace-nowrap transition-all shrink-0 ${
               activeSin === f.sin
                 ? "bg-white/10 border border-white/20"
-                : "border border-transparent text-white/62 hover:text-white/78"
+                : "border border-transparent text-white/62 hover:text-white/85"
             }`}
             style={{
               fontFamily: "var(--font-heading)",
@@ -699,10 +700,10 @@ function TableOfContents() {
         <a
           key={s.id}
           href={`#${s.id}`}
-          className="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider border border-white/8 text-white/62 hover:text-white/70 hover:border-white/20 hover:bg-white/5 transition-all"
+          className="px-3 py-1.5 min-h-10 rounded-lg text-xs font-bold tracking-wider border border-white/8 text-white/62 hover:text-white/85 hover:border-white/20 hover:bg-white/5 transition-all"
           style={{ fontFamily: "var(--font-heading)" }}
         >
-          <span className="text-amber-200/60 mr-1.5">{s.number}</span>
+          <span className="text-amber-200/75 mr-1.5">{s.number}</span>
           {s.label}
         </a>
       ))}
@@ -753,6 +754,7 @@ export default function HowToPlay() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white relative overflow-hidden">
+      <BackLink />
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <EmberField count={12} />
@@ -787,7 +789,7 @@ export default function HowToPlay() {
           >
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-12 bg-gradient-to-r from-transparent to-amber-500/30" />
-              <BookOpen className="w-4 h-4 text-amber-200/60" />
+              <BookOpen className="w-4 h-4 text-amber-200/75" />
               <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/30" />
             </div>
             <h1
@@ -797,7 +799,7 @@ export default function HowToPlay() {
               The Sinner's Primer
             </h1>
             <p
-              className="text-base sm:text-lg italic text-amber-200/60 max-w-xl mx-auto leading-relaxed mb-2"
+              className="text-base sm:text-lg italic text-amber-200/75 max-w-xl mx-auto leading-relaxed mb-2"
               style={{ fontFamily: "var(--font-narrator)" }}
             >
               "Every sinner starts somewhere. Most start here."
@@ -827,7 +829,7 @@ export default function HowToPlay() {
               transition={{ duration: 2, repeat: Infinity }}
               className="mt-8"
             >
-              <ChevronDown className="w-5 h-5 text-white/20 mx-auto" />
+              <ChevronDown className="w-5 h-5 text-white/55 mx-auto" />
             </motion.div>
           </motion.div>
         </div>
@@ -979,13 +981,13 @@ export default function HowToPlay() {
           <div className="text-center pt-8">
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="h-px w-16 bg-gradient-to-r from-transparent to-amber-500/20" />
-              <span className="text-xs tracking-[0.3em] text-amber-200/60 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="text-xs tracking-[0.3em] text-amber-200/75 uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                 The Cathedral Awaits
               </span>
               <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/20" />
             </div>
             <p
-              className="text-sm italic text-amber-200/55 mb-6 max-w-md mx-auto"
+              className="text-sm italic text-amber-200/75 mb-6 max-w-md mx-auto"
               style={{ fontFamily: "var(--font-narrator)" }}
             >
               "Every card game promises you power. We promise you honesty. The power is just a side effect."
@@ -1009,7 +1011,7 @@ export default function HowToPlay() {
             <div className="mt-4 flex items-center justify-center gap-4">
               <Link
                 href="/practice"
-                className="text-xs text-amber-200/55 hover:text-amber-200/70 transition-colors underline underline-offset-4"
+                className="text-xs text-amber-200/75 hover:text-amber-200/90 transition-colors underline underline-offset-4"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Try Practice Mode first
@@ -1017,7 +1019,7 @@ export default function HowToPlay() {
               <span className="text-white/10">|</span>
               <Link
                 href="/rules"
-                className="text-xs text-white/55 hover:text-white/70 transition-colors underline underline-offset-4"
+                className="text-xs text-white/55 hover:text-white/85 transition-colors underline underline-offset-4"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
                 Full Rulebook

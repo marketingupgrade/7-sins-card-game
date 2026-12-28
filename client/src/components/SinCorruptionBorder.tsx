@@ -24,7 +24,7 @@ const SIN_HEX: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 export default function SinCorruptionBorder({ sin, intensity, hpRatio }: SinCorruptionBorderProps) {

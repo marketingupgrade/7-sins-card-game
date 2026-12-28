@@ -148,7 +148,7 @@ function CommentForm({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-1.5 text-xs text-white/40 hover:text-white/60 transition-colors tracking-wider uppercase"
+            className="px-4 py-1.5 text-xs text-white/60 hover:text-white/85 transition-colors tracking-wider uppercase"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Cancel
@@ -208,7 +208,7 @@ function Comment({
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
           <div
-            className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
             style={{
               background: "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05))",
               border: "1px solid rgba(245, 158, 11, 0.2)",
@@ -224,9 +224,9 @@ function Comment({
           >
             {comment.authorName}
           </span>
-          <span className="text-[10px] text-white/20">{timeAgo(comment.createdAt)}</span>
+          <span className="text-[12px] text-white/55">{timeAgo(comment.createdAt)}</span>
           {isOwn && (
-            <span className="text-[9px] text-amber-500/30 tracking-wider uppercase ml-1" style={{ fontFamily: "var(--font-heading)" }}>
+            <span className="text-[12px] text-amber-500/75 tracking-wider uppercase ml-1" style={{ fontFamily: "var(--font-heading)" }}>
               You
             </span>
           )}
@@ -244,7 +244,7 @@ function Comment({
         <div className="flex items-center gap-4 mt-3 opacity-60 group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => onUpvote(comment.id)}
-            className="flex items-center gap-1 text-[11px] text-white/30 hover:text-amber-400/70 transition-colors"
+            className="flex items-center gap-1 text-[11px] text-white/60 hover:text-amber-400/90 transition-colors"
           >
             <Icon name="back" size={14} turn={90} />
             <span>{comment.upvotes > 0 ? comment.upvotes : ""}</span>
@@ -253,7 +253,7 @@ function Comment({
           {depth === 0 && (
             <button
               onClick={() => onReply(comment.id)}
-              className="flex items-center gap-1 text-[11px] text-white/30 hover:text-amber-400/70 transition-colors"
+              className="flex items-center gap-1 text-[11px] text-white/60 hover:text-amber-400/90 transition-colors"
             >
               <Icon name="back" size={14} />
               Reply
@@ -263,7 +263,7 @@ function Comment({
           {isOwn && (
             <button
               onClick={() => onDelete(comment.id)}
-              className="flex items-center gap-1 text-[11px] text-white/30 hover:text-red-400/70 transition-colors ml-auto"
+              className="flex items-center gap-1 text-[11px] text-white/60 hover:text-red-400/90 transition-colors ml-auto"
             >
               <Icon name="close" size={14} />
               Delete
@@ -411,7 +411,7 @@ export default function DiscussionThread({
         >
           Community Discussion
         </h3>
-        <span className="text-xs text-white/20 bg-white/5 px-2 py-0.5 rounded-full">
+        <span className="text-xs text-white/55 bg-white/5 px-2 py-0.5 rounded-full">
           {comments.length} {comments.length === 1 ? "comment" : "comments"}
         </span>
       </div>
@@ -434,12 +434,12 @@ export default function DiscussionThread({
       {/* Error state */}
       {error && (
         <div className="text-center py-4">
-          <p className="text-red-400/60 text-sm" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-red-400/75 text-sm" style={{ fontFamily: "var(--font-body)" }}>
             {error}
           </p>
           <button
             onClick={fetchComments}
-            className="mt-2 text-xs text-amber-500/50 hover:text-amber-500/80 transition-colors tracking-wider uppercase"
+            className="mt-2 text-xs text-amber-500/75 hover:text-amber-500/90 transition-colors tracking-wider uppercase"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Retry
@@ -460,7 +460,7 @@ export default function DiscussionThread({
           <div className="text-white/10 text-4xl mb-3">
             <Icon name="community" size={44} className="mx-auto opacity-30" />
           </div>
-          <p className="text-white/20 text-sm" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-white/55 text-sm" style={{ fontFamily: "var(--font-body)" }}>
             No comments yet. Be the first to share your analysis.
           </p>
         </div>
@@ -500,7 +500,7 @@ export default function DiscussionThread({
                 className="ml-6 sm:ml-10 pl-4 border-l border-amber-500/10"
               >
                 <div className="py-2">
-                  <p className="text-[10px] text-white/20 mb-2 tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)" }}>
+                  <p className="text-[12px] text-white/55 mb-2 tracking-wider uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                     Replying to {parent.authorName}
                   </p>
                   <CommentForm

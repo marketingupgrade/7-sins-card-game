@@ -30,13 +30,13 @@ import Icon, { type IconName } from "@/components/Icon";
 // ─── Constants ──────────────────────────────────────────────
 const SIN_COLORS: Record<SinType, string> = {
   wrath: "#ef4444", sloth: "#a855f7", greed: "#eab308",
-  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#b45309",
+  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#cf6f24",
 };
 
 // Rank tiers (same as Profile.tsx for consistency)
 const RANK_TIERS = [
   { name: "Novice Sinner",       minWins: 0,  color: "#888888", icon: "phantom" as IconName },
-  { name: "Corruption Initiate", minWins: 5,  color: "#b45309", icon: "torch" as IconName },
+  { name: "Corruption Initiate", minWins: 5,  color: "#cf6f24", icon: "torch" as IconName },
   { name: "Cardinal Sin",        minWins: 15, color: "#7c3aed", icon: "swords" as IconName },
   { name: "Archdevil",           minWins: 30, color: "#eab308", icon: "crown" as IconName },
   { name: "The Mortal Sin",      minWins: 50, color: "#ef4444", icon: "skull" as IconName },
@@ -109,7 +109,7 @@ function StatCard({ label, value, color, delay }: { label: string; value: string
       className="bg-zinc-800/60 border border-zinc-700/40 rounded-lg p-4 text-center"
     >
       <div className="text-2xl font-bold font-mono" style={{ color }}>{value}</div>
-      <div className="text-zinc-500 text-xs mt-1 uppercase tracking-wider">{label}</div>
+      <div className="text-zinc-400 text-xs mt-1 uppercase tracking-wider">{label}</div>
     </motion.div>
   );
 }
@@ -172,9 +172,9 @@ function ProfileDeckCard({ deck, winRate, onImport }: {
           <SinCrest sin={faction} className="w-8 h-8 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <h4 className="text-white font-semibold text-sm truncate">{deck.deckName}</h4>
-            <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-500">
+            <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-400">
               <span className="capitalize">{deck.faction}</span>
-              <span className="text-zinc-700">&middot;</span>
+              <span className="text-zinc-400">&middot;</span>
               <span>{createdDate}</span>
             </div>
           </div>
@@ -195,7 +195,7 @@ function ProfileDeckCard({ deck, winRate, onImport }: {
           <p className="text-zinc-400 text-xs mt-2 line-clamp-2 leading-relaxed">{deck.strategy}</p>
         )}
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-zinc-700/30">
-          <div className="flex items-center gap-3 text-xs text-zinc-500">
+          <div className="flex items-center gap-3 text-xs text-zinc-400">
             <span className="flex items-center gap-1">
               <Icon name="heart" className="w-3.5 h-3.5 text-rose-400" />
               {deck.likes}
@@ -251,7 +251,7 @@ function MatchRow({ match, idx }: { match: MatchHistoryEntry; idx: number }) {
         {isWin ? "WIN" : "LOSS"}
       </span>
       {/* Date */}
-      <span className="text-zinc-600 text-[10px] flex-shrink-0">
+      <span className="text-zinc-400 text-[12px] flex-shrink-0">
         {new Date(match.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
       </span>
     </motion.div>
@@ -295,7 +295,7 @@ function FactionBreakdown({ matches }: { matches: MatchHistoryEntry[] }) {
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-white text-xs capitalize">{s.faction}</span>
-                <span className="text-zinc-500 text-[10px]">
+                <span className="text-zinc-400 text-[12px]">
                   {s.wins}W / {s.losses}L &middot; {s.winRate}%
                 </span>
               </div>
@@ -414,7 +414,7 @@ export default function PlayerProfile() {
       <div className="min-h-screen bg-[var(--color-page-bg)] flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-2 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mx-auto" />
-          <p className="text-zinc-500 text-sm mt-4">Reading their record...</p>
+          <p className="text-zinc-400 text-sm mt-4">Reading their record...</p>
         </div>
       </div>
     );
@@ -463,12 +463,12 @@ export default function PlayerProfile() {
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
           <button
             onClick={() => navigate("/community")}
-            className="text-zinc-500 hover:text-zinc-300 transition-colors text-sm flex items-center gap-1"
+            className="text-zinc-400 hover:text-zinc-300 transition-colors text-sm flex items-center gap-1"
           >
             <Icon name="back" className="w-4 h-4" />
             Community
           </button>
-          <span className="text-zinc-700">/</span>
+          <span className="text-zinc-400">/</span>
           <span className="text-amber-400/80 font-mono text-sm">{profile.gamertag || "Anonymous"}</span>
         </div>
       </div>
@@ -499,7 +499,7 @@ export default function PlayerProfile() {
                 {profile.gamertag || "Anonymous"}
               </h1>
               {isOwnProfile && (
-                <span className="text-[10px] uppercase tracking-wider text-amber-400/60 bg-amber-400/10 px-2 py-0.5 rounded">
+                <span className="text-[12px] uppercase tracking-wider text-amber-400/75 bg-amber-400/10 px-2 py-0.5 rounded">
                   You
                 </span>
               )}
@@ -508,8 +508,8 @@ export default function PlayerProfile() {
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: rank.color }}>
                 <Icon name={rank.icon} size={15} className="inline-block align-[-2px] mr-1" />{rank.name}
               </span>
-              <span className="text-zinc-700">&middot;</span>
-              <span className="text-zinc-500 text-xs">Joined {joinDate}</span>
+              <span className="text-zinc-400">&middot;</span>
+              <span className="text-zinc-400 text-xs">Joined {joinDate}</span>
             </div>
           </div>
 
@@ -517,7 +517,7 @@ export default function PlayerProfile() {
           {profile.matchesPlayed >= 3 && (
             <div className="hidden sm:flex flex-col items-center gap-1">
               <WinRateRing winRate={profile.overallWinRate} />
-              <span className="text-zinc-500 text-[10px] uppercase tracking-wider">Win Rate</span>
+              <span className="text-zinc-400 text-[12px] uppercase tracking-wider">Win Rate</span>
             </div>
           )}
         </motion.div>
@@ -539,12 +539,12 @@ export default function PlayerProfile() {
               className={`relative px-4 py-2.5 text-sm font-medium transition-colors flex-shrink-0 ${
                 activeTab === tab.id
                   ? "text-amber-400"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  : "text-zinc-400 hover:text-zinc-300"
               }`}
             >
               {tab.label}
               {tab.count !== undefined && (
-                <span className={`ml-1.5 text-[10px] ${activeTab === tab.id ? "text-amber-400/60" : "text-zinc-600"}`}>
+                <span className={`ml-1.5 text-[12px] ${activeTab === tab.id ? "text-amber-400/75" : "text-zinc-400"}`}>
                   {tab.count}
                 </span>
               )}
@@ -571,7 +571,7 @@ export default function PlayerProfile() {
               {decks.length === 0 ? (
                 <div className="text-center py-16">
                   <Icon name="chest" size={52} className="mx-auto mb-3 opacity-40" />
-                  <p className="text-zinc-500 text-sm">No published decks yet.</p>
+                  <p className="text-zinc-400 text-sm">No published decks yet.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -612,7 +612,7 @@ export default function PlayerProfile() {
               {matches.length === 0 ? (
                 <div className="text-center py-16">
                   <Icon name="swords" size={52} className="mx-auto mb-3 opacity-40" />
-                  <p className="text-zinc-500 text-sm">No match history recorded yet.</p>
+                  <p className="text-zinc-400 text-sm">No match history recorded yet.</p>
                 </div>
               ) : (
                 <div className="space-y-1">
@@ -642,7 +642,7 @@ export default function PlayerProfile() {
                       <div className="text-white text-lg font-bold">
                         {profile.overallWinRate}% Overall Win Rate
                       </div>
-                      <div className="text-zinc-500 text-sm mt-1">
+                      <div className="text-zinc-400 text-sm mt-1">
                         {profile.matchesWon} wins out of {profile.matchesPlayed} matches
                       </div>
                     </div>
@@ -650,7 +650,7 @@ export default function PlayerProfile() {
                 ) : (
                   <div className="text-center py-8 w-full">
                     <Icon name="scales" size={52} className="mx-auto mb-3 opacity-40" />
-                    <p className="text-zinc-500 text-sm">
+                    <p className="text-zinc-400 text-sm">
                       Play at least 3 matches to see detailed stats.
                     </p>
                   </div>
@@ -672,7 +672,7 @@ export default function PlayerProfile() {
                         <div key={deck.id} className="flex items-center gap-3 py-2 px-3 bg-zinc-800/30 rounded-lg">
                           <SinCrest sin={faction} className="w-5 h-5" />
                           <span className="text-white text-sm flex-1 truncate">{deck.deckName}</span>
-                          <span className="flex items-center gap-1 text-xs text-zinc-500">
+                          <span className="flex items-center gap-1 text-xs text-zinc-400">
                             <Icon name="heart" className="w-3 h-3 text-rose-400" />
                             {deck.likes}
                           </span>
@@ -686,7 +686,7 @@ export default function PlayerProfile() {
                               {wr.winRate}% ({wr.total})
                             </span>
                           ) : (
-                            <span className="text-zinc-600 text-xs">No data</span>
+                            <span className="text-zinc-400 text-xs">No data</span>
                           )}
                         </div>
                       );

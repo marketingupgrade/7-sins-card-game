@@ -12,9 +12,10 @@
  * setup lives in `CampaignFight.tsx`.
  */
 
+import BackLink from "@/components/BackLink";
 import { motion } from "framer-motion";
 import "@/lib/reducedMotion";
-import { ChevronRight, Lock, Sparkles, Swords } from "@/components/icons";
+import { Lock, Sparkles, Swords } from "@/components/icons";
 import { useMemo } from "react";
 import { useLocation } from "wouter";
 
@@ -49,7 +50,7 @@ const SIN_COLORS: Record<SinType, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 };
 
 const SIN_LABELS: Record<SinType, string> = {
@@ -99,16 +100,7 @@ export default function Campaign() {
     <div className="min-h-screen bg-[var(--color-page-bg-deep)] relative overflow-hidden text-zinc-100">
       <EmberField count={20} />
 
-      <motion.button
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        onClick={() => setLocation("/")}
-        className="fixed top-4 left-4 z-50 flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 transition-colors"
-        style={{ fontFamily: "var(--font-heading)" }}
-      >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        BACK
-      </motion.button>
+      <BackLink />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-24">
         <motion.header
@@ -117,7 +109,7 @@ export default function Campaign() {
           className="mb-12 text-center"
         >
           <p
-            className="text-[10px] tracking-[0.4em] text-amber-400/70 mb-3"
+            className="text-[12px] tracking-[0.22em] text-amber-400/70 mb-3"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             CAMPAIGN
@@ -188,10 +180,8 @@ export default function Campaign() {
           })}
         </div>
 
-        <p className="mt-12 text-center text-xs text-zinc-500 italic max-w-xl mx-auto">
-          Acts II and III unlock by clearing the previous act. Stubbed missions
-          (greyed out) ship in subsequent updates — the loop is fully playable
-          on Wrath today.
+        <p className="mt-12 text-center text-xs text-zinc-400 italic max-w-xl mx-auto">
+          Beat an act to open the next one. Your first act with every sin is open now.
         </p>
       </div>
     </div>
@@ -222,7 +212,7 @@ function MissionTile({
         "group relative text-left rounded-lg p-3 transition-all border",
         interactable
           ? "cursor-pointer border-white/10 hover:border-white/30 hover:bg-white/[0.04]"
-          : "cursor-not-allowed border-white/5 bg-white/[0.02] opacity-60",
+          : "cursor-not-allowed border-white/5 bg-white/[0.02] opacity-80",
       ].join(" ")}
       style={
         state === "completed"
@@ -235,7 +225,7 @@ function MissionTile({
     >
       <div className="flex items-center justify-between mb-1.5">
         <span
-          className="text-[10px] tracking-[0.3em] text-zinc-500"
+          className="text-[12px] tracking-[0.22em] text-zinc-400"
           style={{ fontFamily: "var(--font-heading)" }}
         >
           ACT {numeral}
@@ -248,12 +238,12 @@ function MissionTile({
       >
         {mission.title}
       </h3>
-      <p className="text-[11px] text-zinc-400 leading-snug line-clamp-2 mb-2">
+      <p className="text-[14px] text-zinc-300 leading-snug line-clamp-2 mb-2">
         {mission.hook}
       </p>
       <DifficultyChip mission={mission} />
       {interactable && (
-        <div className="mt-2 flex items-center gap-1 text-[10px] text-zinc-500 group-hover:text-zinc-200 transition-colors">
+        <div className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-zinc-300 group-hover:text-zinc-200 transition-colors">
           <Swords className="w-3 h-3" />
           <span style={{ fontFamily: "var(--font-heading)" }}>
             {state === "completed" ? "REPLAY" : "BEGIN"}
@@ -275,13 +265,13 @@ function DifficultyChip({ mission }: { mission: CampaignMission }) {
       }}
       title={`${label} — ${stars}/5`}
     >
-      <span aria-hidden="true" className="text-[8px] tracking-tighter" style={{ color: accent }}>
+      <span aria-hidden="true" className="text-[12px] tracking-tighter" style={{ color: accent }}>
         {[1, 2, 3, 4, 5].map((n) => (
                 <Icon key={n} name="skull" size={12} className={`inline-block ${n > stars ? "opacity-25" : ""}`} />
               ))}
       </span>
       <span
-        className="text-[9px] tracking-[0.15em]"
+        className="text-[12px] tracking-[0.15em]"
         style={{ fontFamily: "var(--font-heading)", color: accent }}
       >
         {label.toUpperCase()}
@@ -292,12 +282,12 @@ function DifficultyChip({ mission }: { mission: CampaignMission }) {
 
 function StateBadge({ state, sinColor }: { state: TileState; sinColor: string }) {
   if (state === "locked") {
-    return <Lock className="w-3 h-3 text-zinc-600" />;
+    return <Lock className="w-3 h-3 text-zinc-400" />;
   }
   if (state === "comingSoon") {
     return (
       <span
-        className="text-[9px] tracking-widest text-zinc-600"
+        className="text-[12px] tracking-widest text-zinc-400"
         style={{ fontFamily: "var(--font-heading)" }}
       >
         SOON
@@ -307,7 +297,7 @@ function StateBadge({ state, sinColor }: { state: TileState; sinColor: string })
   if (state === "completed") {
     return (
       <span
-        className="text-[9px] tracking-widest"
+        className="text-[12px] tracking-widest"
         style={{ fontFamily: "var(--font-heading)", color: sinColor }}
       >
         CLEARED

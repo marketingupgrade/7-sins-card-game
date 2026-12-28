@@ -126,7 +126,7 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
               <span className="min-w-0 truncate" style={{ overflow: "visible" }}>
                 <EffectRune sin={card.sin} icon={lead.type} live={isSelected || hovered} className="!text-[16px]">{effectRune(lead, card.compoundPattern)}</EffectRune>
                 {TARGET_NOTE[lead.targetMode] && (
-                  <span className="ml-1.5 text-[13px] font-bold text-foreground/55">
+                  <span className="ml-1.5 text-[13px] font-bold text-foreground/60">
                     {TARGET_NOTE[lead.targetMode]}
                   </span>
                 )}
@@ -145,7 +145,7 @@ const GameCard = memo(function GameCard({ card, isPlayable, isSelected, onClick,
                 <div key={i} className="flex items-baseline justify-between gap-2 text-sm leading-tight" title={meta.hint}>
                   <span className="text-foreground/70 truncate">
                     {meta.name}
-                    {TARGET_NOTE[e.targetMode] && <span className="text-foreground/35"> · {TARGET_NOTE[e.targetMode]}</span>}
+                    {TARGET_NOTE[e.targetMode] && <span className="text-foreground/60"> · {TARGET_NOTE[e.targetMode]}</span>}
                   </span>
                   <span className="font-bold tabular-nums text-foreground/85 shrink-0">
                     {ticks.length > 1 ? `${ticks[0]} → ${ticks[ticks.length - 1]}` : ticks[0]}

@@ -315,7 +315,7 @@ export default function Lobby() {
                       <span className="block text-[17px] font-bold leading-tight" style={{ ...HEADING, color: runeOf(sin.id).core }}>{sin.name}</span>
                       <span className="block text-[15px] leading-[1.2] text-foreground/75">{sin.power}</span>
                     </span>
-                    <ChevronRight className="shrink-0 w-4 h-4 text-foreground/35" />
+                    <ChevronRight className="shrink-0 w-4 h-4 text-foreground/60" />
                   </button>
                 ))}
               </div>
@@ -367,13 +367,15 @@ export default function Lobby() {
               {players.map((p, i) => (
                 <div key={p.gamePlayerId} className="flex items-center gap-3 h-[60px] border-b border-white/[0.07] last:border-b-0" data-seat={p.id}>
                   <Face sin={p.chosenSin} size={40} />
-                  <span className="flex-1 min-w-0 truncate text-[16px] font-bold" style={HEADING}>{p.username || `Player ${i + 1}`}</span>
-                  <span className="shrink-0 text-[15px]" style={{ color: p.chosenSin ? runeOf(p.chosenSin).core : "oklch(0.8 0.01 80 / 0.6)" }}>
+                  <span className="flex-1 min-w-0">
+                    <span className="block truncate text-[16px] font-bold leading-tight" style={HEADING}>{p.username || `Player ${i + 1}`}</span>
+                    <span className="block text-[14px] leading-tight text-foreground/60">
+                      {p.id === playerId ? "You" : isBot(p.id) ? "Phantom" : p.seatIndex === 0 ? "Host" : "Player"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right text-[15px]" style={{ color: p.chosenSin ? runeOf(p.chosenSin).core : "oklch(0.8 0.01 80 / 0.6)" }}>
                     {p.chosenSin ? sinName(p.chosenSin) : p.id === playerId ? "Not chosen yet" : "Choosing…"}
                     {scales && <span className="block text-right text-[14px] leading-tight text-foreground/70 tabular-nums" data-start-hp>about {scales[i]} HP</span>}
-                  </span>
-                  <span className="shrink-0 w-[62px] text-right text-[14px] text-foreground/50">
-                    {p.id === playerId ? "You" : isBot(p.id) ? "Phantom" : p.seatIndex === 0 ? "Host" : "Player"}
                   </span>
                 </div>
               ))}
@@ -396,7 +398,7 @@ export default function Lobby() {
                 ) : (
                   <div key={`empty-${i}`} className="flex items-center gap-3 h-[60px] border-b border-white/[0.07] last:border-b-0">
                     <Face size={40} />
-                    <span className="text-[16px] text-foreground/50">Empty seat</span>
+                    <span className="text-[16px] text-foreground/60">Empty seat</span>
                   </div>
                 )
               )}
@@ -411,10 +413,10 @@ export default function Lobby() {
           {isHost ? (
             <section className={`mt-5 px-3 ${PANEL}`}>
               <button type="button" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings} className="w-full h-[52px] flex items-center gap-3 text-left" data-lobby-settings>
-                <SlidersHorizontal className="w-[18px] h-[18px] text-foreground/55" />
+                <SlidersHorizontal className="w-[18px] h-[18px] text-foreground/60" />
                 <span className="flex-1 text-[16px] font-bold" style={HEADING}>Game settings</span>
                 <span className="text-[15px] text-foreground/60">{timer}s to seal</span>
-                <ChevronDown className="w-4 h-4 text-foreground/55 transition-transform" style={{ transform: showSettings ? "rotate(180deg)" : undefined }} />
+                <ChevronDown className="w-4 h-4 text-foreground/60 transition-transform" style={{ transform: showSettings ? "rotate(180deg)" : undefined }} />
               </button>
               {showSettings && (
                 <div className="pb-2">

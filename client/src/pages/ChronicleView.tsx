@@ -140,8 +140,8 @@ export default function ChronicleView() {
     return (
       <div className="min-h-screen bg-[var(--color-page-bg)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Scroll className="w-10 h-10 text-amber-500/60 animate-pulse" />
-          <p className="text-amber-200/60 text-sm font-[Cinzel] tracking-wider animate-pulse">
+          <Scroll className="w-10 h-10 text-amber-500/75 animate-pulse" />
+          <p className="text-amber-200/75 text-sm font-[Cinzel] tracking-wider animate-pulse">
             THE CHRONICLER IS WRITING YOUR HISTORY...
           </p>
         </div>
@@ -153,13 +153,13 @@ export default function ChronicleView() {
     return (
       <div className="min-h-screen bg-[var(--color-page-bg)] flex items-center justify-center">
         <div className="text-center">
-          <Scroll className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
+          <Scroll className="w-12 h-12 text-zinc-400 mx-auto mb-4" />
           <p className="text-zinc-400 font-['Cormorant_Garamond'] text-xl italic mb-4">
             This chronicle has been lost to time.
           </p>
           <Link
             href="/chronicles"
-            className="text-amber-500/60 hover:text-amber-400 text-sm font-[Cinzel] tracking-wider transition-colors"
+            className="text-amber-500/75 hover:text-amber-400 text-sm font-[Cinzel] tracking-wider transition-colors"
           >
             Browse other chronicles
           </Link>
@@ -199,7 +199,7 @@ export default function ChronicleView() {
           {/* Loading placeholder */}
           {!imageLoaded && (
             <div className="absolute inset-0 bg-zinc-900 flex items-center justify-center">
-              <ImageIcon className="w-12 h-12 text-zinc-700 animate-pulse" />
+              <ImageIcon className="w-12 h-12 text-zinc-400 animate-pulse" />
             </div>
           )}
 
@@ -249,7 +249,7 @@ export default function ChronicleView() {
           {!hasCoverArt && (
             <Link
               href="/chronicles"
-              className="text-amber-500/50 hover:text-amber-400 text-sm font-[Cinzel] tracking-wider mb-10 inline-flex items-center gap-1.5 transition-colors"
+              className="text-amber-500/75 hover:text-amber-400 text-sm font-[Cinzel] tracking-wider mb-10 inline-flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Chronicles
             </Link>
@@ -310,7 +310,7 @@ export default function ChronicleView() {
               <h3 className={`font-[Cinzel] text-sm tracking-wider ${civConfig.color}`}>
                 {civConfig.label}
               </h3>
-              <p className="text-zinc-500 font-['Cormorant_Garamond'] text-sm italic">
+              <p className="text-zinc-400 font-['Cormorant_Garamond'] text-sm italic">
                 {civConfig.description}
               </p>
             </div>
@@ -322,7 +322,7 @@ export default function ChronicleView() {
               <div className="text-2xl font-[Cinzel] text-amber-200/80">
                 {chronicle.total_rounds}
               </div>
-              <div className="text-xs text-zinc-500 font-[Cinzel] tracking-wider mt-1">
+              <div className="text-xs text-zinc-400 font-[Cinzel] tracking-wider mt-1">
                 ROUNDS
               </div>
             </div>
@@ -330,18 +330,18 @@ export default function ChronicleView() {
               <div className="text-2xl font-[Cinzel] text-amber-200/80">
                 {playerFactions.length}
               </div>
-              <div className="text-xs text-zinc-500 font-[Cinzel] tracking-wider mt-1">
+              <div className="text-xs text-zinc-400 font-[Cinzel] tracking-wider mt-1">
                 PLAYERS
               </div>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center gap-1">
-                <Eye className="w-4 h-4 text-zinc-500" />
+                <Eye className="w-4 h-4 text-zinc-400" />
                 <span className="text-2xl font-[Cinzel] text-amber-200/80">
                   {chronicle.view_count || 0}
                 </span>
               </div>
-              <div className="text-xs text-zinc-500 font-[Cinzel] tracking-wider mt-1">
+              <div className="text-xs text-zinc-400 font-[Cinzel] tracking-wider mt-1">
                 READS
               </div>
             </div>
@@ -350,7 +350,7 @@ export default function ChronicleView() {
           {/* Player factions */}
           {playerFactions.length > 0 && (
             <div className="space-y-2 mb-8">
-              <h4 className="text-xs text-zinc-500 font-[Cinzel] tracking-wider mb-3">
+              <h4 className="text-xs text-zinc-400 font-[Cinzel] tracking-wider mb-3">
                 THE PLAYERS
               </h4>
               <div className="flex flex-wrap gap-3">

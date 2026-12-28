@@ -12,6 +12,7 @@
  * Route: /account
  */
 
+import BackLink from "@/components/BackLink";
 import { API_BASE } from "@/lib/platform";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -27,7 +28,7 @@ import Icon from "@/components/Icon";
 // ─── Constants ──────────────────────────────────────────────
 const SIN_COLORS: Record<SinType, string> = {
   wrath: "#ef4444", sloth: "#a855f7", greed: "#eab308",
-  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#b45309",
+  envy: "#10b981", pride: "#f0f0f0", lust: "#ec4899", gluttony: "#cf6f24",
 };
 
 const SIN_LABELS: Record<SinType, string> = {
@@ -127,7 +128,7 @@ function GamertagEditor({ playerId, currentTag }: { playerId: string; currentTag
   return (
     <div className="mt-3 pt-3 border-t border-white/5">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-[10px] text-white/30 uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
+        <span className="text-[12px] text-white/60 uppercase tracking-wider" style={{ fontFamily: "var(--font-heading)" }}>
           Gamertag
         </span>
         {success && (
@@ -135,7 +136,7 @@ function GamertagEditor({ playerId, currentTag }: { playerId: string; currentTag
             initial={{ opacity: 0, x: -5 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0 }}
-            className="text-[10px] text-green-400/70"
+            className="text-[12px] text-green-400/70"
           >
             <Icon name="check" size={12} className="inline-block mr-1" />Updated
           </motion.span>
@@ -170,13 +171,13 @@ function GamertagEditor({ playerId, currentTag }: { playerId: string; currentTag
             <button
               onClick={handleCancel}
               disabled={updateMutation.isPending}
-              className="px-3 py-2 rounded-lg border border-white/10 text-white/30 text-xs hover:text-white/50 transition-colors"
+              className="px-3 py-2 rounded-lg border border-white/10 text-white/60 text-xs hover:text-white/85 transition-colors"
             >
               <Icon name="close" size={12} />
             </button>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-white/15">
+            <span className="text-[12px] text-white/50">
               {draft.trim().length}/24 · Letters, numbers, underscores, hyphens, dots, spaces
             </span>
           </div>
@@ -203,7 +204,7 @@ function GamertagEditor({ playerId, currentTag }: { playerId: string; currentTag
           </span>
           <button
             onClick={handleStartEdit}
-            className="text-white/20 hover:text-amber-200/60 transition-colors opacity-0 group-hover:opacity-100"
+            className="text-white/55 hover:text-amber-200/90 transition-colors opacity-0 group-hover:opacity-100"
             title="Edit gamertag"
           >
             <Icon name="tools" size={16} />
@@ -262,7 +263,7 @@ function PurgeConfirmDialog({
               >
                 PURGE ALL DATA
               </h3>
-              <p className="text-[10px] text-red-300/40 uppercase tracking-wider">
+              <p className="text-[12px] text-red-300/75 uppercase tracking-wider">
                 This action is irreversible
               </p>
             </div>
@@ -288,7 +289,7 @@ function PurgeConfirmDialog({
                 Your authentication account
               </li>
             </ul>
-            <p className="text-red-300/50 text-xs italic mt-2">
+            <p className="text-red-300/75 text-xs italic mt-2">
               You will be signed out and your account will cease to exist.
               This complies with GDPR Article 17 (Right to Erasure).
             </p>
@@ -297,7 +298,7 @@ function PurgeConfirmDialog({
 
         {/* Confirmation input */}
         <div className="px-6 pb-4">
-          <label className="block text-[10px] text-white/30 uppercase tracking-wider mb-2" style={{ fontFamily: "var(--font-heading)" }}>
+          <label className="block text-[12px] text-white/60 uppercase tracking-wider mb-2" style={{ fontFamily: "var(--font-heading)" }}>
             Type "delete everything" to confirm
           </label>
           <input
@@ -315,7 +316,7 @@ function PurgeConfirmDialog({
           <button
             onClick={onCancel}
             disabled={isPurging}
-            className="flex-1 py-2.5 rounded-lg border border-white/10 text-white/50 text-sm hover:bg-white/5 transition-all disabled:opacity-50"
+            className="flex-1 py-2.5 rounded-lg border border-white/10 text-white/60 text-sm hover:bg-white/5 transition-all disabled:opacity-50"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Cancel
@@ -464,12 +465,13 @@ export default function Account() {
 
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-white">
+      <BackLink />
       {/* Header */}
       <div className="border-b border-white/5 bg-black/30">
         <div className="container max-w-3xl py-4 flex items-center justify-between">
           <button
             onClick={() => navigate("/")}
-            className="text-sm text-white/50 hover:text-white/80 transition-colors flex items-center gap-1.5"
+            className="text-sm text-white/60 hover:text-white/85 transition-colors flex items-center gap-1.5"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             <Icon name="back" size={16} />
@@ -502,7 +504,7 @@ export default function Account() {
               />
             ) : (
               <div className="w-16 h-16 rounded-full border-2 border-amber-500/20 bg-amber-500/10 flex items-center justify-center shrink-0">
-                <span className="text-2xl font-bold text-amber-200/60" style={{ fontFamily: "var(--font-heading)" }}>
+                <span className="text-2xl font-bold text-amber-200/75" style={{ fontFamily: "var(--font-heading)" }}>
                   {(displayName || "S")[0].toUpperCase()}
                 </span>
               </div>
@@ -516,17 +518,17 @@ export default function Account() {
                 {displayName || "Sinner"}
               </h2>
               {user.email && (
-                <p className="text-sm text-white/40 truncate">{user.email}</p>
+                <p className="text-sm text-white/60 truncate">{user.email}</p>
               )}
               {user.phone && (
-                <p className="text-sm text-white/40">{user.phone}</p>
+                <p className="text-sm text-white/60">{user.phone}</p>
               )}
               <div className="flex items-center gap-2 mt-1.5">
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/15 text-amber-200/50 uppercase tracking-wider"
+                <span className="text-[12px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/15 text-amber-200/75 uppercase tracking-wider"
                   style={{ fontFamily: "var(--font-heading)" }}>
                   {providerLabel}
                 </span>
-                <span className="text-[10px] text-white/20">
+                <span className="text-[12px] text-white/55">
                   Joined {new Date(user.created_at).toLocaleDateString()}
                 </span>
               </div>
@@ -548,7 +550,7 @@ export default function Account() {
                 await signOut();
                 navigate("/");
               }}
-              className="text-xs text-white/30 hover:text-red-400/60 transition-colors uppercase tracking-wider"
+              className="text-xs text-white/60 hover:text-red-400/90 transition-colors uppercase tracking-wider"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Sign Out
@@ -565,14 +567,14 @@ export default function Account() {
         >
           <div className="flex items-center justify-between mb-4">
             <h3
-              className="text-xs font-bold tracking-[0.2em] uppercase text-white/40"
+              className="text-xs font-bold tracking-[0.2em] uppercase text-white/60"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               Saved Decks ({savedDecks.length})
             </h3>
             <button
               onClick={() => navigate("/deck-builder")}
-              className="text-[10px] text-amber-200/50 hover:text-amber-200/80 transition-colors uppercase tracking-wider flex items-center gap-1"
+              className="text-[12px] text-amber-200/75 hover:text-amber-200/90 transition-colors uppercase tracking-wider flex items-center gap-1"
               style={{ fontFamily: "var(--font-heading)" }}
             >
               <Icon name="add" size={14} />
@@ -582,8 +584,8 @@ export default function Account() {
 
           {savedDecks.length === 0 ? (
             <div className="text-center py-8">
-              <Icon name="deck" size={36} className="text-white/20 mx-auto mb-3" />
-              <p className="text-sm text-white/25 italic" style={{ fontFamily: "var(--font-body)" }}>
+              <Icon name="deck" size={36} className="text-white/55 mx-auto mb-3" />
+              <p className="text-sm text-white/55 italic" style={{ fontFamily: "var(--font-body)" }}>
                 No decks saved yet. Visit the Deck Builder to forge your arsenal.
               </p>
             </div>
@@ -599,7 +601,7 @@ export default function Account() {
                     >
                       {SIN_LABELS[faction as SinType]}
                     </span>
-                    <span className="text-[10px] text-white/20">({decks!.length})</span>
+                    <span className="text-[12px] text-white/55">({decks!.length})</span>
                   </div>
                   <div className="space-y-1.5">
                     {decks!.map((deck) => {
@@ -627,14 +629,14 @@ export default function Account() {
                             <p className="text-sm font-semibold text-white/70 truncate" style={{ fontFamily: "var(--font-heading)" }}>
                               {deck.name}
                             </p>
-                            <p className="text-[10px] text-white/25">
+                            <p className="text-[12px] text-white/55">
                               {deck.cardIds.length} cards · Avg cost {avgCost} · Updated {new Date(deck.updatedAt).toLocaleDateString()}
                             </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <button
                               onClick={() => navigate("/deck-builder")}
-                              className="text-[10px] text-white/20 hover:text-amber-200/60 transition-colors opacity-0 group-hover:opacity-100"
+                              className="text-[12px] text-white/55 hover:text-amber-200/90 transition-colors opacity-0 group-hover:opacity-100"
                               title="Edit deck"
                             >
                               <Icon name="tools" size={16} />
@@ -642,7 +644,7 @@ export default function Account() {
                             <button
                               onClick={() => handleDeleteDeck(deck.id)}
                               disabled={deletingDeckId === deck.id}
-                              className="text-[10px] text-white/20 hover:text-red-400/60 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                              className="text-[12px] text-white/55 hover:text-red-400/90 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50"
                               title="Delete deck"
                             >
                               <Icon name="close" size={16} />
@@ -666,12 +668,12 @@ export default function Account() {
           className="rounded-xl border border-red-500/10 bg-gradient-to-br from-red-500/[0.02] to-transparent p-6"
         >
           <h3
-            className="text-xs font-bold tracking-[0.2em] uppercase text-red-400/50 mb-3"
+            className="text-xs font-bold tracking-[0.2em] uppercase text-red-400/75 mb-3"
             style={{ fontFamily: "var(--font-heading)" }}
           >
             Data & Privacy
           </h3>
-          <p className="text-sm text-white/40 mb-4" style={{ fontFamily: "var(--font-body)" }}>
+          <p className="text-sm text-white/60 mb-4" style={{ fontFamily: "var(--font-body)" }}>
             We respect your right to privacy. Under GDPR Article 17, you have the right to erasure
             of all personal data we hold. This action is permanent and cannot be undone.
           </p>
@@ -684,7 +686,7 @@ export default function Account() {
             >
               Delete All My Data
             </button>
-            <span className="text-[10px] text-white/20 italic">
+            <span className="text-[12px] text-white/55 italic">
               Permanently removes all decks, comments, stats, and your account.
             </span>
           </div>
@@ -713,11 +715,11 @@ export default function Account() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="flex flex-wrap gap-4 justify-center text-[10px] text-white/20 pb-8"
+          className="flex flex-wrap gap-4 justify-center text-[12px] text-white/55 pb-8"
         >
-          <a href="/privacy" className="hover:text-white/40 transition-colors underline underline-offset-2">Privacy Policy</a>
-          <a href="/terms" className="hover:text-white/40 transition-colors underline underline-offset-2">Terms & Conditions</a>
-          <a href="/cookies" className="hover:text-white/40 transition-colors underline underline-offset-2">Cookie Policy</a>
+          <a href="/privacy" className="hover:text-white/85 transition-colors underline underline-offset-2">Privacy Policy</a>
+          <a href="/terms" className="hover:text-white/85 transition-colors underline underline-offset-2">Terms & Conditions</a>
+          <a href="/cookies" className="hover:text-white/85 transition-colors underline underline-offset-2">Cookie Policy</a>
         </motion.div>
       </div>
 

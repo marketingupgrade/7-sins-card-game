@@ -98,7 +98,7 @@ export const PhonePrompt = memo(function PhonePrompt({ prompt, line, left, sinCo
           </button>
         )}
         {line.tone === "tip" && onHideTips && (
-          <button type="button" onClick={onHideTips} aria-label="Hide tips" title="Hide tips" className="shrink-0 -mr-2 -mt-1 w-10 h-10 flex items-center justify-center text-foreground/45">
+          <button type="button" onClick={onHideTips} aria-label="Hide tips" title="Hide tips" className="shrink-0 -mr-2 -mt-1 w-10 h-10 flex items-center justify-center text-foreground/60">
             <X className="w-4 h-4" />
           </button>
         )}

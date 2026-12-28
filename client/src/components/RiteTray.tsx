@@ -137,7 +137,7 @@ export function Sheet({ title, lead, color, onClose, children, name }: { title: 
             <h2 className="text-xl font-black leading-tight" style={{ fontFamily: "var(--font-heading)", color }}>{title}</h2>
             {lead && <p className="mt-1 text-[14px] leading-snug text-foreground/70">{lead}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 -mr-1 -mt-1 p-2 rounded text-foreground/50 hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 -mr-1 -mt-1 p-2 rounded text-foreground/60 hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -347,7 +347,7 @@ const RiteTray = memo(function RiteTray({
                 {draftDef && draftOption ? `Get ${draftOption.buys}` : "Choose a card"}
               </button>
             </div>
-            <p className="mt-2 text-center text-[13px] text-foreground/55">It happens when you seal. Until then you can undo it.</p>
+            <p className="mt-2 text-center text-[13px] text-foreground/60">It happens when you seal. Until then you can undo it.</p>
           </Sheet>
         )}
 
@@ -381,7 +381,7 @@ const RiteTray = memo(function RiteTray({
                 >
                   <EffectRune sin={sin} size="md" live>{swearing === vow ? "Swearing…" : VOWS[vow].perk}</EffectRune>
                   <span className="block mt-1 text-[15px] leading-snug text-foreground/85">{VOWS[vow].text}</span>
-                  <span className="block mt-1 text-[14px] leading-snug text-foreground/55">Good if {VOWS[vow].good}.</span>
+                  <span className="block mt-1 text-[14px] leading-snug text-foreground/60">Good if {VOWS[vow].good}.</span>
                 </button>
               ))}
               {vowChoices.length === 0 && <p className="text-sm text-foreground/60 py-3">No vow is open right now.</p>}
@@ -401,41 +401,9 @@ const RiteTray = memo(function RiteTray({
             color={accent.core}
             onClose={() => onSheet(null)}
           >
-            <div className="flex flex-col items-center pt-1 pb-3">
-              <span className="mb-1 text-[14px] text-foreground/65">{ally ? (ally.held < PACT_RITES ? `The stack you two share. Next rite: ${STACK_STEPS[ally.held]}` : "The stack you two share, at its peak") : "Every rite together, your shared stack grows"}</span>
-              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `Rite ${i + 1}`)} lit={ally ? ally.held : STACK_STEPS.length} sin={sin as SinName} live size="lg" height={72} colWidth={50} barWidth={38} />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Outcome
-                sin={sin}
-                icon="pact"
-                title="Part in peace"
-                chosen="Parting"
-                rune={ally ? `+${ally.heal} HP each` : "Heal together"}
-                picked={part}
-                onClick={ally && canAct ? () => { onPart(!part); if (!part) onSheet(null); } : undefined}
-              >
-                {ally ? (ally.held < PACT_RITES ? `Next rite: +${HEAL_STEPS[ally.held]}. No hard feelings.` : "This rite it happens by itself.") : `From +${HEAL_STEPS[0]} up to +${HEAL_STEPS[PACT_RITES - 1]} HP each.`}
-              </Outcome>
-              <Outcome
-                sin={sin}
-                icon="betrayal"
-                title="Backstab"
-                chosen="Knife drawn"
-                rune={ally ? `${ally.stack} damage` : "Take the stack"}
-                picked={backstab}
-                onClick={ally && canAct ? () => { onBackstab(!backstab); if (!backstab) onSheet(null); } : undefined}
-              >
-                {ally ? `Straight through ward. You drain ${backstabDrain(ally.stack)}.` : "It all hits your ally. You drain half."}
-              </Outcome>
-            </div>
-            <p className="mt-2.5 text-[14px] leading-snug text-foreground/70">
-              Or do nothing and let it grow. Either of you can end it in any rite, and a knife beats a handshake. A backstabber is a Traitor: no one allies with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}% harder, plus {Math.round(GRUDGE_STEP * 100)}% more every rite.
-            </p>
-
             {!partner && (
               <>
-                <div className="mt-4 mb-1.5 text-[15px] font-bold" style={{ fontFamily: "var(--font-heading)" }}>Who do you ask?</div>
+                <div className="mb-1.5 text-[15px] font-bold" style={{ fontFamily: "var(--font-heading)" }}>Who do you ask?</div>
                 <div className="space-y-1.5">
                   {standings.map(({ rival, standing }) => {
                     const picked = pactWith === rival.id;
@@ -473,8 +441,41 @@ const RiteTray = memo(function RiteTray({
                   })}
                 </div>
                 <p className="mt-2 text-[14px] leading-snug text-foreground/60">It starts only if they ask you too, this rite or the next. Stand alone while others are allied and you gain +1 corruption every rite.</p>
+                <div className="mt-5 mb-1 text-[15px] font-bold" style={{ fontFamily: "var(--font-heading)" }}>What you build together</div>
               </>
             )}
+            <div className="flex flex-col items-center pt-1 pb-3">
+              <span className="mb-1 text-[14px] text-foreground/65">{ally ? (ally.held < PACT_RITES ? `The stack you two share. Next rite: ${STACK_STEPS[ally.held]}` : "The stack you two share, at its peak") : "Every rite together, your shared stack grows"}</span>
+              <CompoundBars values={STACK_STEPS} labels={STACK_STEPS.map((_, i) => `Rite ${i + 1}`)} lit={ally ? ally.held : STACK_STEPS.length} sin={sin as SinName} live size="lg" height={72} colWidth={50} barWidth={38} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Outcome
+                sin={sin}
+                icon="pact"
+                title="Part in peace"
+                chosen="Parting"
+                rune={ally ? `+${ally.heal} HP each` : "Heal together"}
+                picked={part}
+                onClick={ally && canAct ? () => { onPart(!part); if (!part) onSheet(null); } : undefined}
+              >
+                {ally ? (ally.held < PACT_RITES ? `Next rite: +${HEAL_STEPS[ally.held]}. No hard feelings.` : "This rite it happens by itself.") : `From +${HEAL_STEPS[0]} up to +${HEAL_STEPS[PACT_RITES - 1]} HP each.`}
+              </Outcome>
+              <Outcome
+                sin={sin}
+                icon="betrayal"
+                title="Backstab"
+                chosen="Knife drawn"
+                rune={ally ? `${ally.stack} damage` : "Take the stack"}
+                picked={backstab}
+                onClick={ally && canAct ? () => { onBackstab(!backstab); if (!backstab) onSheet(null); } : undefined}
+              >
+                {ally ? `Straight through ward. You drain ${backstabDrain(ally.stack)}.` : "It all hits your ally. You drain half."}
+              </Outcome>
+            </div>
+            <p className="mt-2.5 text-[14px] leading-snug text-foreground/70">
+              Or do nothing and let it grow. Either of you can end it in any rite, and a knife beats a handshake. A backstabber is a Traitor: no one allies with them again, and the one they stabbed hits them {Math.round((GRUDGE_MULT - 1) * 100)}% harder, plus {Math.round(GRUDGE_STEP * 100)}% more every rite.
+            </p>
+
             <button
               type="button"
               onClick={() => onSheet(null)}

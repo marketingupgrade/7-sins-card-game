@@ -23,7 +23,7 @@ const SIN_CONFETTI_COLORS: Record<string, string[]> = {
   envy: ["#10b981", "#059669", "#34d399", "#6ee7b7", "#064e3b"],
   pride: ["#f5f5f5", "#d4d4d8", "#fbbf24", "#e5e7eb", "#a1a1aa"],
   lust: ["#ec4899", "#f472b6", "#db2777", "#f9a8d4", "#831843"],
-  gluttony: ["#b45309", "#d97706", "#92400e", "#f59e0b", "#78350f"],
+  gluttony: ["#cf6f24", "#d97706", "#92400e", "#f59e0b", "#78350f"],
 };
 
 export default function VictoryConfetti({ show, sin }: VictoryConfettiProps) {

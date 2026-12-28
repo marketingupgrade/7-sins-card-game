@@ -23,13 +23,13 @@ import CompoundBars from "./CompoundBars";
 import EffectRune, { runeOf } from "./EffectRune";
 import GlowPulse from "./GlowPulse";
 import SeatMarks from "./SeatMarks";
-import Icon from "./Icon";
+import Icon, { type IconName } from "./Icon";
 
-/** Three heights, so the board fits any phone. */
-export type BarSize = "s" | "m" | "l";
-export const BAR_HEIGHT: Record<BarSize, number> = { s: 46, m: 62, l: 74 };
-const FACE: Record<BarSize, number> = { s: 32, m: 42, l: 50 };
-const CHART: Record<BarSize, { height: number; width: number }> = { s: { height: 18, width: 108 }, m: { height: 20, width: 128 }, l: { height: 30, width: 136 } };
+/** Five heights, so the board fits any phone. "xl" is for a trio, "xxl" for a duel: there is room. */
+export type BarSize = "s" | "m" | "l" | "xl" | "xxl";
+export const BAR_HEIGHT: Record<BarSize, number> = { s: 46, m: 62, l: 74, xl: 94, xxl: 146 };
+const FACE: Record<BarSize, number> = { s: 32, m: 42, l: 50, xl: 66, xxl: 84 };
+const CHART: Record<BarSize, { height: number; width: number }> = { s: { height: 18, width: 108 }, m: { height: 20, width: 128 }, l: { height: 30, width: 136 }, xl: { height: 46, width: 136 }, xxl: { height: 88, width: 136 } };
 
 interface MobilePlayerBarProps {
   player: PlayerState;
@@ -52,7 +52,7 @@ interface MobilePlayerBarProps {
   /** During the reveal: this fighter is playing the card on stage, or is hit by it. */
   spot?: "caster" | "target";
   /** What is landing on them, lit by the sin that played it. */
-  spotRune?: { sin?: string | null; text: string };
+  spotRune?: { sin?: string | null; text: string; icon: IconName; mark: string };
 }
 
 export const MobilePlayerBar = memo(function MobilePlayerBar({
@@ -155,6 +155,15 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
           className="w-full h-full rounded-full object-cover"
           style={{ border: `2px solid ${sinColor}`, filter: hit ? "brightness(2) saturate(2.5)" : "none", transition: "filter 0.3s" }}
         />
+        {spot === "caster" && (
+          // On the face, so the name keeps its room.
+          <span
+            className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-[3px] rounded text-[10px] font-black uppercase leading-none"
+            style={{ fontFamily: "var(--font-heading)", background: "oklch(0.8 0.14 85)", color: "oklch(0.15 0.02 80)" }}
+          >
+            Plays
+          </span>
+        )}
         {player.isAlive && player.hasLockedIn && !spot && (
           <span
             className="absolute -bottom-0.5 -right-1 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[11px] font-black"
@@ -180,42 +189,49 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
       )}
 
       {/* Name, HP, corruption */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 h-[17px]">
+      <div className="relative flex-1 min-w-0">
+        <div
+          className={`flex items-center gap-1.5 ${size === "xxl" ? "h-[24px]" : "h-[17px]"}`}
+          // Nothing compounding: the name and its marks may use that room too.
+          style={{ width: hasForecast ? undefined : `calc(100% + ${chart.width + 10}px)` }}
+        >
           <span
-            className="text-[13px] font-bold truncate"
+            className={`${size === "xxl" && !(hasForecast && !isMe && (player.username?.length ?? 0) > 8) ? "text-[18px]" : "text-[13px]"} font-bold ${isMe ? "shrink-0" : "truncate"}`}
             style={{ fontFamily: "var(--font-heading)", color: isMe ? "oklch(0.88 0.11 85)" : "oklch(0.94 0.01 80)", textDecoration: player.isAlive ? "none" : "line-through" }}
           >
             {isMe ? "You" : player.username || "Player"}
           </span>
           {spot === "target" && spotRune ? (
-            <EffectRune sin={spotRune.sin} size="sm" live className="shrink-0">{spotRune.text}</EffectRune>
-          ) : spot ? (
+            // Icon and number: the words are on the card below, and the name has to stay readable.
+            <span className={size === "xxl" ? "absolute left-0 bottom-full flex items-center" : "shrink-0 flex items-center"} role="img" aria-label={spotRune.text} data-spot-mark>
+              <EffectRune sin={spotRune.sin} size="sm" icon={spotRune.icon} live className={size === "xxl" ? "!text-[20px]" : "!text-[15px]"}>{spotRune.mark}</EffectRune>
+            </span>
+          ) : spot === "target" ? (
             <span
               className="shrink-0 px-1.5 py-[3px] rounded text-[10px] font-black uppercase leading-none"
-              style={{ fontFamily: "var(--font-heading)", background: spot === "target" ? "oklch(0.58 0.22 25)" : "oklch(0.8 0.14 85)", color: spot === "target" ? "white" : "oklch(0.15 0.02 80)" }}
+              style={{ fontFamily: "var(--font-heading)", background: "oklch(0.58 0.22 25)", color: "white" }}
             >
-              {spot === "target" ? "Hit" : "Plays"}
+              Hit
             </span>
           ) : (
-            players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} className="shrink-0" />
+            players && <SeatMarks player={player} viewer={viewer} players={players} round={currentRound} tight={hasForecast} className="shrink-0" />
           )}
         </div>
-        <div className="relative h-[18px] mt-px rounded-full overflow-hidden" style={{ background: "oklch(1 0 0 / 0.08)" }} role="img" aria-label={`${player.currentHp} of ${player.maxHp} HP`}>
+        <div className={`relative ${size === "xxl" ? "h-[26px] mt-1" : "h-[18px] mt-px"} rounded-full overflow-hidden`} style={{ background: "oklch(1 0 0 / 0.08)" }} role="img" aria-label={`${player.currentHp} of ${player.maxHp} HP`}>
           <div
             className={`absolute inset-0 origin-left transition-transform duration-500 ease-out ${hpPercent > 60 ? "bg-green-600" : hpPercent > 30 ? "bg-yellow-600" : "bg-red-600"}`}
             style={{ transform: `scaleX(${hpPercent / 100})` }}
           />
           {ward > 0 && <div className="absolute inset-y-0 bg-cyan-500/70" style={{ left: `${hpPercent}%`, width: `${wardPercent}%` }} />}
-          <span className="absolute inset-0 flex items-center justify-center gap-1 text-[13px] font-black text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]" style={{ fontFamily: "var(--font-heading)" }}>
+          <span className={`absolute inset-0 flex items-center justify-center gap-1 ${size === "xxl" ? "text-[18px]" : "text-[13px]"} font-black text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]`} style={{ fontFamily: "var(--font-heading)" }}>
             {player.currentHp}
             {ward > 0 && <span className="text-[11px] text-cyan-200">+{ward}</span>}
           </span>
         </div>
         {player.isAlive && size !== "s" && (
-          <div className="flex gap-[3px] mt-[5px]" role="img" aria-label={`${player.currentEnergy} of ${MAX_ENERGY} corruption`}>
+          <div className={`flex gap-[3px] ${size === "xxl" ? "mt-2" : "mt-[5px]"}`} role="img" aria-label={`${player.currentEnergy} of ${MAX_ENERGY} corruption`}>
             {Array.from({ length: MAX_ENERGY }).map((_, i) => (
-              <span key={i} className="flex-1 h-1 rounded-full" style={{ background: i < player.currentEnergy ? sinColor : "oklch(1 0 0 / 0.1)" }} />
+              <span key={i} className={`flex-1 rounded-full ${size === "xxl" ? "h-1.5" : "h-1"}`} style={{ background: i < player.currentEnergy ? sinColor : "oklch(1 0 0 / 0.1)" }} />
             ))}
           </div>
         )}

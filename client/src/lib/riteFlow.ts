@@ -294,6 +294,8 @@ export interface PlayStory {
   targetLabel: string;
   /** Does the lead effect land on the viewer? */
   hitsViewer: boolean;
+  /** Pride's HUBRIS raises every effect of this card. */
+  amplified?: boolean;
 }
 
 /** The casters whose cards land amplified by Pride's HUBRIS this rite. */

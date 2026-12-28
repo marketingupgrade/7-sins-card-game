@@ -30,7 +30,7 @@ const sinColors: Record<string, string> = {
   envy: '#059669',
   pride: '#f0f0f0',
   lust: '#ec4899',
-  gluttony: '#b45309',
+  gluttony: '#cf6f24',
 };
 
 const DeathSequence: React.FC<DeathSequenceProps> = ({

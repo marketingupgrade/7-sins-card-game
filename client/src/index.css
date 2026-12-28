@@ -106,8 +106,8 @@
   --color-lust-glow: oklch(0.7 0.24 350);
   --color-lust-dim: oklch(0.32 0.1 350);
   /* Gluttony: Amber-brown */
-  --color-gluttony: oklch(0.5 0.12 60);
-  --color-gluttony-glow: oklch(0.6 0.15 60);
+  --color-gluttony: oklch(0.63 0.14 58);
+  --color-gluttony-glow: oklch(0.7 0.155 60);
   --color-gluttony-dim: oklch(0.28 0.06 60);
   /* Accent tones — warm cathedral light */
   --color-candle: oklch(0.82 0.12 75);
@@ -1116,4 +1116,10 @@ html.app .fixed.top-0.bottom-0 { padding-top: var(--app-top); padding-bottom: va
 /* ...and pages scroll behind a plain strip there, not behind the clock. */
 html.app body:not(:has([data-app-home]))::before {
   content: ""; position: fixed; inset: 0 0 auto; height: var(--app-top); z-index: 45; background: var(--background);
+}
+
+/* The logo file has a black ground: its edges fade into the page. */
+.logo-fade {
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
 }

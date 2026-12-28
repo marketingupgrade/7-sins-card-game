@@ -30,7 +30,7 @@ export const SIN_HEX_COLORS: Record<SinName, string> = {
   envy: "#10b981",
   pride: "#f0f0f0",
   lust: "#ec4899",
-  gluttony: "#b45309",
+  gluttony: "#cf6f24",
 } as const;
 
 /** Tailwind bg-color classes per sin */
@@ -63,7 +63,7 @@ export const SIN_OKLCH_COLORS: Record<SinName, string> = {
   envy: "oklch(0.65 0.18 175)",
   pride: "oklch(0.85 0.03 85)",
   lust: "oklch(0.65 0.18 350)",
-  gluttony: "oklch(0.55 0.12 55)",
+  gluttony: "oklch(0.64 0.14 58)",
 } as const;
 
 /** Get a sin color with fallback to wrath */

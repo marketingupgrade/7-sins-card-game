@@ -138,7 +138,7 @@ function GlitchTitle() {
         return (
           <span
             key={i}
-            className={`relative inline-block ${part.baseClass}`}
+            className={`relative inline-block whitespace-pre ${part.baseClass}`}
             style={{
               transition: isGlitching ? "none" : "all 0.3s ease",
               ...(isGlitching

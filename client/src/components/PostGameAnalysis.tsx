@@ -305,7 +305,7 @@ export default function PostGameAnalysis({
               >
                 THE CATHEDRAL'S JUDGMENT
               </p>
-              <p className="text-[10px] text-white/30" style={{ fontFamily: "var(--font-body)" }}>
+              <p className="text-[10px] text-white/60" style={{ fontFamily: "var(--font-body)" }}>
                 {tips.length} lesson{tips.length !== 1 ? "s" : ""} from your downfall
               </p>
             </div>
@@ -314,7 +314,7 @@ export default function PostGameAnalysis({
             animate={{ rotate: isExpanded ? 180 : 0 }}
             transition={{ duration: 0.2 }}
           >
-            <ChevronDown className="w-5 h-5 text-white/30" />
+            <ChevronDown className="w-5 h-5 text-white/60" />
           </motion.div>
         </div>
       </button>
@@ -358,7 +358,7 @@ export default function PostGameAnalysis({
                           </p>
                         </div>
                         <p
-                          className="text-xs text-white/45 leading-relaxed"
+                          className="text-xs text-white/60 leading-relaxed"
                           style={{ fontFamily: "var(--font-body)" }}
                         >
                           {tip.detail}
